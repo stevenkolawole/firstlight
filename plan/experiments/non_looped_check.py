@@ -14,6 +14,7 @@ OUTS = ["pred", "h_q1", "h_q2", "h_q3", "h_final"]
 PRECISIONS = {"fp16": None, "w8a8": ("INT8", "INT8"), "w8a16": ("INT8", "INT16")}
 DEVICES = ["Samsung Galaxy S21", "Samsung Galaxy S23", "Samsung Galaxy S24", "Samsung Galaxy S25"]
 QAIRT = "2.51"
+PROFILE = "acct2"
 OUT = Path(__file__).parent / "non_looped_check_work"
 
 
@@ -133,7 +134,7 @@ def prepare(name: str) -> None:
     print(json.dumps(rec))
 
 
-def advance(name: str, profile: str) -> None:
+def advance(name: str) -> None:
     """Submit each AI Hub job whose inputs are ready, and download each finished inference output.
 
     Job ids are kept in <name>_jobs.json, so a second call continues where the first stopped. Writes
@@ -141,7 +142,7 @@ def advance(name: str, profile: str) -> None:
     """
     import qai_hub as hub
 
-    c = hub.Client(profile=profile)
+    c = hub.Client(profile=PROFILE)
     path = OUT / f"{name}_jobs.json"
     jobs = json.loads(path.read_text()) if path.exists() else {}
     data = np.load(OUT / f"{name}_inputs.npz")
@@ -205,6 +206,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("stage", choices=["prepare", "advance"])
     p.add_argument("model", choices=list(MODELS))
-    p.add_argument("--profile", default="acct2", help="AI Hub profile under ~/.qai_hub (default: %(default)s)")
     a = p.parse_args()
-    prepare(a.model) if a.stage == "prepare" else advance(a.model, a.profile)
+    prepare(a.model) if a.stage == "prepare" else advance(a.model)

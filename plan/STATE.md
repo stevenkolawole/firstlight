@@ -66,6 +66,8 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 ## Waiting on Steven
 - ImageNet access for the vision model: request access to `ILSVRC/imagenet-1k` on Hugging Face, or name where a
   copy of the validation set lives.
+- The QAIRT version for the experiment: 2.51, AI Hub's default (proposed; 2.45 is no longer offered, and the first
+  compile jobs already use 2.51).
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - The name of the private Hugging Face dataset for the raw states (default `firstlight-raw`).
