@@ -3,6 +3,7 @@ name = "firstlight"
 version = "0.1.0.dev0"
 description = "Check whether a compiled looped model computes the right answer on a device."
 requires-python = ">=3.10"
+license = "Apache-2.0"
 dependencies = ["numpy", "onnx", "onnxruntime"]
 
 [project.scripts]
@@ -12,7 +13,7 @@ firstlight = "firstlight.__main__:main"
 test = ["pytest", "pyyaml"]
 
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

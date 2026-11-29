@@ -36,6 +36,7 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
 
    ```
    fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)
+   iteration 1 cosine 0.1420  lowest input cosine 0.0529 (iteration 2)
    ```
 
 3. Do the check on the build from ONNX Runtime's own quantizer. Replace `builds/w8a8_sym.onnx` with
@@ -68,7 +69,8 @@ mazes.
 ## Check your own model
 
 A model is a `spec.json` file next to an ONNX graph of one iteration. The graph takes each tensor of the hidden
-state and each task input by name, and gives `<name>_out` for each tensor of the hidden state and `logits`.
+state and each task input by name, and gives `<name>_out` for each tensor of the hidden state. It gives `logits`
+only if you measure the accuracy with `--labels`. The check needs the first five keys; the other keys are optional.
 
 | Key | Meaning |
 |---|---|
@@ -77,8 +79,9 @@ state and each task input by name, and gives `<name>_out` for each tensor of the
 | `inputs` | The names of the task inputs, which stay the same in each iteration. |
 | `check_state` | The tensor of the hidden state that the check compares. |
 | `start` | The hidden state before iteration 1: an `.npz` file, or an ONNX graph from the task inputs. |
-| `halt` | The output that halts an input when it is more than 0, or `null`. |
-| `limit` | The maximum number of iterations, at least 2. |
+| `halt` | Optional. The output that halts an input when it is more than 0, or `null`. |
+| `limit` | Optional. The maximum number of iterations, at least 2. `--labels` needs it. |
+| `classes_axis` | Optional. The axis of `logits` that holds the classes (default -1; 1 for DeepThinking). |
 
 The build is a second ONNX graph with the same tensor names. `inputs.npz` holds one array for each task input, with
 the inputs on axis 0.
@@ -92,8 +95,24 @@ example, the graph takes `x` with the shape (1, 3, 72, 72) and `thought` with th
 
 When `halt` is `null`, the run stops at `limit`. The check reads iteration 2 in each case.
 
-For a new model or toolchain, use as the threshold the lowest cosine of the builds that you know are correct from
-their accuracy. The Python function `firstlight.calibrate` gives this value.
+Without `-t`, `firstlight check` gives the cosine and no verdict (exit code 0).
+
+For a new model or toolchain, set the threshold with `firstlight calibrate`. Give it builds that you know are
+correct from their accuracy. It gives the cosine of each build and the lowest cosine as the threshold:
+
+    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...]
+
+A threshold is only as good as the correct builds behind it. One or two builds give a threshold that can be too
+high, and a broken build among them gives a threshold that is too low. The paper set its thresholds from 65
+correct phone builds and 29 correct L40S builds.
+
+To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
+`iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch
+axis. For the DeepThinking example, each array has the shape (10, 128, 72, 72). With `--states`, FirstLight does
+not run the build. `calibrate` also takes `--states` with one file for each build.
+
+With `--labels FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
+The file holds one array: the correct answer of each input, with the inputs on axis 0.
 
 The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and
 a broken build. Its script `make_example.py` writes the files again from PyTorch. Only this script needs torch.
@@ -103,15 +122,31 @@ a broken build. Its script `make_example.py` writes the files again from PyTorch
 firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/fp16_weights.onnx \
     -i examples/tiny_looped/inputs.npz -t 0.8557
 pass  cosine 1.0000  threshold 0.8557  margin +0.1443  (iteration 2, 10 inputs)
+iteration 1 cosine 1.0000  lowest input cosine 1.0000 (iteration 2)
 
 firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/negated_weights.onnx \
     -i examples/tiny_looped/inputs.npz -t 0.8557
 fail  cosine -0.2368  threshold 0.8557  margin -1.0925  (iteration 2, 10 inputs)
+iteration 1 cosine -1.0000  lowest input cosine -0.8393 (iteration 2)
 ```
 
 ## In CI
 
 `action.yml` runs the same check in a GitHub workflow and fails the job when the build fails.
+
+## Citation
+
+The arXiv link follows.
+
+```bibtex
+@misc{kolawole2026intelligence,
+  title  = {Intelligence per Iteration: Auditing the Cost of Looped Models on Edge Devices},
+  author = {Kolawole, Steven and Jim, Pearse and Busoye, Opegbemi M. and Smith, Virginia},
+  year   = {2026}
+}
+```
+
+FirstLight is released under the Apache License 2.0 ([LICENSE](LICENSE)).
 
 ## For developers
 
