@@ -196,7 +196,8 @@ def advance(name: str) -> None:
             out = OUT / f"{name}_{prec}_{dev.split()[-1]}.npz"
             if not out.exists() and (job := done(key)) is not None:
                 got = job.download_output_data()
-                np.savez(out, **{o: np.concatenate(got[o]) for o in OUTS})
+                # qai-hub 0.59.0 returns a QNN build's outputs as output_0, output_1, ... in graph order.
+                np.savez(out, **{o: np.concatenate(got.get(o, got.get(f"output_{i}"))) for i, o in enumerate(OUTS)})
                 print(key, jobs[key], "saved")
         path.write_text(json.dumps(jobs, indent=1))
     path.write_text(json.dumps(jobs, indent=1))
