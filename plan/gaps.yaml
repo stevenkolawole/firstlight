@@ -13,3 +13,15 @@ gaps:
     what: List the device hidden states on Babel /data and extract iterations 1 and 2 in fp16 to a private Hugging Face dataset.
     check: every held-out phone build and every GPU build has its two states with a sha256; a replay from the extracted states reproduces heldout_phones and a100_transfer
     status: approved
+  - id: check_function
+    what: The check as a pure function (device states, reference states, threshold) -> verdict with margin, and the threshold calibration from labelled builds.
+    check: phone_threshold, gpu_threshold, heldout_phones, a100_transfer, output_agreement_baseline, one_iteration_auroc
+    status: approved
+  - id: iteration_contract
+    what: One interface that wraps any looped model as step(state, input) -> state, output, halt, with export to an ONNX graph of one iteration.
+    check: contract tests; the six paper models and one model from outside the paper pass them
+    status: approved
+  - id: host_run
+    what: The fp32 host run on ONNX Runtime; writes the reference record.
+    check: maze_host_accuracy
+    status: approved
