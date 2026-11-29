@@ -28,15 +28,21 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - p4d holds about 5 GB of graphs and host references, no device states; all can be rebuilt.
 - Babel `$HOME/aihub_faults`: 274 MB of records for 107 phone chains, 84 packed. The packed states (every one of 8
   iterations, 100 inputs) are under `/data/user_data/skolawol/aihub_faults/`. `$HOME` has 7.3 GB free.
+- Babel `/data/user_data/skolawol` (job 11317935, `~/inventory_faults.out`): phone chains 24.9 GB in 84 files (Maze 16 GB,
+  Sudoku-attn 3.0, Sudoku-MLP 3.0, HRM 2.9; a Maze chain is 1.2 GB); `trt_faults` 22 GB in 95 files; `trt_gate` 9.9 GB
+  in 4 files. Extracting iterations 1 and 2 of 8 in fp16 would cut the phone chains to about an eighth (estimated).
+- No Python environment with the AI Hub client was found on the laptop, Babel (`~/venvs` is gone) or p4d. The laptop
+  and Babel hold AI Hub configuration; p4d holds none. The experiment's environment is built fresh on the laptop:
+  exports of the three small models and a 50-input host run are light work.
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Babel job 11317935: lists the sizes of `/data/user_data/skolawol/aihub_faults` and the TensorRT result folders
-  into `~/inventory_faults.out` (ends with INVENTORY_DONE). Job 11317866, which sized all of `/data/user_data/skolawol`,
-  hit its 10-minute limit and wrote nothing.
+- Laptop: `.venv` install for the non-looped experiment (CPU torch, transformers, timm, onnx, onnxruntime, qai-hub,
+  datasets); log in `.venv_install.log`, ends with VENV_DONE or VENV_FAILED.
 
 ## Next
-1. Read `~/inventory_faults.out` on Babel; plan the extraction of iterations 1 and 2 (gap `state_inventory`).
+1. Write the extraction job for iterations 1 and 2 (gap `state_inventory`); it needs the name of the private
+   Hugging Face dataset and a login there.
 2. `plan/STANDARDS.md` is written (citations spot-checked against the fetched files); Steven reviews it.
 3. Run `plan/experiments/non_looped_check.md` (design approved).
 4. Steven reviews `plan/LOOP.md`, `plan/targets.yaml`, `plan/gaps.yaml`, `docs/glossary.md`, `docs/style-map.md`,
