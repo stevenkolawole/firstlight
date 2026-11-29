@@ -264,4 +264,7 @@ if __name__ == "__main__":
     p.add_argument("stage", choices=["prepare", "advance", "score"])
     p.add_argument("model", nargs="?", choices=list(MODELS))
     a = p.parse_args()
-    {"prepare": prepare, "advance": advance}[a.stage](a.model) if a.stage != "score" else score()
+    if a.stage == "score":
+        score()
+    else:
+        {"prepare": prepare, "advance": advance}[a.stage](a.model)
