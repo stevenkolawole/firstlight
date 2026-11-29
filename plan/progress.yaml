@@ -39,7 +39,7 @@ parts:
       - {kind: task, what: "one command flags a real silent fault under ONNX Runtime (DeepThinking or MDEQ explicit INT8)", done: true, evidence: "tests/test_cli.py: DeepThinking w8a8_sym cosine 0.0558, fail (example folder local only; hosting waits on Steven)"}
       - {kind: task, what: "the same command passes the correct fp32 or fp16 build", done: true, evidence: "tests/test_cli.py: fp32 cosine 1.0000 and ONNX Runtime w8a8 0.9984, pass"}
       - {kind: task, what: "clone to verdict in under 10 minutes on a laptop", done: false, evidence: "19.8 s with the example copied from disk; the download is not measured until the example is hosted"}
-      - {kind: human, what: "first-time user brief: would keep using it", done: false, evidence: ""}
+      - {kind: human, what: "first-time user brief: would keep using it", done: false, evidence: "run 1 (2026-11-29): yes; quickstart 22 s; blocking: own-model shape convention undocumented, errors name no tensor; fixes in progress, then a second run"}
       - {kind: human, what: "Chris Re and Omar Khattab persona reviews pass", done: false, evidence: ""}
       - {kind: human, what: "Steven signs off", done: false, evidence: ""}
   - name: "CI gate (exit codes, GitHub Action)"
