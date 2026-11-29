@@ -46,15 +46,20 @@ def slice_file(path: Path) -> tuple[dict[str, np.ndarray], str]:
     if "zH_steps" in keys:
         rule = "phone chain: iterations 1 and 2"
         for k in keys:
-            out[k] = (
-                z[k][:2].astype(np.float16) if k.endswith("_steps") and k != "carry_steps" else z[k]
-            )
+            if k == "carry_steps":
+                out[k] = z[k][:2]
+            elif k.endswith("_steps"):
+                out[k] = z[k][:2].astype(np.float16)
+            else:
+                out[k] = z[k]
     elif "keep" in keys:
         keep = np.asarray(z["keep"]).tolist()
         idx = [keep.index(i) for i in (1, 2) if i in keep]
         rule = f"TensorRT chain: kept iterations {keep}, taking {[keep[i] for i in idx]}"
         for k in keys:
-            out[k] = z["keep"] if k == "keep" else np.asarray(z[k])[idx].astype(np.float16)
+            out[k] = np.asarray(z[k])[idx]
+            if k != "keep":
+                out[k] = out[k].astype(np.float16)
     elif path.name.startswith("host_fp32"):
         # DeepThinking and MDEQ references keep iterations 1, 2 and the last; TRM and HRM keep 1-8.
         rule = "host reference: iterations 1 and 2"
