@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     # ONNX Runtime 1.23.2 warns once for each unused initializer of a quantized graph (26 lines).
     onnxruntime.set_default_logger_severity(3)
     # Any error is exit code 2, so that a CI job can tell it from a build that fails the check.
-    # ONNX Runtime's load errors are not subclasses of RuntimeError, so the catch is wide.
+    # ONNX Runtime 1.23.2's load errors are not subclasses of RuntimeError, so the catch is wide.
     try:
         spec = dataclasses.replace(Spec.load(args.spec), limit=2)
         with np.load(args.inputs) as z:
