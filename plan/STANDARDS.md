@@ -7,6 +7,14 @@ XGBoost, MLC-LLM) and at tag v0.14.0 (TVM). A rule marked **ours** has no source
 for another codebase) is replaced by this file.
 
 <!-- ste: procedural -->
+## Size (this section wins when it disagrees with a section below)
+- Write the minimum code that makes the check pass. Source: `~/workspace/CLAUDE.md`, Coding, rule 2.
+- Do not add a flag, an option, a class, or a layer that no check uses. Source: same rule.
+- Add a structure from the sections below only when the code needs it. One subcommand does not need a `cli/` directory. One entry does not need a registry. **ours**
+- Change only the lines that the gap needs. Source: `~/workspace/CLAUDE.md`, Coding, rule 3.
+- Find an existing function before you write a new function. Source: `~/workspace/CLAUDE.md`, Coding, rule 5.
+- Write a comment only to give a cause that the code cannot show. Source: `~/workspace/guides/ENGINEERING.md`, section 9.
+
 ## Layout
 - Put the package in a top-level `firstlight/` directory. Do not use a `src/` directory. Source: `flashinfer/` in flashinfer-ai/flashinfer.
 - Put the command line in the package: `firstlight/__main__.py` and one file for each subcommand in `firstlight/cli/`. Source: `python/mlc_llm/__main__.py`, `python/mlc_llm/cli/`.
