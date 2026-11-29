@@ -22,6 +22,8 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
    python -m venv .venv && .venv/bin/pip install -e .
    ```
 
+   The quickstart does not need torch.
+
 2. Do the check on the broken build:
 
    ```
@@ -60,6 +62,22 @@ state and each task input by name, and gives `<name>_out` for each tensor of the
 
 The build is a second ONNX graph with the same tensor names. `inputs.npz` holds one array for each task input, with
 the inputs on axis 0.
+
+<!-- ste: descriptive -->
+FirstLight gives the inputs to the graph one at a time. Thus each graph input and each tensor of the hidden state has
+a batch axis of size 1. In `inputs.npz`, each array holds N arrays of the shape that the graph takes, stacked on
+axis 0. A start `.npz` file holds each tensor of the hidden state with its batch axis of 1. In the DeepThinking
+example, the graph takes `x` with the shape (1, 3, 72, 72) and `thought` with the shape (1, 128, 72, 72), and
+`inputs.npz` holds `x` with the shape (10, 1, 3, 72, 72).
+
+When `halt` is `null`, the run stops at `limit`. The check reads iteration 2 in each case.
+
+For a new model or toolchain, use as the threshold the lowest cosine of the builds that you know are correct from
+their accuracy. The Python function `firstlight.calibrate` gives this value.
+
+The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and
+a broken build. Its script `make_example.py` writes the files again from PyTorch. Only this script needs torch.
+<!-- ste: end -->
 
 ## In CI
 
