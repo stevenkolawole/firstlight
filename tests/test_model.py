@@ -15,10 +15,14 @@ from firstlight import Spec
 PAPER_GRAPHS = Path.home() / "workspace/emnlp-26/EdgeTRM/h1_exports_unused"
 
 
-def tiny_graph(path: Path, out_name: str = "z_out", out_dim: int = 4) -> Path:
-    """Write a looped model of one iteration: z_out = tanh(z + x), logits = z_out, q_halt = sum."""
+def tiny_graph(path: Path, out_name: str = "z_out", out_dim: int = 4, extra: str = "") -> Path:
+    """Write a looped model of one iteration: z_out = tanh(z + x), logits = z_out, q_halt = sum.
+
+    With ``extra``, the graph also takes an unused task input of that name.
+    """
     z = helper.make_tensor_value_info("z", TensorProto.FLOAT, [1, 4])
     x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [1, 4])
+    more = [helper.make_tensor_value_info(extra, TensorProto.FLOAT, [1, 4])] if extra else []
     zo = helper.make_tensor_value_info(out_name, TensorProto.FLOAT, [1, out_dim])
     lo = helper.make_tensor_value_info("logits", TensorProto.FLOAT, [1, 4])
     qh = helper.make_tensor_value_info("q_halt", TensorProto.FLOAT, [1])
@@ -28,8 +32,8 @@ def tiny_graph(path: Path, out_name: str = "z_out", out_dim: int = 4) -> Path:
         helper.make_node("Identity", [out_name], ["logits"]),
         helper.make_node("ReduceSum", [out_name], ["q_halt"], keepdims=0),
     ]
-    g = helper.make_graph(nodes, "tiny", [z, x], [zo, lo, qh])
-    onnx.save(helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)]), path)
+    g = helper.make_graph(nodes, "tiny", [z, x, *more], [zo, lo, qh])
+    onnx.save(helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)], ir_version=8), path)
     return path
 
 
@@ -121,7 +125,7 @@ def start_graph(
     x = helper.make_tensor_value_info(in_name, TensorProto.FLOAT, [1, in_dim])
     z = helper.make_tensor_value_info(out_name, TensorProto.FLOAT, [1, out_dim])
     g = helper.make_graph([helper.make_node("Relu", [in_name], [out_name])], "start", [x], [z])
-    onnx.save(helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)]), path)
+    onnx.save(helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)], ir_version=8), path)
     return path
 
 

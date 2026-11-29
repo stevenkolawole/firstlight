@@ -1,0 +1,121 @@
+"""The fp32 host run: run a looped model to its limit; keep what the check and pricing need."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+import numpy as np
+
+from .model import Spec
+
+
+@dataclass(frozen=True)
+class Reference:
+    """The record of a host run on N inputs.
+
+    Parameters
+    ----------
+    predictions : np.ndarray
+        The answer after each iteration, shape (limit, N, ...): the argmax of ``logits``.
+    accuracy : np.ndarray | None
+        The fraction of inputs answered correctly after each iteration, shape (limit,), or None
+        with no labels. An answer is correct when every position equals the label.
+    halt : np.ndarray | None
+        The halting output after each iteration, shape (limit, N), or None for a model with no
+        halting output.
+    states : np.ndarray
+        The check state after iterations 1 and 2, shape (2, N, ...).
+    """
+
+    predictions: np.ndarray
+    accuracy: np.ndarray | None
+    halt: np.ndarray | None
+    states: np.ndarray
+
+
+def host_run(
+    spec: Spec, inputs: dict[str, np.ndarray], labels: np.ndarray | None = None
+) -> Reference:
+    """Run the graph of ``spec`` in fp32 with ONNX Runtime, one input at a time, to its limit.
+
+    Parameters
+    ----------
+    spec : Spec
+        The looped model.
+    inputs : dict[str, np.ndarray]
+        One array for each task input, with the N inputs on axis 0. Each item along axis 0 has
+        the shape that the graph takes.
+    labels : np.ndarray | None
+        The correct answer of each input, shape (N, ...), or None.
+
+    Returns
+    -------
+    Reference
+        The answers, the accuracy and the halting output after each iteration, and the check
+        state after iterations 1 and 2.
+
+    Raises
+    ------
+    ValueError
+        If ``inputs`` does not hold each task input of the spec, if the inputs or the labels have
+        different counts, or if the limit is less than 2 (the check reads iteration 2).
+    """
+    import onnxruntime as ort
+
+    spec.validate()
+    if spec.limit < 2:
+        raise ValueError(f"The limit is {spec.limit}; the host run needs at least 2 iterations.")
+    if missing := set(spec.inputs) - set(inputs):
+        raise ValueError(f"The inputs miss the task inputs {sorted(missing)}.")
+    counts = {k: len(inputs[k]) for k in spec.inputs}
+    if len(set(counts.values())) != 1:
+        raise ValueError(f"The inputs have different counts: {counts}.")
+    n = next(iter(counts.values()))
+    if labels is not None and len(labels) != n:
+        raise ValueError(f"There are {len(labels)} labels for {n} inputs.")
+    session = ort.InferenceSession(str(spec.graph), providers=["CPUExecutionProvider"])
+    first = _start_session(spec)
+    names = [f"{s}_out" for s in spec.states] + ["logits"] + ([spec.halt] if spec.halt else [])
+    predictions, halt, states = [], [], []
+    for i in range(n):
+        feed = {k: inputs[k][i] for k in spec.inputs}
+        state = first(feed)
+        p, h, kept = [], [], []
+        for it in range(spec.limit):
+            out = dict(zip(names, session.run(names, {**state, **feed})))
+            state = {s: out[f"{s}_out"] for s in spec.states}
+            p.append(out["logits"].argmax(-1)[0])
+            if spec.halt:
+                h.append(float(out[spec.halt].reshape(-1)[0]))
+            if it < 2:
+                kept.append(state[spec.check_state][0])
+        predictions.append(p)
+        halt.append(h)
+        states.append(kept)
+    pred = np.array(predictions).swapaxes(0, 1)
+    accuracy = None
+    if labels is not None:
+        hits = pred == labels[None]
+        accuracy = hits.reshape(spec.limit, n, -1).all(-1).mean(1)
+    return Reference(
+        predictions=pred,
+        accuracy=accuracy,
+        halt=np.array(halt).T if spec.halt else None,
+        states=np.array(states).swapaxes(0, 1),
+    )
+
+
+def _start_session(spec: Spec) -> Callable[[dict[str, np.ndarray]], dict[str, np.ndarray]]:
+    """Return a function from one input's task inputs to the hidden state before iteration 1."""
+    if spec.start.suffix.lower() == ".onnx":
+        import onnxruntime as ort
+
+        session = ort.InferenceSession(str(spec.start), providers=["CPUExecutionProvider"])
+        wanted = [i.name for i in session.get_inputs()]
+        return lambda feed: dict(
+            zip(spec.states, session.run(list(spec.states), {k: feed[k] for k in wanted}))
+        )
+    with np.load(spec.start) as z:
+        start = {s: z[s] for s in spec.states}
+    return lambda feed: dict(start)

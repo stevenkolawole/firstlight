@@ -3,7 +3,7 @@ name = "firstlight"
 version = "0.1.0.dev0"
 description = "Check whether a compiled looped model computes the right answer on a device."
 requires-python = ">=3.10"
-dependencies = ["numpy", "onnx"]
+dependencies = ["numpy", "onnx", "onnxruntime"]
 
 [project.optional-dependencies]
 test = ["pytest", "pyyaml"]
@@ -23,3 +23,5 @@ select = ["E", "F", "I", "UP", "RUF"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-m 'not slow'"

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -11,17 +13,47 @@ import yaml
 
 PLAN = Path(__file__).parent
 REPO = PLAN.parent
+RECORD = PLAN / "slow_passed.json"
+
+
+def source_digest() -> str:
+    """Return the sha256 of the package and the tests, so a recorded pass can be tied to them."""
+    h = hashlib.sha256()
+    for f in sorted([*(REPO / "firstlight").glob("*.py"), *(REPO / "tests").glob("*.py")]):
+        h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()
+
+
+def targets_by_test() -> dict[str, set[str]]:
+    """Return the targets that each test function reads, keyed by its node id."""
+    out = {}
+    for f in (REPO / "tests").glob("test_*.py"):
+        for name, body in re.findall(
+            r"\ndef (test_\w+)(.*?)(?=\n(?:@|def )|\Z)", f.read_text(), re.S
+        ):
+            out[f"tests/{f.name}::{name}"] = set(re.findall(r'TARGETS\["(\w+)"\]', body))
+    return out
 
 
 def targets_passing() -> tuple[int, int]:
-    """Return (targets whose tests pass, all targets), from one run of the test suite."""
+    """Return (targets whose tests pass, all targets).
+
+    A target of the default suite counts when that suite passes. A target of a slow test counts
+    when RECORD holds the test with the digest of the current sources.
+    """
     total = len(yaml.safe_load((PLAN / "targets.yaml").read_text())["targets"])
-    tests = (REPO / "tests").glob("test_*.py")
-    named = {t for f in tests for t in re.findall(r'TARGETS\["(\w+)"\]', f.read_text())}
-    run = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", str(REPO / "tests")], capture_output=True
-    )
-    return (len(named) if run.returncode == 0 else 0), total
+    tests = targets_by_test()
+    collect = [sys.executable, "-m", "pytest", "-q", "--collect-only", "-m", "slow"]
+    listed = subprocess.run(collect, cwd=REPO, capture_output=True, text=True).stdout
+    slow = {t for t in tests if t in listed}
+    run = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=REPO, capture_output=True)
+    passed = set()
+    if run.returncode == 0:
+        passed = set().union(set(), *(tests[t] for t in tests if t not in slow))
+    record = json.loads(RECORD.read_text()) if RECORD.exists() else {}
+    digest = source_digest()
+    passed |= set().union(set(), *(tests[t] for t in slow if record.get(t) == digest))
+    return len(passed), total
 
 
 def main() -> None:
