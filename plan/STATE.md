@@ -40,9 +40,12 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Babel job 11319431: dry run of `scripts/extract_states.py` over `/data/user_data/skolawol/{aihub_faults,trt_faults,trt_gate}`;
-  lists keys and shapes into `~/states_dry.out` (ends with DRY_DONE). It settles whether TensorRT chain files count
-  iterations from 0 or 1 before the real extraction runs.
+- Babel job 11319489: `scripts/extract_states.py` (md5 669052bc) over `/data/user_data/skolawol/{aihub_faults,
+  trt_faults,trt_gate}` into `/data/user_data/skolawol/firstlight_raw/`; copies `manifest.json` to
+  `~/firstlight_raw_manifest.json` and ends with `EXTRACT_EXIT <code>` in `~/states_extract.out`. 183 files.
+  Formats (from the dry run): phone chains `zH_steps`/`zL_steps` with 8 iterations; TensorRT chains `carry_<build>.npz`
+  with `keep = [1, 2, last]` counted from 1; host references `host_fp32*.npz` (TRM and HRM: 8 iterations; DeepThinking
+  and MDEQ: iterations 1, 2 and the last).
 
 ## Built
 - `firstlight/check.py`: `cosine`, `check` (a `Verdict` with its margin), `calibrate` (lowest cosine of a correct
