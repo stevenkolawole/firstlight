@@ -8,22 +8,22 @@ leaves this repository or is presented as his opinion.
 
 ## What the criteria rest on (verbatim quotes, impact essay, with section)
 - "Invest in projects, not papers." (section 1)
-- "people will prioritize a lower-friction alternative nine times out of ten" (section 4 or 5)
+- "people will prioritize a lower-friction alternative nine times out of ten" (section 5)
 - "it needs to have clear downstream utility and low friction." (same)
 - "Make your release usable to other researchers trying to use your work (as a baseline or similar)." (section 5)
 - "people won't see all the downstream ways they should use it unless you show them." (section 5)
 - "The real success of an OSS effort is in the community presence" (section 5)
-- "Build the case for why the obvious alternative fails, and be patient." (section 4)
+- "Build the case for why the obvious alternative fails, and be patient." (section 5)
 - "Select timely problems with large headroom and \"fanout\"." (section 2 heading)
-- "release, actually release, release often, and learn from that" (section 3 or 4)
-- "Too many feel that long-term projects, proper code releases, and thoughtful benchmarks are not incentivized"
+- "release, actually release, release often, and learn from that" (section 5)
+- "Too many feel that long-term projects, proper code releases, and thoughtful benchmarks are not incentivized" (introduction)
 
 ## Observed practice in DSPy (github.com/stanfordnlp/dspy, dspy.ai)
 Docs in layers (Getting Started, Diving Deeper, Tutorials, API Reference, Community, FAQ); a short README that
 points to them; one interface with many strategies behind it; versioned releases with beta tags and release notes
 that hold an upgrade section for breaking changes; a contribution guide and a community channel.
 
-## The checklist (each item names what it rests on)
+## The checklist (each item names what it rests on; a draft for Steven to edit)
 1. **Friction:** can a new user get one useful result without help, in minutes? (lower-friction quote)
 2. **Downstream utility:** does the README show what a user does next with a result? (downstream-utility quote)
 3. **Usable as a baseline:** can another group score its own detector on the benchmark without editing FirstLight?

@@ -29,7 +29,7 @@ workload; the measurement protocol written down; limits and non-results in the p
 only totals; the harness released with the result; a terse README (what it is, install, commands, BibTeX); a small
 runnable example; tests against a reference; credit to the tools it builds on.
 
-## The checklist (each item names what it rests on)
+## The checklist (each item names what it rests on; a draft for Steven to edit)
 1. **Headline number:** does the release lead with one number against a named baseline, on named hardware and a
    named workload? (practice: headline against a baseline)
 2. **Protocol:** is every time and energy number tied to a written protocol (warmup, steady state, sampling rate,
