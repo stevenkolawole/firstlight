@@ -36,7 +36,7 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 
 ## Next
 1. Read `~/inventory.out`; plan the extraction of iterations 1 and 2 (gap `state_inventory`).
-2. Write `plan/STANDARDS.md` from the standards agent's report, after checking its citations.
+2. `plan/STANDARDS.md` is written (citations spot-checked against the fetched files); Steven reviews it.
 3. Run `plan/experiments/non_looped_check.md`.
 4. Steven reviews `plan/LOOP.md`, `plan/targets.yaml`, `plan/gaps.yaml`, `docs/glossary.md`, `docs/style-map.md`,
    then types `/loop`.
