@@ -20,7 +20,7 @@ gaps:
   - id: iteration_contract
     what: One interface that wraps any looped model as step(state, input) -> state, output, halt, with export to an ONNX graph of one iteration.
     check: contract tests; the six paper models and one model from outside the paper pass them
-    status: approved
+    status: approved  # half done: see plan/progress.yaml
   - id: host_run
     what: The fp32 host run on ONNX Runtime; writes the reference record.
     check: maze_host_accuracy

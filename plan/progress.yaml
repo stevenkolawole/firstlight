@@ -3,7 +3,7 @@
 parts:
   - {name: "check function", weight: 5, done: 1.0, evidence: "firstlight/check.py; 6 targets pass"}
   - {name: "raw states extracted, verified, uploaded (private)", weight: 8, done: 0.6, evidence: "14 GB extracted; replay matched 89 of 122 builds; upload not started"}
-  - {name: "iteration contract", weight: 10, done: 0.0, evidence: "shape agreed; no code"}
+  - {name: "iteration contract", weight: 10, done: 0.5, evidence: "Spec and validate() with 15 contract tests; the 3 TRM graphs pass; HRM, DeepThinking, MDEQ, a start graph and an outside model not yet"}
   - {name: "host run (ONNX Runtime reference)", weight: 8, done: 0.0, evidence: ""}
   - {name: "laptop quickstart (silent fault, no device)", weight: 6, done: 0.0, evidence: ""}
   - {name: "CI gate (exit codes, GitHub Action)", weight: 3, done: 0.0, evidence: ""}
