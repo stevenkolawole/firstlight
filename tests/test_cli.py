@@ -407,3 +407,52 @@ def test_check_gives_exit_code_2_for_states_that_are_not_finite(tmp_path, capsys
     argv = ["check", str(spec), "--states", str(tmp_path / "bad_states.npz"), "-i", str(inputs)]
     code, _, err = run(argv, capsys)
     assert code == 2 and "bad_states.npz" in err
+
+
+def tiny_answers(tmp_path: Path, spec: Path, inputs: Path) -> str:
+    """Write the reference's answers at the limit, so the reference solves every input."""
+    from firstlight import Spec, host_run
+
+    answers = host_run(Spec.load(spec), {"x": np.load(inputs)["x"]}).predictions[-1]
+    np.savez(tmp_path / "answers.npz", answers=answers)
+    return str(tmp_path / "answers.npz")
+
+
+def test_calibrate_with_answers_sets_the_threshold_from_correct_builds_only(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    answers = tiny_answers(tmp_path, spec, inputs)
+    builds = [str(tmp_path / "step.onnx"), str(tmp_path / "build.onnx")]
+    argv = ["calibrate", str(spec), "-i", str(inputs), *builds, "--answers", answers]
+    code, out, _ = run(argv, capsys)
+    assert code == 0
+    assert "accuracy 3 of 3  correct" in out and "accuracy 0 of 3  broken" in out
+    assert f"left out  {builds[1]}  (broken: accuracy 0 of 3" in out
+    assert out.splitlines()[-1].startswith("threshold ") and "builds: 1;" in out
+
+
+def test_calibrate_with_answers_gives_exit_code_2_when_no_build_is_correct(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    answers = tiny_answers(tmp_path, spec, inputs)
+    argv = ["calibrate", str(spec), "-i", str(inputs), str(tmp_path / "build.onnx")]
+    code, out, err = run([*argv, "--answers", answers], capsys)
+    assert code == 2 and "threshold" not in out and "build.onnx" in err
+
+
+def test_calibrate_refuses_answers_with_states(tmp_path):
+    spec, inputs = tiny_case(tmp_path)
+    argv = ["calibrate", str(spec), "-i", str(inputs), "--states", "s.npz", "--answers", "a.npz"]
+    with pytest.raises(SystemExit) as stop:
+        main(argv)
+    assert stop.value.code == 2
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not EXAMPLE.exists(), reason="the DeepThinking example is not on this machine")
+def test_calibrate_with_answers_on_the_deepthinking_example(capsys):
+    builds = [
+        str(EXAMPLE / b) for b in ("step.onnx", "builds/w8a8_ort.onnx", "builds/w8a8_sym.onnx")
+    ]
+    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    code, out, _ = run([*argv, "--answers", str(EXAMPLE / "answers.npz")], capsys)
+    assert code == 0 and f"left out  {builds[2]}  (broken: accuracy 0 of 10" in out
+    assert out.splitlines()[-1].startswith("threshold 0.9984")

@@ -16,6 +16,9 @@ FEW_BUILDS = 10
 NARROW_SPREAD = 0.01
 # The paper's correct builds never fell below about 0.82, so a build below this is rarely correct.
 LOW_COSINE = 0.5
+# The label rule of the paper (docs/glossary.md): the share of the reference's accuracy.
+CORRECT_SHARE = 0.95
+BROKEN_SHARE = 0.5
 
 
 def _cosine_value(text: str) -> float:
@@ -61,15 +64,17 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         help="An .npz file with the check state of the build after iterations 1 and 2, made on a "
         "device: arrays iteration_1 and iteration_2. With it, the build is not run.",
     )
-    check.add_argument(
-        "--answers",
-        help="An .npz file with one array: the correct answer of each input on axis 0. "
-        "Also run to the limit of the spec and give the accuracy.",
-    )
     calibrate.add_argument("build", nargs="*", help="The ONNX graph of a correct build.")
     calibrate.add_argument(
         "--states", nargs="+", default=[], help="An .npz file of states for each correct build."
     )
+    for cmd in (check, calibrate):
+        cmd.add_argument(
+            "--answers",
+            help="An .npz file with one array: the correct answer of each input on axis 0. "
+            "Also run to the limit of the spec and give the accuracy. calibrate then uses only "
+            "the builds that are correct by their accuracy.",
+        )
     return parser, {"check": check, "calibrate": calibrate}
 
 
@@ -122,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     answer_file = getattr(args, "answers", None)
     if name == "check" and (args.build is None) == (args.states is None):
         cmd.error("give one BUILD or --states, not both")
-    if name == "check" and args.states and answer_file:
+    if args.states and answer_file:
         cmd.error("--answers needs a build to run; --states gives no answers")
     if name == "calibrate" and not (args.build or args.states):
         cmd.error("give at least one BUILD or --states file")
@@ -164,10 +169,39 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     n = len(reference.states[1])
     if name == "calibrate":
-        for (score, _), source in zip(scores, [*builds, *files]):
-            print(f"cosine {score:.4f}  {source}")
-        low = calibrate((score, "correct") for score, _ in scores)
-        high, count = max(score for score, _ in scores), len(scores)
+        sources = [*builds, *files]
+        labels = ["correct"] * len(scores)
+        if answers is not None:
+            base = round(reference.accuracy[-1] * n)
+            solved = [round(r.accuracy[-1] * n) for r in runs]
+            labels = [
+                "correct"
+                if k >= CORRECT_SHARE * base
+                else "broken"
+                if k < BROKEN_SHARE * base
+                else "degraded"
+                for k in solved
+            ]
+            for (score, _), k, label, source in zip(scores, solved, labels, sources):
+                print(f"cosine {score:.4f}  accuracy {k} of {n}  {label}  {source}")
+            for k, label, source in zip(solved, labels, sources):
+                if label != "correct":
+                    print(
+                        f"left out  {source}  ({label}: accuracy {k} of {n}, below "
+                        f"{CORRECT_SHARE:.0%} of the reference's {base} of {n})"
+                    )
+        else:
+            for (score, _), source in zip(scores, sources):
+                print(f"cosine {score:.4f}  {source}")
+        if "correct" not in labels:
+            print(
+                f"error: no build is correct by its accuracy: {', '.join(sources)}",
+                file=sys.stderr,
+            )
+            return 2
+        kept = [score for (score, _), label in zip(scores, labels) if label == "correct"]
+        low = calibrate((score, "correct") for score in kept)
+        high, count = max(kept), len(kept)
         # Rounded down, so that the printed threshold passes every build it came from.
         threshold = math.floor(low * 1e4) / 1e4
         print(
