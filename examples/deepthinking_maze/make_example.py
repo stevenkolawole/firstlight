@@ -1,4 +1,4 @@
-"""Build this folder from the research files (sources and md5s in SOURCES.txt). Not tracked by git."""
+"""Build this folder from the research files (sources and md5s in SOURCES.txt)."""
 import hashlib, json, pathlib, sys
 import numpy as np, onnx
 src, assets = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
