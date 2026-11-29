@@ -1,9 +1,9 @@
 {
- "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_ort.onnx-10]": "72fe80e265f169e4e63d4366197bc2695ba65aac98cb5a0279d44dff7bb7d0be",
- "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_sym.onnx-0]": "72fe80e265f169e4e63d4366197bc2695ba65aac98cb5a0279d44dff7bb7d0be",
+ "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_ort.onnx-10]": "561c488082b5fdd5d1e55626d96928317d6c0d5b6190253fdb7c892bf0b79c46",
+ "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_sym.onnx-0]": "561c488082b5fdd5d1e55626d96928317d6c0d5b6190253fdb7c892bf0b79c46",
  "tests/test_cli.py::test_check_with_labels_on_the_deepthinking_example[builds/w8a8_ort.onnx-10]": "05c2ad8d587a877b1906a28a7b70fe054ba90ff1c73a69f8785e866511842df6",
  "tests/test_cli.py::test_check_with_labels_on_the_deepthinking_example[builds/w8a8_sym.onnx-0]": "05c2ad8d587a877b1906a28a7b70fe054ba90ff1c73a69f8785e866511842df6",
- "tests/test_host.py::test_host_run_keeps_the_check_state_after_iterations_one_and_two": "72fe80e265f169e4e63d4366197bc2695ba65aac98cb5a0279d44dff7bb7d0be",
- "tests/test_host.py::test_maze_host_accuracy": "72fe80e265f169e4e63d4366197bc2695ba65aac98cb5a0279d44dff7bb7d0be",
- "tests/test_host.py::test_maze_host_run_reproduces_the_research_reference_call_by_call": "72fe80e265f169e4e63d4366197bc2695ba65aac98cb5a0279d44dff7bb7d0be"
+ "tests/test_host.py::test_host_run_keeps_the_check_state_after_iterations_one_and_two": "561c488082b5fdd5d1e55626d96928317d6c0d5b6190253fdb7c892bf0b79c46",
+ "tests/test_host.py::test_maze_host_accuracy": "561c488082b5fdd5d1e55626d96928317d6c0d5b6190253fdb7c892bf0b79c46",
+ "tests/test_host.py::test_maze_host_run_reproduces_the_research_reference_call_by_call": "561c488082b5fdd5d1e55626d96928317d6c0d5b6190253fdb7c892bf0b79c46"
 }
