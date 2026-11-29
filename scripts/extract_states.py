@@ -1,8 +1,8 @@
 """Copy the hidden states after iterations 1 and 2 out of the research chain files, in fp16.
 
 Reads every .npz under the given roots. A phone chain (`zH_steps`, `zL_steps`, iterations on axis 0)
-and a host reference (`zH`, `zL` with 8 iterations on axis 0, file `host_fp32_n8.npz`) keep
-iterations 1 and 2. A TensorRT chain (`keep` lists the kept iterations) keeps the entries for
+and a host reference (a file named `host_fp32*.npz`, iterations on axis 0 of its state arrays)
+keep iterations 1 and 2. A TensorRT chain (`keep` lists the kept iterations) keeps the entries for
 iterations 1 and 2. Every other array is copied unchanged when it is smaller than 64 MB.
 Writes one .npz per source file under OUT, with the same relative path, and manifest.json with
 the source path, the sha256 of each written file and the shapes. With --dry-run it prints the
@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 SMALL = 64 * 2**20
+STATES = {"zH", "zL", "thought", "z0", "z1", "z2", "z3"}
 
 
 def headers(path: Path) -> dict[str, tuple[list[int], str]]:
@@ -54,10 +55,11 @@ def slice_file(path: Path) -> tuple[dict[str, np.ndarray], str]:
         rule = f"TensorRT chain: kept iterations {keep}, taking {[keep[i] for i in idx]}"
         for k in keys:
             out[k] = z["keep"] if k == "keep" else np.asarray(z[k])[idx].astype(np.float16)
-    elif path.name == "host_fp32_n8.npz":
+    elif path.name.startswith("host_fp32"):
+        # DeepThinking and MDEQ references keep iterations 1, 2 and the last; TRM and HRM keep 1-8.
         rule = "host reference: iterations 1 and 2"
         for k in keys:
-            out[k] = z[k][:2].astype(np.float16) if k in ("zH", "zL") else z[k]
+            out[k] = z[k][:2].astype(np.float16) if k in STATES else z[k]
     else:
         rule = "other: small arrays only"
         size = {k: int(np.prod(s)) * np.dtype(d).itemsize for k, (s, d) in headers(path).items()}
