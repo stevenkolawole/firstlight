@@ -45,8 +45,8 @@ parts:
   - name: "CI gate (exit codes, GitHub Action)"
     weight: 3
     subparts:
-      - {kind: task, what: "exit code 0 on pass, 1 on fail, 2 on an error, each tested", done: false, evidence: ""}
-      - {kind: task, what: "a GitHub Action fails a pull request on a broken build", done: false, evidence: ""}
+      - {kind: task, what: "exit code 0 on pass, 1 on fail, 2 on an error, each tested", done: true, evidence: "tests/test_cli.py: pass, fail, bad spec, missing file, validation error, ONNX Runtime load failure"}
+      - {kind: task, what: "a GitHub Action fails a pull request on a broken build", done: false, evidence: "action.yml and .github/workflows/check-example.yml written; simulated locally, not yet run on GitHub"}
   - name: "AI Hub backends (QNN, TFLite)"
     weight: 10
     subparts:

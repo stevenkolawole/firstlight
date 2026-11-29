@@ -80,6 +80,14 @@ Nothing on the clusters.
 - `host_run` predicts by `argmax(-1)` with no mask; DeepThinking logits have the class on axis 1, so its
   `Reference.accuracy` is wrong for DeepThinking. The check uses only the states.
 
+## CI gate (branch `ci-gate`, not pushed)
+- `firstlight check` gives exit code 2 and `error: <type>: <cause>` on stderr for any error (ONNX Runtime load errors
+  are not subclasses of RuntimeError). `action.yml` (composite; output `exit-code`), `.github/workflows/test.yml`
+  (ruff on `firstlight tests`, default pytest, Python 3.10), `.github/workflows/check-example.yml` (broken build exit
+  1, fp32 build exit 0). A clean clone with an empty HOME: 50 passed, 5 skipped (paper graphs absent).
+- `ruff` over the whole repo fails on `plan/experiments/non_looped_check.py` and the example scripts; CI checks only
+  `firstlight tests`, as the local gate does.
+
 ## Non-looped experiment: done (results in `plan/experiments/non_looped_check.md`)
 - Outcome 1 by the fixed rule, with four limits: two broken graphs, all faults in the quantized graph (host
   simulation reproduces them), a label rule that misses a chance-level binary classifier, a shrinking margin with depth.
