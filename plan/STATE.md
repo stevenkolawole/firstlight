@@ -23,6 +23,10 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
   installed at `~/.claude/skills/simplified-technical-english/`.
 - Scope stays with looped models (decided 2026-11-29, after the non-looped result). Ordinary transformers are
   not a first-release target.
+- The iteration contract's shape (one ONNX graph of one iteration; state names in and `<name>_out` out; `logits`;
+  optional `q_halt`; a start state or start graph; `spec.json`) is signed off (2026-11-29).
+- Babel's Hugging Face token is in `~/.config/firstlight/hf_token` (mode 600), read through `HF_TOKEN_PATH`;
+  `~/.cache/huggingface` there links to the shared `/data/hf_cache`, so no token goes there.
 - Held until outside demand: fault diagnosis, the toolchain-version tracker, TFLite Micro.
 
 ## Measured so far
@@ -40,12 +44,8 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Babel job 11319489: `scripts/extract_states.py` (md5 669052bc) over `/data/user_data/skolawol/{aihub_faults,
-  trt_faults,trt_gate}` into `/data/user_data/skolawol/firstlight_raw/`; copies `manifest.json` to
-  `~/firstlight_raw_manifest.json` and ends with `EXTRACT_EXIT <code>` in `~/states_extract.out`. 183 files.
-  Formats (from the dry run): phone chains `zH_steps`/`zL_steps` with 8 iterations; TensorRT chains `carry_<build>.npz`
-  with `keep = [1, 2, last]` counted from 1; host references `host_fp32*.npz` (TRM and HRM: 8 iterations; DeepThinking
-  and MDEQ: iterations 1, 2 and the last).
+- Babel job 11320467: extracts the `.npy` states of `trt_gate` and HRM's phone host reference (in `$HOME`), then
+  replays every build (`~/states_fill.out`, ends with FILL_EXIT 0). The first replay matched 89 of 122 builds to 1e-5.
 
 ## Built
 - `firstlight/check.py`: `cosine`, `check` (a `Verdict` with its margin), `calibrate` (lowest cosine of a correct
@@ -85,8 +85,6 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - Review of the files in item 4.
-- A Hugging Face login on Babel (`hf auth login`) for the upload to `firstlight-raw`; none exists there now.
-- Sign-off on the iteration contract before it is built (it is the public interface).
 - The AI Hub daily limit (default written in LOOP.md: 40 compile and 40 inference jobs).
 - The tolerances in `plan/targets.yaml` (proposed; the file is frozen once he accepts it).
 - `plan/STANDARDS.md` replacing ENGINEERING.md section 3 for this repo, the Python floor (3.10) and Sphinx.
