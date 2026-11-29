@@ -48,3 +48,20 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - The tolerances in `plan/targets.yaml` (proposed; the file is frozen once he accepts it).
 - `plan/STANDARDS.md` replacing ENGINEERING.md section 3 for this repo, the Python floor (3.10) and Sphinx.
 - Creating the private GitHub repo `stevenkolawole/firstlight` (nothing is pushed; the repo is local only).
+
+## Related tools (agent report, 2026-11-28; from page summaries, defaults not confirmed in source)
+- Polygraphy (NVIDIA, Apache-2.0): compares TensorRT with ONNX Runtime outputs, per layer, on one machine; has a
+  cosine compare function with a fixed default and a `BaseCompareFunc` / `BaseRunner` extension point. No deployed
+  device against an fp32 host, no threshold per toolchain, no repair.
+- ExecuTorch developer tools: compare intermediate outputs captured on a device with the exported graph's, by MSE,
+  L1 or SNR; report a number, no pass or fail; ExecuTorch builds only.
+- AI Hub: the docs show a manual device-against-PyTorch output comparison; no gate. AIMET, ONNX Runtime's and
+  TFLite's debuggers compare on the host.
+- MLPerf: Loadgen takes a system under test through `IssueQuery`; Power uses PTDaemon; Tiny uses the EEMBC runner.
+  No documented route for adding a compliance test.
+- Found nowhere: a check across toolchains with a carried threshold, repair, energy per iteration, a benchmark of
+  silent-wrong builds.
+- Wording to avoid: "no tool compares device tensors with a reference" (false for ExecuTorch); "cosine checking is
+  new" (Polygraphy has it).
+- Integration candidates, cheapest first: a Polygraphy compare function and runner; the AI Hub inference-job
+  adapter (needed anyway); an ExecuTorch comparator; a Loadgen system under test; a PTDaemon log reader.

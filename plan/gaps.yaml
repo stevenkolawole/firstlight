@@ -4,7 +4,7 @@ gaps:
   - id: related_tools
     what: Read Polygraphy, ExecuTorch developer tools, AI Hub, the quantization debuggers and MLPerf in full; list overlap and integration points.
     check: a report with a source for every point, recorded in plan/STATE.md
-    status: approved
+    status: done
   - id: standards
     what: Write plan/STANDARDS.md from the source files of XGrammar, FlashInfer, XGBoost, TVM and MLC-LLM; every rule cites its file.
     check: every rule has a path; Steven accepts the file
