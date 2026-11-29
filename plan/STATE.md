@@ -44,8 +44,15 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Babel job 11320467: extracts the `.npy` states of `trt_gate` and HRM's phone host reference (in `$HOME`), then
-  replays every build (`~/states_fill.out`, ends with FILL_EXIT 0). The first replay matched 89 of 122 builds to 1e-5.
+- Babel job 11320540: uploads `/data/user_data/skolawol/firstlight_raw` (15 GB) to the private Hugging Face dataset
+  `firstlight-raw` with `scripts/upload_raw.py` (md5 4f32048f); `~/raw_upload.out` ends with `UPLOAD_EXIT <code>`.
+
+## Raw states (measured)
+- 15 GB under `/data/user_data/skolawol/firstlight_raw/`, manifest copied to `~/firstlight_raw_manifest.json`.
+- Replay (`scripts/replay_check.py`): all 72 held-out phone builds and all 50 builds on each GPU recompute to within
+  1e-5 of the recorded iteration-2 cosine; the GPU threshold recomputes to 0.8557187; no verdict changes.
+- The 12 TRM and HRM builds of the older TensorRT script kept the L40S's states only (matched to 1e-7); the A100's
+  were overwritten (A100 records match these files only to 5e-3). The dataset README says so.
 
 ## Built
 - `firstlight/check.py`: `cosine`, `check` (a `Verdict` with its margin), `calibrate` (lowest cosine of a correct
