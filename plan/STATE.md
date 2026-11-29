@@ -44,8 +44,8 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Babel job 11320540: uploads `/data/user_data/skolawol/firstlight_raw` (15 GB) to the private Hugging Face dataset
-  `firstlight-raw` with `scripts/upload_raw.py` (md5 4f32048f); `~/raw_upload.out` ends with `UPLOAD_EXIT <code>`.
+- Babel job 11320641 (32 GB, two workers; job 11320540 was killed for memory at 8 GB): uploads `/data/user_data/skolawol/firstlight_raw` (15 GB) to the private Hugging Face dataset
+  `firstlight-raw` with `scripts/upload_raw.py` (md5 c1280bd7); `~/raw_upload.out` ends with `UPLOAD_EXIT <code>`.
 
 ## Raw states (measured)
 - 15 GB under `/data/user_data/skolawol/firstlight_raw/`, manifest copied to `~/firstlight_raw_manifest.json`.
