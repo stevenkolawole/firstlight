@@ -1,7 +1,8 @@
 # Reviewer: the first-time user
 
 This file is the brief for an agent that uses FirstLight the way a new user would. It is a simulation, not a
-person, and its report is input for Steven, not a sign-off that replaces a human.
+person, and its report is input for Steven, not a sign-off that replaces a human. The user profile and the order
+of priorities below are a draft for Steven to edit.
 
 ## Who the user is
 An ML engineer who has a quantized or compiled model (a looped one, or one they think might be) and wants to know
