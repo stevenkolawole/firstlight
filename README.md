@@ -43,6 +43,17 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
    `builds/w8a8_ort.onnx`. This build passes the check (exit code 0, cosine 0.9984).
 <!-- ste: end -->
 
+A fail means that the build's hidden state is farther from the fp32 model's than that of any build the threshold
+was set on. Such a build can be degraded or broken; `--answers` shows which.
+
+`w8a8_sym` fails because of its quantization steps. TensorRT takes only symmetric INT8, so the graph that ONNX
+Runtime's quantizer wrote (`w8a8_ort`, unsigned 8-bit activations with a zero point) was rewritten with each
+activation on a symmetric signed 8-bit grid that covers the same range. The rewrite never clips, but for a tensor
+that is never negative, such as the output of a ReLU, the grid is up to 2 times coarser (`e1_qdq.py` in the
+research code, which TensorRT then built). Which tensor of DeepThinking this breaks was not isolated. The model and
+its weights are the DeepThinking maze network of Bansal et al., "End-to-end Algorithm Synthesis with Recurrent
+Networks: Logical Extrapolation Without Overthinking" (NeurIPS 2022).
+
 Each check takes about 2 s on a laptop CPU (measured: 1.5 s on an AMD Ryzen 7 PRO 7840U). The threshold, 0.8557,
 is the lowest cosine of a correct build among the paper's L40S TensorRT builds; no threshold has been set for ONNX
 Runtime builds yet.
@@ -115,12 +126,17 @@ fewer than 10 builds, when all the cosines are within 0.01 of each other, or whe
 It rounds the threshold down to 4 decimals, so that each of its builds passes. The paper set its thresholds from 65
 correct phone builds and 29 correct L40S builds.
 
-If you do not have a varied set of correct builds, use the threshold of the paper for the toolchain: 0.8207 for
-QNN and 0.8557 for TensorRT. In the paper, these thresholds stayed the same for new models, precisions and devices,
-with no missed broken build and no false alarm. There is no threshold for ONNX Runtime builds yet.
+If you do not have a varied set of correct builds, you can use the threshold of the paper for the toolchain, but
+it is a second choice. The threshold 0.8207 is for QNN through Qualcomm AI Hub with QAIRT 2.45, which AI Hub no
+longer offers. The threshold 0.8557 is for TensorRT 10.13.3.9 on the L40S (from the records in
+`EdgeTRM/results/trt_faults/l40s/`). In the paper, these thresholds stayed the same for held-out builds of the
+paper's models, at new precisions and on new devices, with no missed broken build and no false alarm. Your model
+can be different. Thus, use `calibrate` on varied correct builds when you can. There is no threshold for ONNX
+Runtime builds yet.
 
-The cosine does not show the difference between a degraded build and a correct build. The paper puts them in one
-group. The check finds broken builds only.
+A build fails the check when its hidden state is farther from the fp32 model's than that of each build that the
+threshold came from. Such a build can be degraded or broken. `--answers` shows which. In the paper, the cosine did
+not separate degraded builds from correct builds, and the claim of no miss is for broken builds.
 
 <!-- ste: end -->
 
