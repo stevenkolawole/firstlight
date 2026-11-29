@@ -60,6 +60,8 @@ Nothing.
 ## Waiting on Steven
 - ImageNet access for the vision model: request access to `ILSVRC/imagenet-1k` on Hugging Face, or name where a
   copy of the validation set lives.
+- The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
+  (proposed; the approved spec does not name one).
 - The name of the private Hugging Face dataset for the raw states (default `firstlight-raw`).
 - Review of the files in item 4.
 - The AI Hub daily limit (default written in LOOP.md: 40 compile and 40 inference jobs).

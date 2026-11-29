@@ -39,14 +39,14 @@ class Vision(torch.nn.Module):
 
 
 class Text(torch.nn.Module):
-    """Wrap a Hugging Face model; `mask` says whether the graph takes an attention mask."""
+    """Wrap a Hugging Face model so that it returns its logits and four hidden states."""
 
     def __init__(self, name: str, causal: bool) -> None:
         super().__init__()
         from transformers import AutoModelForCausalLM, AutoModelForSequenceClassification
 
         cls = AutoModelForCausalLM if causal else AutoModelForSequenceClassification
-        # The legacy ONNX exporter cannot convert the fused attention call that SmolLM2 uses.
+        # The legacy ONNX exporter of torch 2.14.1 cannot convert the fused attention call that SmolLM2 uses.
         self.m = cls.from_pretrained(name, dtype=torch.float32, attn_implementation="eager").eval()
         self.causal = causal
         self.taps = taps_of(self.m.config.num_hidden_layers)
@@ -99,7 +99,7 @@ def rows(name: str) -> dict[str, np.ndarray]:
     }
 
 
-def accuracy(name: str, logits: np.ndarray, label: np.ndarray) -> float:
+def accuracy(logits: np.ndarray, label: np.ndarray) -> float:
     """Return top-1 accuracy; for the language model, over every next-token position."""
     return float((logits.argmax(-1) == label).mean())
 
@@ -123,7 +123,7 @@ def prepare(name: str) -> None:
     got = [sess.run(None, {k: data[k][i : i + 1] for k in spec["inputs"]}) for i in range(N_EVAL)]
     host = {o: np.concatenate([g[j] for g in got]) for j, o in enumerate(outs)}
     np.savez(OUT / f"{name}_host.npz", **host)
-    acc = accuracy(name, host["logits"], data["label"][:N_EVAL])
+    acc = accuracy(host["logits"], data["label"][:N_EVAL])
     rec = {"model": name, "taps": model.taps, "host_accuracy": acc, "n": N_EVAL,
            "shapes": {o: list(host[o].shape) for o in outs}}
     (OUT / f"{name}_host.json").write_text(json.dumps(rec))
