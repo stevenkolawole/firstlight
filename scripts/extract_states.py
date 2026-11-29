@@ -1,0 +1,86 @@
+"""Copy the hidden states after iterations 1 and 2 out of the research chain files, in fp16.
+
+Reads every .npz under the given roots. A phone chain (`zH_steps`, `zL_steps`, iterations on axis 0)
+and a host reference (`zH`, `zL` with 8 iterations on axis 0, file `host_fp32_n8.npz`) keep
+iterations 1 and 2. A TensorRT chain (`keep` lists the kept iterations) keeps the entries for
+iterations 1 and 2. Every other array is copied unchanged when it is smaller than 64 MB.
+Writes one .npz per source file under OUT, with the same relative path, and manifest.json with
+the source path, the sha256 of each written file and the shapes. With --dry-run it prints the
+keys and shapes only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+SMALL = 64 * 2**20
+
+
+def slice_file(path: Path) -> tuple[dict[str, np.ndarray], str]:
+    """Return the arrays to keep from one chain file, and the rule that selected them."""
+    z = np.load(path, mmap_mode="r", allow_pickle=False)
+    keys = list(z.keys())
+    out: dict[str, np.ndarray] = {}
+    if "zH_steps" in keys:
+        rule = "phone chain: iterations 1 and 2"
+        for k in keys:
+            out[k] = (
+                z[k][:2].astype(np.float16) if k.endswith("_steps") and k != "carry_steps" else z[k]
+            )
+    elif "keep" in keys:
+        keep = np.asarray(z["keep"]).tolist()
+        idx = [keep.index(i) for i in (1, 2) if i in keep]
+        rule = f"TensorRT chain: kept iterations {keep}, taking {[keep[i] for i in idx]}"
+        for k in keys:
+            out[k] = z["keep"] if k == "keep" else np.asarray(z[k])[idx].astype(np.float16)
+    elif path.name == "host_fp32_n8.npz":
+        rule = "host reference: iterations 1 and 2"
+        for k in keys:
+            out[k] = z[k][:2].astype(np.float16) if k in ("zH", "zL") else z[k]
+    else:
+        rule = "other: small arrays only"
+        out = {k: z[k] for k in keys if z[k].nbytes < SMALL}
+    return {k: np.asarray(v) for k, v in out.items()}, rule
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("roots", nargs="+", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--dry-run", action="store_true")
+    a = p.parse_args()
+    manifest = []
+    for root in a.roots:
+        for path in sorted(root.rglob("*.npz")):
+            if a.dry_run:
+                z = np.load(path, mmap_mode="r", allow_pickle=False)
+                shapes = {k: (list(z[k].shape), str(z[k].dtype)) for k in z.keys()}
+                print(path, path.stat().st_size, json.dumps(shapes))
+                continue
+            arrays, rule = slice_file(path)
+            dst = a.out / root.name / path.relative_to(root)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            np.savez(dst, **arrays)
+            digest = hashlib.sha256(dst.read_bytes()).hexdigest()
+            manifest.append(
+                {
+                    "source": str(path),
+                    "file": str(dst.relative_to(a.out)),
+                    "sha256": digest,
+                    "bytes": dst.stat().st_size,
+                    "rule": rule,
+                    "shapes": {k: list(v.shape) for k, v in arrays.items()},
+                }
+            )
+            print(dst, dst.stat().st_size, rule, flush=True)
+    if not a.dry_run:
+        (a.out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+
+
+if __name__ == "__main__":
+    main()
