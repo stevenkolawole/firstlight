@@ -97,14 +97,28 @@ When `halt` is `null`, the run stops at `limit`. The check reads iteration 2 in 
 
 Without `-t`, `firstlight check` gives the cosine and no verdict (exit code 0).
 
-For a new model or toolchain, set the threshold with `firstlight calibrate`. Give it builds that you know are
-correct from their accuracy. It gives the cosine of each build and the lowest cosine as the threshold:
+### The threshold
+
+A correct build is a build with a measured accuracy of 95% or more of the accuracy of the fp32 model. This is the
+label rule of the paper. A build that is near to the fp32 model because of how you made it, for example a copy of
+the fp32 graph, does not show the range of correct builds.
+
+If you have a varied set of correct builds, set the threshold with `firstlight calibrate`. It gives the cosine of
+each build, the lowest and the highest cosine, and the lowest cosine as the threshold:
 
     firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...]
 
 A threshold is only as good as the correct builds behind it. One or two builds give a threshold that can be too
-high, and a broken build among them gives a threshold that is too low. The paper set its thresholds from 65
+high, and a broken build among them gives a threshold that is too low. `calibrate` gives a warning when it has
+fewer than 10 builds, or when all the cosines are within 0.01 of each other. The paper set its thresholds from 65
 correct phone builds and 29 correct L40S builds.
+
+If you do not have a varied set of correct builds, use the threshold of the paper for the toolchain: 0.8207 for
+QNN and 0.8557 for TensorRT. In the paper, these thresholds stayed the same for new models, precisions and devices,
+with no missed broken build and no false alarm. There is no threshold for ONNX Runtime builds yet.
+
+The cosine does not show the difference between a degraded build and a correct build. The paper puts them in one
+group. The check finds broken builds only.
 
 To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
 `iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch
