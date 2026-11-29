@@ -14,6 +14,7 @@ OUTS = ["pred", "h_q1", "h_q2", "h_q3", "h_final"]
 PRECISIONS = {"fp16": None, "w8a8": ("INT8", "INT8"), "w8a16": ("INT8", "INT16")}
 DEVICES = ["Samsung Galaxy S21", "Samsung Galaxy S23", "Samsung Galaxy S24", "Samsung Galaxy S25"]
 QAIRT = "2.51"
+PHONE_THRESHOLD = 0.8206705575659003
 PROFILE = "acct2"
 OUT = Path(__file__).parent / "non_looped_check_work"
 
@@ -203,9 +204,64 @@ def advance(name: str) -> None:
     path.write_text(json.dumps(jobs, indent=1))
 
 
+def cosine(a: np.ndarray, b: np.ndarray) -> float:
+    """Return the cosine of two batches of states, flattened per input and averaged over inputs."""
+    a, b = a.reshape(len(a), -1).astype(np.float64), b.reshape(len(b), -1).astype(np.float64)
+    return float(((a * b).sum(1) / np.linalg.norm(a, axis=1) / np.linalg.norm(b, axis=1)).mean())
+
+
+def auroc(pos: list[float], neg: list[float]) -> float | None:
+    """Return the probability that a correct build scores above a broken one; None without both."""
+    if not pos or not neg:
+        return None
+    return sum((p > q) + 0.5 * (p == q) for p in pos for q in neg) / (len(pos) * len(neg))
+
+
+def score() -> None:
+    """Label every build, apply the phone threshold, and write non_looped_check_scores.json under OUT."""
+    rows = []
+    for name in MODELS:
+        host = np.load(OUT / f"{name}_host.npz")
+        label = np.load(OUT / f"{name}_inputs.npz")["label"][:N_EVAL]
+        host_acc = accuracy(host["pred"], label)
+        jobs = json.loads((OUT / f"{name}_jobs.json").read_text())
+        for prec in PRECISIONS:
+            for dev in DEVICES:
+                row = {"model": name, "precision": prec, "device": dev, "job": jobs.get(f"infer/{prec}/{dev}")}
+                out = OUT / f"{name}_{prec}_{dev.split()[-1]}.npz"
+                if not out.exists():
+                    rows.append({**row, "status": "no record"})
+                    continue
+                z = np.load(out)
+                acc = accuracy(z["pred"].reshape(host["pred"].shape), label)
+                ratio = acc / host_acc
+                rows.append({
+                    **row, "status": "record", "accuracy": acc, "host_accuracy": host_acc,
+                    "label": "correct" if ratio >= 0.95 else "broken" if ratio < 0.5 else "degraded",
+                    "agreement": float((z["pred"].reshape(host["pred"].shape) == host["pred"]).mean()),
+                    **{f"cos_{t}": cosine(z[t], host[t]) for t in OUTS[1:]},
+                })
+    rec = [r for r in rows if r["status"] == "record"]
+    by = {k: [r for r in rec if r["label"] == k] for k in ("correct", "degraded", "broken")}
+    summary = {
+        "builds": len(rows), "records": len(rec), "no_record": len(rows) - len(rec),
+        **{k: len(v) for k, v in by.items()},
+        "threshold": PHONE_THRESHOLD,
+        "check_broken_missed": sum(r["cos_h_final"] >= PHONE_THRESHOLD for r in by["broken"]),
+        "check_correct_flagged": sum(r["cos_h_final"] < PHONE_THRESHOLD for r in by["correct"]),
+        "check_auroc": auroc([r["cos_h_final"] for r in by["correct"]], [r["cos_h_final"] for r in by["broken"]]),
+        "agreement_auroc": auroc([r["agreement"] for r in by["correct"]], [r["agreement"] for r in by["broken"]]),
+        "lowest_correct_cosine": {
+            m: min((r["cos_h_final"] for r in by["correct"] if r["model"] == m), default=None) for m in MODELS
+        },
+    }
+    (OUT / "non_looped_check_scores.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))
+    print(json.dumps(summary))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("stage", choices=["prepare", "advance"])
-    p.add_argument("model", choices=list(MODELS))
+    p.add_argument("stage", choices=["prepare", "advance", "score"])
+    p.add_argument("model", nargs="?", choices=list(MODELS))
     a = p.parse_args()
-    prepare(a.model) if a.stage == "prepare" else advance(a.model)
+    {"prepare": prepare, "advance": advance}[a.stage](a.model) if a.stage != "score" else score()
