@@ -14,11 +14,24 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 
 import numpy as np
 
 SMALL = 64 * 2**20
+
+
+def headers(path: Path) -> dict[str, tuple[list[int], str]]:
+    """Return the shape and dtype of each array in an .npz, read from the headers only."""
+    out = {}
+    with zipfile.ZipFile(path) as zf:
+        for name in zf.namelist():
+            with zf.open(name) as f:
+                version = np.lib.format.read_magic(f)
+                shape, _, dtype = np.lib.format._read_array_header(f, version)
+            out[name.removesuffix(".npy")] = (list(shape), str(dtype))
+    return out
 
 
 def slice_file(path: Path) -> tuple[dict[str, np.ndarray], str]:
@@ -44,7 +57,8 @@ def slice_file(path: Path) -> tuple[dict[str, np.ndarray], str]:
             out[k] = z[k][:2].astype(np.float16) if k in ("zH", "zL") else z[k]
     else:
         rule = "other: small arrays only"
-        out = {k: z[k] for k in keys if z[k].nbytes < SMALL}
+        size = {k: int(np.prod(s)) * np.dtype(d).itemsize for k, (s, d) in headers(path).items()}
+        out = {k: z[k] for k in keys if size[k] < SMALL}
     return {k: np.asarray(v) for k, v in out.items()}, rule
 
 
@@ -58,9 +72,7 @@ def main() -> None:
     for root in a.roots:
         for path in sorted(root.rglob("*.npz")):
             if a.dry_run:
-                z = np.load(path, mmap_mode="r", allow_pickle=False)
-                shapes = {k: (list(z[k].shape), str(z[k].dtype)) for k in z.keys()}
-                print(path, path.stat().st_size, json.dumps(shapes))
+                print(path, path.stat().st_size, json.dumps(headers(path)), flush=True)
                 continue
             arrays, rule = slice_file(path)
             dst = a.out / root.name / path.relative_to(root)
