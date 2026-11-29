@@ -157,3 +157,16 @@ def test_host_run_with_a_start_graph_and_no_halting_output(tmp_path):
     ref = host_run(spec, {"x": x})
     np.testing.assert_allclose(ref.states[0], np.tanh(np.maximum(x, 0) + x)[:, 0], atol=1e-6)
     assert ref.halt is None and ref.accuracy is None
+
+
+# Inputs with no batch axis: the per-input shape that the error must name for each case.
+NO_BATCH_AXIS_CASES = [((3, 4), r"\(4,\)"), ((3,), r"\(\)")]
+
+
+@pytest.mark.parametrize(("shape", "per_input"), NO_BATCH_AXIS_CASES)
+def test_host_run_names_an_input_whose_shape_does_not_fit_the_graph(shape, per_input, tmp_path):
+    from test_model import tiny_spec
+
+    spec = Spec.load(tiny_spec(tmp_path))
+    with pytest.raises(ValueError, match=rf"'x' has the shape {per_input} .*\[1, 4\]"):
+        host_run(spec, {"x": np.zeros(shape, np.float32)})

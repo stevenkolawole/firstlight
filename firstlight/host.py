@@ -58,8 +58,9 @@ def host_run(
     Raises
     ------
     ValueError
-        If ``inputs`` does not hold each task input of the spec, if the inputs or the labels have
-        different counts, or if the limit is less than 2 (the check reads iteration 2).
+        If ``inputs`` does not hold each task input of the spec, if an input does not have the
+        shape that the graph takes, if the inputs or the labels have different counts, or if the
+        limit is less than 2 (the check reads iteration 2).
     """
     import onnxruntime as ort
 
@@ -75,6 +76,16 @@ def host_run(
     if labels is not None and len(labels) != n:
         raise ValueError(f"There are {len(labels)} labels for {n} inputs.")
     session = ort.InferenceSession(str(spec.graph), providers=["CPUExecutionProvider"])
+    for i in session.get_inputs():
+        if i.name not in spec.inputs:
+            continue
+        per, want = inputs[i.name].shape[1:], [d if isinstance(d, int) else None for d in i.shape]
+        if len(per) != len(want) or any(w is not None and w != p for p, w in zip(per, want)):
+            raise ValueError(
+                f"The input {i.name!r} has the shape {per} for each input, but the graph takes "
+                f"{want}. Stack one array of the graph's shape (with its batch axis of 1) for "
+                f"each input on axis 0."
+            )
     first = _start_session(spec)
     names = [f"{s}_out" for s in spec.states] + ["logits"] + ([spec.halt] if spec.halt else [])
     predictions, halt, states = [], [], []
