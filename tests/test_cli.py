@@ -42,13 +42,6 @@ def test_check_passes_the_reference_graph_as_a_build(tmp_path, capsys):
     assert out.startswith("pass") and "cosine 1.0000" in out and "margin +0.1000" in out
 
 
-def test_check_needs_a_threshold(tmp_path):
-    spec, inputs = tiny_case(tmp_path)
-    with pytest.raises(SystemExit) as stop:
-        main(["check", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)])
-    assert stop.value.code == 2
-
-
 def test_check_rejects_a_threshold_outside_the_range_of_a_cosine(tmp_path, capsys):
     spec, inputs = tiny_case(tmp_path)
     with pytest.raises(SystemExit):
@@ -133,3 +126,151 @@ def test_the_deepthinking_example_holds_a_solution_for_each_input():
     with np.load(EXAMPLE / "inputs.npz") as x, np.load(EXAMPLE / "labels.npz") as y:
         assert y["labels"].shape == (len(x["x"]), 72, 72)
         assert set(np.unique(y["labels"])) <= {0, 1}
+
+
+def run(argv: list[str], capsys) -> tuple[int, str, str]:
+    code = main(argv)
+    captured = capsys.readouterr()
+    return code, captured.out, captured.err
+
+
+def test_check_with_no_threshold_gives_the_cosine_and_no_verdict(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    code, out, _ = run(
+        ["check", str(spec), str(tmp_path / "build.onnx"), "-i", str(inputs)], capsys
+    )
+    assert code == 0
+    assert out.startswith("cosine ") and "no threshold given" in out
+    assert "pass" not in out and "fail" not in out
+
+
+def test_check_gives_iteration_one_and_the_lowest_input(tmp_path, capsys):
+    import dataclasses
+
+    from firstlight import Spec, cosine, host_run
+
+    spec, inputs = tiny_case(tmp_path)
+    x = {"x": np.load(inputs)["x"]}
+    ref = host_run(dataclasses.replace(Spec.load(spec), limit=2), x)
+    build = host_run(
+        dataclasses.replace(Spec.load(spec), graph=tmp_path / "build.onnx", limit=2), x
+    )
+    first = cosine(build.states[0], ref.states[0])
+    lowest = min(cosine(build.states[1][i : i + 1], ref.states[1][i : i + 1]) for i in range(3))
+    argv = ["check", str(spec), str(tmp_path / "build.onnx"), "-i", str(inputs), "-t", "0.9"]
+    _, out, _ = run(argv, capsys)
+    assert f"iteration 1 cosine {first:.4f}" in out
+    assert f"lowest input cosine {lowest:.4f}" in out
+
+
+def test_check_with_answers_gives_the_accuracy_of_both_at_the_limit(tmp_path, capsys):
+    from firstlight import Spec, host_run
+
+    spec, inputs = tiny_case(tmp_path)
+    x = {"x": np.load(inputs)["x"]}
+    answers = host_run(Spec.load(spec), x).predictions[-1]
+    build = host_run(dataclasses_replace(Spec.load(spec), tmp_path / "build.onnx"), x, answers)
+    np.savez(tmp_path / "answers.npz", labels=answers)
+    argv = ["check", str(spec), str(tmp_path / "build.onnx"), "-i", str(inputs), "-t", "0.9"]
+    _, out, _ = run([*argv, "--labels", str(tmp_path / "answers.npz")], capsys)
+    got = round(build.accuracy[-1] * 3)
+    assert f"accuracy at iteration 8: reference 3 of 3, build {got} of 3" in out
+
+
+def dataclasses_replace(spec, graph):
+    import dataclasses
+
+    return dataclasses.replace(spec, graph=graph)
+
+
+def test_check_with_answers_names_the_missing_limit(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    spec.write_text(spec.read_text().replace('"limit": 8', '"classes_axis": -1'))
+    np.savez(tmp_path / "answers.npz", labels=np.zeros(3, np.int64))
+    argv = ["check", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)]
+    code, _, err = run([*argv, "--labels", str(tmp_path / "answers.npz")], capsys)
+    assert code == 2 and "'limit'" in err
+
+
+def states_file(tmp_path: Path, spec: Path, inputs: Path, graph: Path) -> Path:
+    import dataclasses
+
+    from firstlight import Spec, host_run
+
+    s = dataclasses.replace(Spec.load(spec), graph=graph, limit=2)
+    ref = host_run(s, {"x": np.load(inputs)["x"]})
+    np.savez(tmp_path / "states.npz", iteration_1=ref.states[0], iteration_2=ref.states[1])
+    return tmp_path / "states.npz"
+
+
+def test_check_with_states_from_a_device_does_not_run_the_build(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    states = states_file(tmp_path, spec, inputs, tmp_path / "build.onnx")
+    argv = ["check", str(spec), str(tmp_path / "build.onnx"), "-i", str(inputs), "-t", "0.9"]
+    _, ran, _ = run(argv, capsys)
+    (tmp_path / "build.onnx").unlink()
+    argv = ["check", str(spec), "--states", str(states), "-i", str(inputs), "-t", "0.9"]
+    code, read, _ = run(argv, capsys)
+    assert code == 1 and read == ran
+
+
+def test_check_names_a_states_array_of_another_shape(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    np.savez(tmp_path / "states.npz", iteration_1=np.ones((3, 4)), iteration_2=np.ones((3, 5)))
+    argv = ["check", str(spec), "--states", str(tmp_path / "states.npz"), "-i", str(inputs)]
+    code, _, err = run(argv, capsys)
+    assert code == 2 and "'iteration_2'" in err and "(3, 5)" in err and "(3, 4)" in err
+
+
+# Argument sets that the command must refuse, with exit code 2.
+BAD_ARGUMENTS = [
+    ["step.onnx", "--states", "states.npz"],
+    [],
+    ["--states", "states.npz", "--labels", "answers.npz"],
+]
+
+
+@pytest.mark.parametrize("extra", BAD_ARGUMENTS)
+def test_check_needs_one_build_or_one_states_file_and_no_answers_with_states(extra, tmp_path):
+    spec, inputs = tiny_case(tmp_path)
+    with pytest.raises(SystemExit) as stop:
+        main(
+            [
+                "check",
+                str(spec),
+                *[str(tmp_path / a) if "." in a else a for a in extra],
+                "-i",
+                str(inputs),
+            ]
+        )
+    assert stop.value.code == 2
+
+
+def test_calibrate_gives_each_cosine_and_the_lowest_as_the_threshold(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    states = states_file(tmp_path, spec, inputs, tmp_path / "build.onnx")
+    builds = [str(tmp_path / "step.onnx"), str(tmp_path / "build.onnx")]
+    code, out, _ = run(
+        ["calibrate", str(spec), "-i", str(inputs), *builds, "--states", str(states)], capsys
+    )
+    lines = out.splitlines()
+    assert code == 0 and len(lines) == 4
+    scores = [float(line.split()[1]) for line in lines[:3]]
+    assert scores[0] == pytest.approx(1.0, abs=1e-6) and scores[1] == scores[2] < 0.9
+    assert lines[3].startswith(f"threshold {min(scores):.4f}")
+
+
+def test_calibrate_gives_exit_code_2_on_a_missing_build(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    code, _, err = run(
+        ["calibrate", str(spec), "-i", str(inputs), str(tmp_path / "no.onnx")], capsys
+    )
+    assert code == 2 and "no.onnx" in err
+
+
+@pytest.mark.skipif(not EXAMPLE.exists(), reason="the DeepThinking example is not on this machine")
+def test_calibrate_on_the_two_correct_deepthinking_builds(capsys):
+    builds = [str(EXAMPLE / "step.onnx"), str(EXAMPLE / "builds/w8a8_ort.onnx")]
+    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    code, out, _ = run(argv, capsys)
+    assert code == 0 and out.splitlines()[-1].startswith("threshold 0.9984")

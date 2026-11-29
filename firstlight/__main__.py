@@ -1,4 +1,4 @@
-"""The command line: ``firstlight check SPEC BUILD -i INPUTS -t THRESHOLD``. Exit code 0, 1 or 2."""
+"""The command line: ``firstlight check`` and ``firstlight calibrate``. Exit code 0, 1 or 2."""
 
 from __future__ import annotations
 
@@ -27,6 +27,69 @@ def _cosine_value(text: str) -> float:
     return value
 
 
+def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentParser]]:
+    """Return the parser of the program and the parser of each command."""
+    parser = argparse.ArgumentParser(prog="firstlight")
+    commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser(
+        "check",
+        help="Do the check on one build.",
+        description="Run the graph of SPEC in fp32 and BUILD under ONNX Runtime for 2 iterations "
+        "on the same inputs, or read the states of the build from --states. Compare the check "
+        "state after iteration 2 with the threshold.",
+    )
+    calibrate = commands.add_parser(
+        "calibrate",
+        help="Set a threshold from builds that you know are correct.",
+        description="Give the cosine of each correct build and the lowest cosine as the threshold.",
+    )
+    for cmd in (check, calibrate):
+        cmd.add_argument("spec", help="The spec file of the looped model.")
+        cmd.add_argument("-i", "--inputs", required=True, help="An .npz file: one array per input.")
+    check.add_argument("build", nargs="?", help="The ONNX graph of the build.")
+    check.add_argument("-t", "--threshold", type=_cosine_value, help="The threshold.")
+    check.add_argument(
+        "--states",
+        help="An .npz file with the check state of the build after iterations 1 and 2, made on a "
+        "device: arrays iteration_1 and iteration_2. With it, the build is not run.",
+    )
+    check.add_argument(
+        "--labels",
+        help="An .npz file with one array: the correct answer of each input on axis 0. "
+        "Also run to the limit of the spec and give the accuracy.",
+    )
+    calibrate.add_argument("build", nargs="*", help="The ONNX graph of a correct build.")
+    calibrate.add_argument(
+        "--states", nargs="+", default=[], help="An .npz file of states for each correct build."
+    )
+    return parser, {"check": check, "calibrate": calibrate}
+
+
+def _read_states(path: str, reference: np.ndarray) -> np.ndarray:
+    """Return the states of a build from a file, in the shape of the reference's (2, N, ...)."""
+    with np.load(path) as z:
+        out = []
+        for k, want in (("iteration_1", reference[0]), ("iteration_2", reference[1])):
+            if z[k].shape != want.shape:
+                raise ValueError(
+                    f"The array {k!r} in {path} has the shape {z[k].shape}, but the reference "
+                    f"has {want.shape}: N inputs and the check state with no batch axis."
+                )
+            out.append(z[k])
+    return np.array(out)
+
+
+def _scores(states: np.ndarray, reference: np.ndarray) -> tuple[float, str]:
+    """Return the cosine after iteration 2 and a line with iteration 1 and the lowest input."""
+    from . import cosine
+
+    n = len(states[1])
+    lowest = min(cosine(states[1][i : i + 1], reference[1][i : i + 1]) for i in range(n))
+    first = cosine(states[0], reference[0])
+    line = f"iteration 1 cosine {first:.4f}  lowest input cosine {lowest:.4f} (iteration 2)"
+    return cosine(states[1], reference[1]), line
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command.
 
@@ -38,47 +101,81 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        0 when the build passes the check, 1 when it fails, 2 on an error.
+        0 when the build passes the check, when no threshold is given, or after a calibration;
+        1 when the build fails; 2 on an error.
     """
-    parser = argparse.ArgumentParser(prog="firstlight")
-    commands = parser.add_subparsers(dest="command", required=True)
-    cmd = commands.add_parser(
-        "check",
-        help="Run the host run and the build for 2 iterations and do the check.",
-        description="Run the graph of SPEC in fp32 and BUILD under ONNX Runtime for 2 iterations "
-        "on the same inputs. Compare the check state after iteration 2 with the threshold.",
-    )
-    cmd.add_argument("spec", help="The spec file of the looped model.")
-    cmd.add_argument("build", help="The ONNX graph of the build. It has the names of the graph.")
-    cmd.add_argument("-i", "--inputs", required=True, help="An .npz file: one array per input.")
-    cmd.add_argument("-t", "--threshold", required=True, type=_cosine_value, help="The threshold.")
-    args = parser.parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    parser, commands = _parsers()
+    if not argv or argv[0] not in commands:
+        parser.parse_args(argv)
+    name, cmd = argv[0], commands[argv[0]]
+    # parse_args on Python 3.10 drops an optional BUILD that comes after -i; this does not.
+    args = cmd.parse_intermixed_args(argv[1:])
+    labels = getattr(args, "labels", None)
+    if name == "check" and (args.build is None) == (args.states is None):
+        cmd.error("give one BUILD or --states, not both")
+    if name == "check" and args.states and labels:
+        cmd.error("--labels needs a build to run; --states gives no answers")
+    if name == "calibrate" and not (args.build or args.states):
+        cmd.error("give at least one BUILD or --states file")
+    builds = args.build if name == "calibrate" else [args.build] if args.build else []
+    files = args.states if name == "calibrate" else [args.states] if args.states else []
 
     import onnxruntime
 
-    from . import Spec, check, cosine, host_run
+    from . import Spec, calibrate, check, host_run
 
     # ONNX Runtime 1.23.2 warns once for each unused initializer of a quantized graph (26 lines).
     onnxruntime.set_default_logger_severity(3)
     # Any error is exit code 2, so that a CI job can tell it from a build that fails the check.
     # ONNX Runtime 1.23.2's load errors are not subclasses of RuntimeError, so the catch is wide.
     try:
-        spec = dataclasses.replace(Spec.load(args.spec), limit=2)
+        spec = Spec.load(args.spec)
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
-        reference = host_run(spec, inputs)
-        build = host_run(dataclasses.replace(spec, graph=Path(args.build)), inputs)
-        verdict = check(cosine(build.states[1], reference.states[1]), args.threshold)
+        answers = None
+        if labels:
+            if spec.limit is None:
+                raise ValueError(f"The spec {args.spec} gives no 'limit'; --labels needs one.")
+            with np.load(labels) as z:
+                answers = z[z.files[0]]
+        else:
+            spec = dataclasses.replace(spec, limit=2)
+        reference = host_run(spec, inputs, answers)
+        runs = [host_run(dataclasses.replace(spec, graph=Path(b)), inputs, answers) for b in builds]
+        states = [r.states for r in runs] + [_read_states(f, reference.states) for f in files]
+        scores = [_scores(s, reference.states) for s in states]
     except Exception as error:
         print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
         return 2
     n = len(reference.states[1])
-    print(
-        f"{'pass' if verdict.passed else 'fail'}  cosine {verdict.cosine:.4f}  "
-        f"threshold {verdict.threshold:.4f}  margin {verdict.margin:+.4f}  "
-        f"(iteration 2, {n} inputs)"
-    )
-    return 0 if verdict.passed else 1
+    if name == "calibrate":
+        for (score, _), source in zip(scores, [*builds, *files]):
+            print(f"cosine {score:.4f}  {source}")
+        threshold = calibrate((score, "correct") for score, _ in scores)
+        print(
+            f"threshold {threshold:.4f}  (the lowest cosine of {len(scores)} correct builds, "
+            f"iteration 2, {n} inputs)"
+        )
+        return 0
+    score, line = scores[0]
+    if args.threshold is None:
+        print(f"cosine {score:.4f}  (iteration 2, {n} inputs); no threshold given, so no verdict")
+    else:
+        verdict = check(score, args.threshold)
+        print(
+            f"{'pass' if verdict.passed else 'fail'}  cosine {verdict.cosine:.4f}  "
+            f"threshold {verdict.threshold:.4f}  margin {verdict.margin:+.4f}  "
+            f"(iteration 2, {n} inputs)"
+        )
+    print(line)
+    if answers is not None:
+        solved = [round(r.accuracy[-1] * n) for r in (reference, runs[0])]
+        print(
+            f"accuracy at iteration {spec.limit}: reference {solved[0]} of {n}, "
+            f"build {solved[1]} of {n}"
+        )
+    return 0 if args.threshold is None or verdict.passed else 1
 
 
 if __name__ == "__main__":
