@@ -1,0 +1,46 @@
+# State (resume here)
+
+Updated 2026-11-28. Phase: planning; no tool code exists.
+
+## What FirstLight is
+A toolkit that says whether a compiled model computes the right thing on a device and what an answer costs there,
+plus a benchmark of real silent faults that scores any detector. It releases the tooling promised in the paper
+"Intelligence per Iteration" (`~/workspace/emnlp-26/EdgeTTC_MLSys`, final at commit 5013ee1). The research scripts
+it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do not import).
+
+## Decisions Steven has made (2026-11-28)
+- Name and repo: `firstlight`, private until he says otherwise. Not a minimal artifact; reviewers are not the audience.
+- Engineering model: Tianqi Chen's and CMU Catalyst's projects (TVM, XGBoost, MLC-LLM, XGrammar, FlashInfer).
+- Scope: the iteration contract for any model, the pure check with a laptop quickstart and CI gate, the benchmark as
+  a detector-scoring suite, thin device backends, repair, pricing with energy. Overlap with existing tools is fine,
+  and so is integrating with them (MLPerf and others).
+- Energy stays in the first release: an AGX Xavier (the paper's board) is expected within days. Board specifics live
+  in a description file; the reader code is board-agnostic.
+- Site: the docs site, linking the arXiv preprint and Tilted Bowl ("builds on"). Unpublished until he says.
+- Benchmark on Hugging Face; raw states go to a private Hugging Face dataset first (approved).
+- Text: STE where the reader acts or looks up, the writing guide elsewhere (`docs/style-map.md`). The STE skill is
+  installed at `~/.claude/skills/simplified-technical-english/`.
+- Held until outside demand: fault diagnosis, the toolchain-version tracker, TFLite Micro.
+
+## Measured so far
+- Four targets replay from local records (script inline in the session, to be the first test): both thresholds,
+  held-out phones 47 of 47 broken caught and 0 of 24 correct flagged, A100 16 of 16 and 0 of 28.
+- p4d holds about 5 GB of graphs and host references, no device states; all can be rebuilt.
+- Babel `$HOME/aihub_faults`: 274 MB of records for 107 phone chains, 84 packed. The packed states (every one of 8
+  iterations, 100 inputs) are under `/data/user_data/skolawol/aihub_faults/`. `$HOME` has 7.3 GB free.
+- IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
+
+## Running
+- Babel job 11317866: lists `/data` sizes into `~/inventory.out` (ends with INVENTORY_DONE).
+- Two reading agents: related tools and MLPerf; code standards from the Catalyst repos (becomes `plan/STANDARDS.md`).
+
+## Next
+1. Read `~/inventory.out`; plan the extraction of iterations 1 and 2 (gap `state_inventory`).
+2. Write `plan/STANDARDS.md` from the standards agent's report, after checking its citations.
+3. Run `plan/experiments/non_looped_check.md`.
+4. Steven reviews `plan/LOOP.md`, `plan/targets.yaml`, `plan/gaps.yaml`, `docs/glossary.md`, `docs/style-map.md`,
+   then types `/loop`.
+
+## Waiting on Steven
+- Review of the files in item 4; approval of the `proposed` gaps.
+- The AI Hub daily limit (default written in LOOP.md: 40 compile and 40 inference jobs).

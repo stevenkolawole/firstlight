@@ -1,0 +1,96 @@
+# Measured numbers that FirstLight must reproduce. Frozen: only Steven changes a value or a tolerance.
+# A target that does not reproduce is reported as a finding; the target stays.
+# paper = EdgeTTC_MLSys at commit 5013ee1. results = emnlp-26/EdgeTRM/results.
+# status: replayed (recomputed from the source records on 2026-11-28), needs-run (needs a device or GPU run).
+targets:
+  - id: phone_threshold
+    claim: The phone threshold is the lowest iteration-2 cosine of a correct build in the first phone set.
+    paper: silent_faults.tex, "A check in two iterations"
+    value: 0.8206705575659003
+    tolerance: 1e-9
+    source: results/devices/build_check_baselines.json (80 builds; 65 correct, 3 degraded, 12 broken)
+    status: replayed
+  - id: gpu_threshold
+    claim: The GPU threshold is the lowest iteration-2 cosine of a correct L40S build.
+    paper: silent_faults.tex, "A check in two iterations"
+    value: 0.8557187052779881
+    tolerance: 1e-9
+    source: results/trt_faults/summary.json (L40S rows; 29 correct, 5 degraded, 16 broken)
+    status: replayed
+  - id: heldout_phones
+    claim: The phone threshold, unchanged, catches every broken held-out phone build and flags no correct one.
+    paper: tables/check.tex
+    value: {builds: 72, broken: 47, correct: 24, degraded: 1, broken_missed: 0, correct_flagged: 0}
+    tolerance: exact
+    source: results/devices/fault_chains/fault_chains_scored.json
+    status: replayed
+  - id: a100_transfer
+    claim: The L40S threshold, unchanged, catches every broken A100 build and flags no correct one.
+    paper: tables/check.tex
+    value: {broken: 16, correct: 28, degraded: 6, broken_missed: 0, correct_flagged: 0}
+    tolerance: exact
+    source: results/trt_faults/summary.json (A100 rows)
+    status: replayed
+  - id: output_agreement_baseline
+    claim: Output agreement after two iterations misses 39 of 47 broken held-out phone builds and 8 of 16 on the A100.
+    paper: silent_faults.tex and tables/check.tex
+    value: {phones_missed: 39, a100_missed: 8}
+    tolerance: exact
+    source: same files as heldout_phones and a100_transfer; EdgeTTC_MLSys/scripts/check_table.py
+    status: needs-replay
+  - id: one_iteration_auroc
+    claim: After one iteration the hidden state separates broken from correct phone builds at AUROC 0.972.
+    paper: silent_faults.tex, "Why the error shows within two iterations"
+    value: 0.972
+    tolerance: 0.0005
+    source: EdgeTTC_MLSys/scripts/check_table.py
+    status: needs-replay
+  - id: build_census
+    claim: 94 of the 280 builds run without error and compute wrong answers.
+    paper: silent_faults.tex, "Builds that fail without an error"
+    value: {builds: 280, broken: 94}
+    tolerance: exact
+    source: EdgeTTC_MLSys/scripts/fault_census.py
+    status: needs-replay
+  - id: maze_host_accuracy
+    claim: The host fp32 run of the Maze model solves 88% of the 50 test mazes.
+    paper: procedure.tex
+    value: 0.88
+    tolerance: exact
+    source: host run with ONNX Runtime
+    status: needs-run
+  - id: s25_maze_check
+    claim: On the Galaxy S25 the w8a8 Maze build with its rotary embedding at 16 bits has cosine 0.77 after two iterations, at 17.8 ms per iteration.
+    paper: procedure.tex
+    value: {cosine: 0.77, ms_per_iteration: 17.8}
+    tolerance: {cosine: 0.005, ms_per_iteration: "10% (device time varies between runs; measure the spread first)"}
+    source: results/devices/ctl/maze
+    status: needs-replay
+  - id: s25_maze_repair
+    claim: Five fp32 iterations after its run take that build to the host's 88%.
+    paper: silent_faults.tex, "Repair on the device"
+    value: 0.88
+    tolerance: exact
+    source: results/devices/ctl/maze
+    status: needs-replay
+  - id: l40s_iteration_energy
+    claim: At batch size 1 an fp16 Sudoku-MLP iteration costs 119 mJ on the L40S.
+    paper: characterization.tex
+    value: 119
+    tolerance: "3% (provisional; replace with the measured spread of three repeats)"
+    source: results/energy/babel_l40s; rerun on Babel L40S through the GPU gate
+    status: needs-run
+  - id: agx_iteration_energy
+    claim: At batch size 1 an fp16 Sudoku-MLP iteration costs 127 mJ on the Jetson AGX Xavier.
+    paper: characterization.tex
+    value: 127
+    tolerance: "3% (provisional)"
+    source: EdgeTRM/edge/results; rerun when the board is in hand
+    status: needs-run
+  - id: cost_rule_error
+    claim: One measured iteration predicts a run's energy per correct answer to a median error of 0.5% on the Jetson AGX and at most 8% on any device.
+    paper: characterization.tex, Figure cost_prediction
+    value: {agx_median: 0.005, max_median: 0.08}
+    tolerance: "the stated bound"
+    source: EdgeTTC_MLSys/scripts/energy_records.py
+    status: needs-replay

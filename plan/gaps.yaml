@@ -1,0 +1,59 @@
+# The work list. status: approved (Steven said go), proposed (waits for Steven), done, parked.
+# A gap names its check: a target id in targets.yaml or the contract test it adds.
+gaps:
+  - id: related_tools
+    what: Read Polygraphy, ExecuTorch developer tools, AI Hub, the quantization debuggers and MLPerf in full; list overlap and integration points.
+    check: a report with a source for every point, recorded in plan/STATE.md
+    status: approved
+  - id: standards
+    what: Write plan/STANDARDS.md from the source files of XGrammar, FlashInfer, XGBoost, TVM and MLC-LLM; every rule cites its file.
+    check: every rule has a path; Steven accepts the file
+    status: approved
+  - id: non_looped_check
+    what: Run the experiment in plan/experiments/non_looped_check.md.
+    check: the counts the spec names, from written records
+    status: approved
+  - id: state_inventory
+    what: List the device hidden states on Babel /data and extract iterations 1 and 2 in fp16 to a private Hugging Face dataset.
+    check: every held-out phone build and every GPU build has its two states with a sha256; a replay from the extracted states reproduces heldout_phones and a100_transfer
+    status: approved
+  - id: iteration_contract
+    what: One interface that wraps any model as step(state, input) -> state, output, halt; export to an ONNX graph of one iteration.
+    check: contract tests; the six paper models and one model from outside the paper pass them
+    status: proposed
+  - id: check_function
+    what: The check as a pure function (reference states, device states, threshold) -> verdict with margin; threshold calibration from labelled builds.
+    check: phone_threshold, gpu_threshold, heldout_phones, a100_transfer, output_agreement_baseline, one_iteration_auroc
+    status: proposed
+  - id: host_run
+    what: The fp32 host run on ONNX Runtime; writes the reference record.
+    check: maze_host_accuracy
+    status: proposed
+  - id: laptop_quickstart
+    what: One command that catches a real silent fault under ONNX Runtime with no device (the explicit-INT8 graphs of DeepThinking and MDEQ).
+    check: a test that runs the command and reads a broken verdict; the outsider test
+    status: proposed
+  - id: ci_gate
+    what: Exit code of the check command and a GitHub Action.
+    check: a contract test on the exit codes
+    status: proposed
+  - id: benchmark_suite
+    what: The detector-scoring suite over the benchmark records, with our check, output agreement and DiFR as baselines.
+    check: build_census and the rows of the paper's check table
+    status: proposed
+  - id: device_backends
+    what: Thin backends for AI Hub (QNN, TFLite) and TensorRT; repair.
+    check: s25_maze_check, s25_maze_repair
+    status: proposed
+  - id: pricing
+    what: Accuracy within a budget from the host curve; energy readers (NVML; Jetson rails from a board description).
+    check: l40s_iteration_energy, agx_iteration_energy, cost_rule_error
+    status: proposed
+  - id: docs_site
+    what: The documentation site (landing page with the preprint and Tilted Bowl, guides, schema, benchmark table).
+    check: the outsider test; the STE check on the marked sections
+    status: proposed
+  - id: mlperf_integration
+    what: Integration with existing tools where the related-tools report finds a cheap, useful point.
+    check: set after the report
+    status: proposed
