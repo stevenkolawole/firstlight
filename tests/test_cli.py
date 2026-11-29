@@ -365,4 +365,6 @@ def test_the_answer_agreement_in_the_readme_replays():
     for build in ("builds/w8a8_sym.onnx", "builds/w8a8_ort.onnx"):
         same = host_run(dataclasses.replace(spec, graph=EXAMPLE / build), x).predictions[1] == ref
         got += [round(100 * same.mean(), 1), round(100 * same[scored].mean(), 1)]
-    assert got == [17.5, 27.3, 99.0, 99.3]
+    # A few cells of the correct build sit near a tie between the two classes, so the share moves by
+    # 0.1 point between CPUs (99.0 and 99.3 on the README's CPU, 98.9 and 99.4 on GitHub's runners).
+    assert got == pytest.approx([17.5, 27.3, 99.0, 99.3], abs=0.2)
