@@ -230,3 +230,11 @@ def test_host_run_takes_the_classes_from_classes_axis(tmp_path):
     ref = host_run(Spec.load(tmp_path / "spec.json"), {"x": xs}, answers)
     assert ref.predictions.shape == (2, 4, 3)
     assert ref.accuracy.tolist() == [1.0, 1.0]
+
+
+def test_host_run_does_not_score_a_position_whose_answer_is_negative(tmp_path):
+    from test_model import tiny_spec
+
+    x = np.array([[[3.0, 0, 0, 0]], [[0, 3.0, 0, 0]]], np.float32)
+    ref = host_run(Spec.load(tiny_spec(tmp_path)), {"x": x}, np.array([0, -1]))
+    assert ref.accuracy.tolist() == [1.0] * 8

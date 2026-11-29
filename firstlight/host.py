@@ -21,7 +21,8 @@ class Reference:
         classes axis, or None for a graph with no ``logits``.
     accuracy : np.ndarray | None
         The fraction of inputs answered correctly after each iteration, shape (limit,), or None
-        with no labels. An answer is correct when every position equals the label.
+        with no labels. An answer is correct when every position equals the label. A position
+        whose label is negative is not scored.
     halt : np.ndarray | None
         The halting output after each iteration, shape (limit, N), or None for a model with no
         halting output.
@@ -115,7 +116,7 @@ def host_run(
     pred = np.array(predictions).swapaxes(0, 1) if logits else None
     accuracy = None
     if labels is not None:
-        hits = pred == labels[None]
+        hits = (pred == labels[None]) | (labels[None] < 0)
         accuracy = hits.reshape(spec.limit, n, -1).all(-1).mean(1)
     return Reference(
         predictions=pred,

@@ -18,7 +18,8 @@ for out, name in (("step.onnx", "dt_maze33_step.onnx"), ("builds/w8a8_sym.onnx",
 x = np.load(src / "maze33_inputs_0_100.npy")[:10].astype(np.float32)[:, None]
 np.savez_compressed(here / "inputs.npz", x=x)
 lines.append(f"inputs.npz  maze33_inputs_0_100.npy rows 0-9 md5 {md5(src / 'maze33_inputs_0_100.npy')}")
-y = np.load(src / "maze33_solutions_0_100.npy")[:10].reshape(10, 72, 72).astype(np.uint8)
+y = np.load(src / "maze33_solutions_0_100.npy")[:10].reshape(10, 72, 72).astype(np.int8)
+y[x[:, 0].max(1) == 0] = -1  # walls are not scored, as in DeepThinking's own rule
 np.savez_compressed(here / "labels.npz", labels=y)
 lines.append(f"labels.npz  maze33_solutions_0_100.npy rows 0-9 md5 {md5(src / 'maze33_solutions_0_100.npy')}")
 spec = {"graph": "step.onnx", "states": ["thought"], "inputs": ["x"], "check_state": "thought",

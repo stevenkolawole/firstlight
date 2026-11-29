@@ -113,6 +113,9 @@ not run the build. `calibrate` also takes `--states` with one file for each buil
 
 With `--labels FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
 The file holds one array: the correct answer of each input, with the inputs on axis 0.
+A negative answer marks a position that is not scored, for example a wall of a maze. For the broken DeepThinking
+build, `--labels examples/deepthinking_maze/labels.npz` adds the line
+`accuracy at iteration 300: reference 10 of 10, build 0 of 10` (about 93 s on the laptop).
 
 The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and
 a broken build. Its script `make_example.py` writes the files again from PyTorch. Only this script needs torch.

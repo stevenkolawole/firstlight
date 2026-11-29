@@ -125,7 +125,7 @@ def test_check_on_the_tiny_example(build, code):
 def test_the_deepthinking_example_holds_a_solution_for_each_input():
     with np.load(EXAMPLE / "inputs.npz") as x, np.load(EXAMPLE / "labels.npz") as y:
         assert y["labels"].shape == (len(x["x"]), 72, 72)
-        assert set(np.unique(y["labels"])) <= {0, 1}
+        assert set(np.unique(y["labels"])) == {-1, 0, 1}
 
 
 def run(argv: list[str], capsys) -> tuple[int, str, str]:
@@ -274,3 +274,23 @@ def test_calibrate_on_the_two_correct_deepthinking_builds(capsys):
     argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
     code, out, _ = run(argv, capsys)
     assert code == 0 and out.splitlines()[-1].startswith("threshold 0.9984")
+
+
+# Mazes solved of the 10 at iteration 300 (measured 2026-11-29; about 95 s for both runs).
+SOLVED_CASES = [("builds/w8a8_sym.onnx", 0), ("builds/w8a8_ort.onnx", 10)]
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not EXAMPLE.exists(), reason="the DeepThinking example is not on this machine")
+@pytest.mark.parametrize(("build", "solved"), SOLVED_CASES)
+def test_check_with_labels_on_the_deepthinking_example(build, solved, capsys):
+    argv = [
+        "check",
+        str(EXAMPLE / "spec.json"),
+        str(EXAMPLE / build),
+        "-i",
+        str(EXAMPLE / "inputs.npz"),
+    ]
+    main([*argv, "--labels", str(EXAMPLE / "labels.npz")])
+    out = capsys.readouterr().out
+    assert f"accuracy at iteration 300: reference 10 of 10, build {solved} of 10" in out
