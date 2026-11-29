@@ -12,7 +12,7 @@ for another codebase) is replaced by this file.
 - Do not add a flag, an option, a class, or a layer that no check uses. Source: same rule.
 - Add a structure from the sections below only when the code needs it. One subcommand does not need a `cli/` directory. One entry does not need a registry. **ours**
 - Change only the lines that the gap needs. Source: `~/workspace/CLAUDE.md`, Coding, rule 3.
-- Find an existing function before you write a new function. Source: `~/workspace/CLAUDE.md`, Coding, rule 5.
+- Before you write a new function, look for a function that does the same work. Source: `~/workspace/CLAUDE.md`, Coding, rule 5.
 - Write a comment only to give a cause that the code cannot show. Source: `~/workspace/guides/ENGINEERING.md`, section 9.
 
 ## Layout
