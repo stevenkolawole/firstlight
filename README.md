@@ -52,7 +52,9 @@ activation on a symmetric signed 8-bit grid that covers the same range. The rewr
 that is never negative, such as the output of a ReLU, the grid is up to 2 times coarser (`e1_qdq.py` in the
 research code, which TensorRT then built). Which tensor of DeepThinking this breaks was not isolated. The model and
 its weights are the DeepThinking maze network of Bansal et al., "End-to-end Algorithm Synthesis with Recurrent
-Networks: Logical Extrapolation Without Overthinking" (NeurIPS 2022).
+Networks: Logical Extrapolation Without Overthinking" (NeurIPS 2022). The weights are the maze checkpoint
+`training-rusty-Tayla` from [aks2203/deep-thinking](https://github.com/aks2203/deep-thinking), under its MIT licence
+(`examples/deepthinking_maze/LICENSE-deepthinking`).
 
 Each check takes about 2 s on a laptop CPU (measured: 1.5 s on an AMD Ryzen 7 PRO 7840U). The threshold, 0.8557,
 is the lowest cosine of a correct build among the paper's L40S TensorRT builds; no threshold has been set for ONNX

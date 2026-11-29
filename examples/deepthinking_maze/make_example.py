@@ -25,4 +25,8 @@ lines.append(f"answers.npz  maze33_solutions_0_100.npy rows 0-9 md5 {md5(src / '
 spec = {"graph": "step.onnx", "states": ["thought"], "inputs": ["x"], "check_state": "thought",
         "start": "start.onnx", "halt": None, "limit": 300, "classes_axis": 1}
 (here / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")
+lines.append(
+    "weights in step.onnx, start.onnx and builds/  DeepThinking maze checkpoint training-rusty-Tayla"
+    " from github.com/aks2203/deep-thinking (Bansal et al.), MIT licence: LICENSE-deepthinking"
+)
 (here / "SOURCES.txt").write_text("\n".join(lines) + "\n")
