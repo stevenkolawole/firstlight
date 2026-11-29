@@ -44,16 +44,23 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-Nothing on the clusters.
+Nothing. The account hit its 5-hour usage limit (resets 11:00 America/New_York, 2026-11-29); the loop is stopped.
 
-## Raw states (measured)
-- Uploaded to the private Hugging Face dataset `firstlight-raw` (199 files: the 195 extracted, `manifest.json`,
-  `README.md`, `.gitattributes`). The first upload job ran out of memory at 8 GB; the second used 32 GB and two workers.
-- 15 GB under `/data/user_data/skolawol/firstlight_raw/`, manifest copied to `~/firstlight_raw_manifest.json`.
-- Replay (`scripts/replay_check.py`): all 72 held-out phone builds and all 50 builds on each GPU recompute to within
-  1e-5 of the recorded iteration-2 cosine; the GPU threshold recomputes to 0.8557187; no verdict changes.
-- The 12 TRM and HRM builds of the older TensorRT script kept the L40S's states only (matched to 1e-7); the A100's
-  were overwritten (A100 records match these files only to 5e-3). The dataset README says so.
+## Resume here (quickstart milestone, final review round)
+- Sign-offs: first-time user run 5 would keep using it but found a BLOCKING blind spot (below); Khattab persona
+  (deepened, Fable) SIGNED OFF round 3; Ré persona (deepened, Fable) round 3 stopped by the usage limit: resume that
+  agent with SendMessage, or rerun from plan/reviewers/re_hazy_modeled.md.
+- Blind spot: a build that breaks only the output head (after check_state) passes with cosine 1.0000 while it solves
+  11 of 200 (reference 193); with --answers the accuracy prints but the verdict stays pass, exit 0. Also: with a zero
+  start state, a broken recurrent weight cannot show at iteration 1.
+- Next, no decision needed: README states that the check sees only faults that reach check_state; scope "every broken
+  build left the path" to the paper's 280 builds; the iteration-1 caveat; an ONNX export recipe; the answers shape;
+  remove the two private research paths; give the check's cost as a ratio; silence the numpy warning on non-finite
+  states.
+- Waiting on Steven: (1) with --answers, fail a build whose accuracy is broken by the label rule (exit 1); (2) also
+  compare outputs after iteration 2 (output agreement) as a second signal that catches head-only faults without
+  answers; (3) yt-dlp permission for Ré talk transcripts (optional).
+- Persona sources: ~/workspace/persona-sources/{re,khattab}/ (dossiers verified: 110 and 141 quotes verbatim).
 
 ## Built
 - `firstlight/check.py`: `cosine`, `check` (a `Verdict` with its margin), `calibrate` (lowest cosine of a correct
