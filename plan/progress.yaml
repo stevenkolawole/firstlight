@@ -1,0 +1,17 @@
+# The release, in parts. weight: my estimate of each part's share of the work (inferred).
+# done: the fraction finished, from the evidence named in `evidence`. Update a part only with evidence.
+parts:
+  - {name: "check function", weight: 5, done: 1.0, evidence: "firstlight/check.py; 6 targets pass"}
+  - {name: "raw states extracted, verified, uploaded (private)", weight: 8, done: 0.6, evidence: "14 GB extracted; replay matched 89 of 122 builds; upload not started"}
+  - {name: "iteration contract", weight: 10, done: 0.0, evidence: "shape agreed; no code"}
+  - {name: "host run (ONNX Runtime reference)", weight: 8, done: 0.0, evidence: ""}
+  - {name: "laptop quickstart (silent fault, no device)", weight: 6, done: 0.0, evidence: ""}
+  - {name: "CI gate (exit codes, GitHub Action)", weight: 3, done: 0.0, evidence: ""}
+  - {name: "AI Hub backends (QNN, TFLite)", weight: 10, done: 0.0, evidence: "experiment script only, outside the package"}
+  - {name: "TensorRT backend", weight: 8, done: 0.0, evidence: ""}
+  - {name: "repair", weight: 5, done: 0.0, evidence: ""}
+  - {name: "pricing (budget accuracy, NVML energy)", weight: 6, done: 0.0, evidence: ""}
+  - {name: "Jetson energy (AGX Xavier)", weight: 5, done: 0.0, evidence: "board not yet in hand"}
+  - {name: "benchmark scoring suite and public dataset", weight: 10, done: 0.0, evidence: ""}
+  - {name: "docs site", weight: 8, done: 0.0, evidence: ""}
+  - {name: "outsider test and release", weight: 4, done: 0.0, evidence: ""}
