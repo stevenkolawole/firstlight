@@ -368,3 +368,42 @@ def test_the_answer_agreement_in_the_readme_replays():
     # The correct build's share moves by 0.1 point between CPUs (measured: 99.0 and 99.3 on the
     # README's CPU, 98.9 and 99.4 on GitHub's runners). Likely cause: cells near a class tie.
     assert got == pytest.approx([17.5, 27.3, 99.0, 99.3], abs=0.2)
+
+
+def nan_build(tmp_path: Path) -> str:
+    """A build that gives NaN: log(z + x) in place of tanh(z + x), with negative inputs."""
+    build = onnx.load(tmp_path / "step.onnx")
+    build.graph.node[1].op_type = "Log"
+    onnx.save(build, tmp_path / "nan.onnx")
+    return str(tmp_path / "nan.onnx")
+
+
+# Each case lists the builds of a calibrate run, by role; the NaN build must be named.
+NAN_ORDERS = [("good", "nan"), ("nan", "good")]
+
+
+@pytest.mark.parametrize("order", NAN_ORDERS)
+def test_calibrate_gives_exit_code_2_for_a_build_with_a_cosine_that_is_not_finite(
+    order, tmp_path, capsys
+):
+    spec, inputs = tiny_case(tmp_path)
+    paths = {"good": str(tmp_path / "step.onnx"), "nan": nan_build(tmp_path)}
+    argv = ["calibrate", str(spec), "-i", str(inputs), *[paths[r] for r in order]]
+    code, out, err = run(argv, capsys)
+    assert code == 2 and "nan.onnx" in err and "threshold" not in out
+
+
+def test_check_gives_exit_code_2_for_a_build_with_a_cosine_that_is_not_finite(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    argv = ["check", str(spec), nan_build(tmp_path), "-i", str(inputs), "-t", "0.9"]
+    code, out, err = run(argv, capsys)
+    assert code == 2 and out == "" and "nan.onnx" in err
+
+
+def test_check_gives_exit_code_2_for_states_that_are_not_finite(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    states = np.full((3, 4), np.nan)
+    np.savez(tmp_path / "bad_states.npz", iteration_1=states, iteration_2=states)
+    argv = ["check", str(spec), "--states", str(tmp_path / "bad_states.npz"), "-i", str(inputs)]
+    code, _, err = run(argv, capsys)
+    assert code == 2 and "bad_states.npz" in err

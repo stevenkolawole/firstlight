@@ -153,6 +153,12 @@ def main(argv: list[str] | None = None) -> int:
         runs = [host_run(dataclasses.replace(spec, graph=Path(b)), inputs, answers) for b in builds]
         states = [r.states for r in runs] + [_read_states(f, reference.states) for f in files]
         scores = [_scores(s, reference.states) for s in states]
+        for (score, _), source in zip(scores, [*builds, *files]):
+            if not math.isfinite(score):
+                raise ValueError(
+                    f"The cosine of {source} is {score}: its hidden state holds a value that is "
+                    "not finite (nan or inf)."
+                )
     except Exception as error:
         print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
         return 2
