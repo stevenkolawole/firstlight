@@ -5,6 +5,9 @@ description = "Check whether a compiled looped model computes the right answer o
 requires-python = ">=3.10"
 dependencies = ["numpy", "onnx", "onnxruntime"]
 
+[project.scripts]
+firstlight = "firstlight.__main__:main"
+
 [project.optional-dependencies]
 test = ["pytest", "pyyaml"]
 
