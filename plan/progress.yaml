@@ -46,7 +46,7 @@ parts:
     weight: 3
     subparts:
       - {kind: task, what: "exit code 0 on pass, 1 on fail, 2 on an error, each tested", done: true, evidence: "tests/test_cli.py: pass, fail, bad spec, missing file, validation error, ONNX Runtime load failure"}
-      - {kind: task, what: "a GitHub Action fails a pull request on a broken build", done: false, evidence: "action.yml and .github/workflows/check-example.yml written; simulated locally, not yet run on GitHub"}
+      - {kind: task, what: "a GitHub Action fails a pull request on a broken build", done: true, evidence: "GitHub run 46255098065 (check-example): faulty build exit 1, fp32 exit 0; run 46255097952 (test) green"}
   - name: "AI Hub backends (QNN, TFLite)"
     weight: 10
     subparts:
