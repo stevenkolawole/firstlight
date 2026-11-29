@@ -1,3 +1,4 @@
+# Draft for Steven to edit: the subparts and their limits (for example "under 10 minutes", exit codes 0, 1, 2) are proposals.
 # The release, in parts and subparts. weight: my estimate of each part's share of the work (inferred).
 # Each subpart is one check. kind: number (a target or a measured value), task (a scripted user job, timed and
 # checked by its output), human (a person does it and signs off). done: true only with the evidence written in it.
