@@ -92,7 +92,7 @@ Nothing on the clusters.
 ## Sign-off order (agreed 2026-11-29)
 At each of three milestones (laptop quickstart, first device backend, release): the first-time user
 (`plan/reviewers/first_user.md`), then the review modeled on Hazy Research practice (`re_hazy_modeled.md`), then the
-review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. The two persona reviews run on Fable. Each brief cites only quotes matched in
+review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. The two persona reviews run on Fable. Steven is the only human tester, after the three agents. Each brief cites only quotes matched in
 the source text. They are simulations; none speaks for the person.
 
 ## Waiting on Steven
@@ -103,7 +103,7 @@ the source text. They are simulations; none speaks for the person.
   (three one-cycle calls equal one three-cycle call, difference 0.0). Every Maze host reference behind the paper
   (phones, TensorRT, `trt_gate`) matches the three-cycle graph call by call. Not yet known: which export is wrong, and
   whether the paper counts a Maze call as 3 iterations (which would make Maze's per-iteration time and its
-  iteration-2 check point off by 3). Reading the Maze model code and export is the next step; Steven decides.
+  iteration-2 check point off by 3). Steven (2026-11-29): fix it without asking; an agent is reading the code.
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - Review of the files in item 4.
