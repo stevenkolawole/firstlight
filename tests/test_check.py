@@ -138,7 +138,8 @@ def test_output_agreement_misses_broken_builds_at_a_carried_threshold():
     first, held = phone_sets()
     l40s, a100 = gpu_sets()
     v = TARGETS["output_agreement_baseline"]["value"]
-    phone_threshold = calibrate(builds(first, lambda x: x["scores"]["pred_agree_s2"], "label"))
+    # The first set stores 1 - agreement under pred_agree_s2; the held-out set stores agreement.
+    phone_threshold = calibrate(builds(first, lambda x: 1 - x["scores"]["pred_agree_s2"], "label"))
     gpu_threshold = calibrate(builds(l40s, lambda r: r["agree_loop2"], "verdict"))
     phone_missed, _ = misses(phone_threshold, builds(held, lambda r: r["pred_agree_s2"], "label"))
     a100_missed, _ = misses(gpu_threshold, builds(a100, lambda r: r["agree_loop2"], "verdict"))

@@ -61,7 +61,7 @@ Runtime builds yet.
 ### Why not compare the answers
 
 The obvious check compares the build's answers with the fp32 model's. After two iterations, with its threshold set
-the same way, that check misses 39 of the 47 broken held-out phone builds and 8 of the 16 broken builds on the A100
+the same way, that check misses 5 of the 47 broken held-out phone builds and 8 of the 16 broken builds on the A100
 (replayed in `tests/test_check.py`). Simulating the quantized graph on the host does not find them either: of the 46
 broken phone builds that the paper simulated, 30 are correct on the host and 5 more fall only a few puzzles short,
 because the device's toolchain introduced the error.

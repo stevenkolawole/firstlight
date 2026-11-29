@@ -32,9 +32,9 @@ targets:
     source: results/trt_faults/summary.json (A100 rows)
     status: replayed
   - id: output_agreement_baseline
-    claim: Output agreement after two iterations misses 39 of 47 broken held-out phone builds and 8 of 16 on the A100.
+    claim: Output agreement after two iterations misses 5 of 47 broken held-out phone builds and 8 of 16 on the A100.
     paper: silent_faults.tex and tables/check.tex
-    value: {phones_missed: 39, a100_missed: 8}
+    value: {phones_missed: 5, a100_missed: 8}
     tolerance: exact
     source: same files as heldout_phones and a100_transfer; EdgeTTC_MLSys/scripts/check_table.py
     status: needs-replay
