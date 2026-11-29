@@ -1,4 +1,4 @@
-"""The command line: ``firstlight check SPEC BUILD -i INPUTS -t THRESHOLD``."""
+"""The command line: ``firstlight check SPEC BUILD -i INPUTS -t THRESHOLD``. Exit code 0, 1 or 2."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        0 when the build passes the check, 1 when it fails.
+        0 when the build passes the check, 1 when it fails, 2 on an error.
     """
     parser = argparse.ArgumentParser(prog="firstlight")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -60,12 +60,18 @@ def main(argv: list[str] | None = None) -> int:
 
     # ONNX Runtime 1.23.2 warns once for each unused initializer of a quantized graph (26 lines).
     onnxruntime.set_default_logger_severity(3)
-    spec = dataclasses.replace(Spec.load(args.spec), limit=2)
-    with np.load(args.inputs) as z:
-        inputs = {k: z[k] for k in z.files}
-    reference = host_run(spec, inputs)
-    build = host_run(dataclasses.replace(spec, graph=Path(args.build)), inputs)
-    verdict = check(cosine(build.states[1], reference.states[1]), args.threshold)
+    # Any error is exit code 2, so that a CI job can tell it from a build that fails the check.
+    # ONNX Runtime's load errors are not subclasses of RuntimeError, so the catch is wide.
+    try:
+        spec = dataclasses.replace(Spec.load(args.spec), limit=2)
+        with np.load(args.inputs) as z:
+            inputs = {k: z[k] for k in z.files}
+        reference = host_run(spec, inputs)
+        build = host_run(dataclasses.replace(spec, graph=Path(args.build)), inputs)
+        verdict = check(cosine(build.states[1], reference.states[1]), args.threshold)
+    except Exception as error:
+        print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
+        return 2
     n = len(reference.states[1])
     print(
         f"{'pass' if verdict.passed else 'fail'}  cosine {verdict.cosine:.4f}  "

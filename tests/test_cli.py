@@ -73,3 +73,47 @@ def test_check_on_the_deepthinking_example(build, code, score, capfd):
     assert err == ""
     assert "(iteration 2, 10 inputs)" in out
     assert float(out.split("cosine ")[1].split()[0]) == pytest.approx(score, abs=1e-3)
+
+
+def bad_spec(tmp_path: Path) -> list[str]:
+    spec, _ = tiny_case(tmp_path)
+    spec.write_text(spec.read_text().replace('"limit"', '"limits"'))
+    return [str(spec), str(tmp_path / "step.onnx")]
+
+
+def missing_build(tmp_path: Path) -> list[str]:
+    spec, _ = tiny_case(tmp_path)
+    return [str(spec), str(tmp_path / "no_such_build.onnx")]
+
+
+def build_without_state_out(tmp_path: Path) -> list[str]:
+    from test_model import tiny_graph
+
+    spec, _ = tiny_case(tmp_path)
+    return [str(spec), str(tiny_graph(tmp_path / "build.onnx", out_name="z_next"))]
+
+
+def build_that_runtime_cannot_load(tmp_path: Path) -> list[str]:
+    spec, _ = tiny_case(tmp_path)
+    build = onnx.load(tmp_path / "step.onnx")
+    build.graph.node[0].op_type = "NoSuchOperator"
+    onnx.save(build, tmp_path / "build.onnx")
+    return [str(spec), str(tmp_path / "build.onnx")]
+
+
+# Each case and a word that only its error message holds.
+ERROR_CASES = [
+    (bad_spec, "limits"),
+    (missing_build, "no_such_build.onnx"),
+    (build_without_state_out, "z_out"),
+    (build_that_runtime_cannot_load, "NoSuchOperator"),
+]
+
+
+@pytest.mark.parametrize(("case", "word"), ERROR_CASES)
+def test_check_gives_exit_code_2_and_the_cause_on_an_error(case, word, tmp_path, capsys):
+    argv = ["check", *case(tmp_path), "-i", str(tmp_path / "inputs.npz"), "-t", "0.9"]
+    assert main(argv) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.startswith("error: ") and word in captured.err
