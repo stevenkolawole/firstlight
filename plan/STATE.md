@@ -137,6 +137,15 @@ the source text. They are simulations; none speaks for the person.
 - Licence Apache-2.0, with a BibTeX block for the paper.
 
 ## Waiting on Steven
+- **The paper's phone output-agreement baseline compares two different quantities (measured 2026-11-29, paper not
+  touched).** `EdgeTRM/build_check_baselines.py:96` stores `pred_agree_s{k}` as `1 - agreement` (a score where higher
+  is more suspicious) for the first phone set; `tools/score_fault_chains.py:87` stores agreement itself under the same
+  name for the held-out set; `EdgeTTC_MLSys/scripts/check_table.py` sets the threshold on the first and applies it to
+  the second as if both were agreement. Recomputed with both as agreement: at iteration 2 the carried threshold is
+  0.800 and misses 5 of the 47 broken held-out phone builds (0 of 24 correct flagged), not 39; at iteration 1 it
+  misses 26 of 47 and flags 4 of 24. The A100 row (8 of 16) is unchanged: both GPU sets store agreement. The
+  hidden-state result (47 of 47, 16 of 16) is unaffected. The frozen target `output_agreement_baseline` (39, 8) and
+  the README's "39 of the 47" carry the old number. Found by the Ré-modeled review of the quickstart.
 - Quickstart: the ONNX Runtime threshold (proposed: no default; the docs pass 0.8557, the GPU threshold, until an
   ORT threshold is calibrated), the hosting of the 4.7 MB example, and the command's name and flags.
   "Host run" is fp32 by definition, and the command runs the build through `host_run` too: a term to settle.
