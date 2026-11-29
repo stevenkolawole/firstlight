@@ -58,12 +58,26 @@ def targets_passing() -> tuple[int, int]:
 
 def main() -> None:
     parts = yaml.safe_load((PLAN / "progress.yaml").read_text())["parts"]
-    share = sum(p["weight"] * p["done"] for p in parts) / sum(p["weight"] for p in parts)
+
+    def share(kinds: set[str]) -> float:
+        """Return the weighted share done of these kinds, over the parts that have any."""
+        done = held = 0.0
+        for p in parts:
+            sub = [x for x in p["subparts"] if x["kind"] in kinds]
+            if sub:
+                done += p["weight"] * sum(x["done"] for x in sub) / len(sub)
+                held += p["weight"]
+        return done / held
+
     passed, total = targets_passing()
-    bar = "#" * round(40 * share) + "." * (40 - round(40 * share))
-    print(f"release |{bar}| {100 * share:.0f}%   targets {passed}/{total}")
+    for label, kinds in (("agent checks", {"number", "task"}), ("human sign-off", {"human"})):
+        done = share(kinds)
+        bar = "#" * round(40 * done) + "." * (40 - round(40 * done))
+        print(f"{label:>14} |{bar}| {100 * done:.0f}%")
+    print(f"{'targets':>14}  {passed}/{total}")
     for p in parts:
-        print(f"  {100 * p['done']:>4.0f}%  {p['name']}")
+        n = sum(x["done"] for x in p["subparts"])
+        print(f"  {n}/{len(p['subparts'])}  {p['name']}")
 
 
 if __name__ == "__main__":

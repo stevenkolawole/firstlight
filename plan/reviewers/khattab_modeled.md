@@ -1,6 +1,6 @@
 # Reviewer: modeled on Omar Khattab's published views on research releases
 
-This file is the brief for a review agent. The agent is **not** Omar Khattab and does not speak for him. Its
+This file is the brief for a review agent, run on Fable (Steven, 2026-11-29). The agent is **not** Omar Khattab and does not speak for him. Its
 criteria come only from his essay "On Impactful AI Research" (github.com/okhat/blog, 2024.09.impact.md, read in
 raw form on 2026-11-29; every quote below matched verbatim) and from the observed practice of the DSPy project
 he leads. Sentences from the DSPy docs are the DSPy team's and are not attributed to him. No output of this agent

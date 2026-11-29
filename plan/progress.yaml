@@ -1,17 +1,97 @@
-# The release, in parts. weight: my estimate of each part's share of the work (inferred).
-# done: the fraction finished, from the evidence named in `evidence`. Update a part only with evidence.
+# The release, in parts and subparts. weight: my estimate of each part's share of the work (inferred).
+# Each subpart is one check. kind: number (a target or a measured value), task (a scripted user job, timed and
+# checked by its output), human (a person does it and signs off). done: true only with the evidence written in it.
 parts:
-  - {name: "check function", weight: 5, done: 1.0, evidence: "firstlight/check.py; 6 targets pass"}
-  - {name: "raw states extracted, verified, uploaded (private)", weight: 8, done: 1.0, evidence: "firstlight-raw private, 199 files; replay matches all 172 builds"}
-  - {name: "iteration contract", weight: 10, done: 0.7, evidence: "Spec, validate(), start graphs; 22 contract tests; TRM x3, HRM and DeepThinking graphs pass; MDEQ graph not on the laptop; no outside model yet"}
-  - {name: "host run (ONNX Runtime reference)", weight: 8, done: 0.8, evidence: "host_run; maze_host_accuracy passes; reproduces the research Maze reference call by call; reference file format not yet written"}
-  - {name: "laptop quickstart (silent fault, no device)", weight: 6, done: 0.0, evidence: ""}
-  - {name: "CI gate (exit codes, GitHub Action)", weight: 3, done: 0.0, evidence: ""}
-  - {name: "AI Hub backends (QNN, TFLite)", weight: 10, done: 0.0, evidence: "experiment script only, outside the package"}
-  - {name: "TensorRT backend", weight: 8, done: 0.0, evidence: ""}
-  - {name: "repair", weight: 5, done: 0.0, evidence: ""}
-  - {name: "pricing (budget accuracy, NVML energy)", weight: 6, done: 0.0, evidence: ""}
-  - {name: "Jetson energy (AGX Xavier)", weight: 5, done: 0.0, evidence: "board not yet in hand"}
-  - {name: "benchmark scoring suite and public dataset", weight: 10, done: 0.0, evidence: ""}
-  - {name: "docs site", weight: 8, done: 0.0, evidence: ""}
-  - {name: "outsider test and release", weight: 4, done: 0.0, evidence: ""}
+  - name: check function
+    weight: 5
+    subparts:
+      - {kind: number, what: "both thresholds replay (0.8207, 0.8557)", done: true, evidence: "tests/test_check.py"}
+      - {kind: number, what: "held-out phones 47/47 caught, 0/24 flagged; A100 16/16, 0/28", done: true, evidence: "tests/test_check.py"}
+      - {kind: number, what: "output agreement misses 39 and 8; one-iteration AUROC 0.972", done: true, evidence: "tests/test_check.py"}
+      - {kind: number, what: "cosine recomputed from device states matches every record", done: true, evidence: "scripts/replay_check.py on Babel: 172 builds within 1e-5"}
+  - name: "raw states extracted, verified, uploaded (private)"
+    weight: 8
+    subparts:
+      - {kind: number, what: "iterations 1 and 2 of every build extracted, with sha256", done: true, evidence: "manifest.json, 195 files"}
+      - {kind: number, what: "replay reproduces every recorded cosine and verdict", done: true, evidence: "replay_check.py"}
+      - {kind: task, what: "dataset private on Hugging Face with a README that states the A100 gap", done: true, evidence: "firstlight-raw, 199 files"}
+  - name: iteration contract
+    weight: 10
+    subparts:
+      - {kind: task, what: "Spec loads and validates; each fault named in one error", done: true, evidence: "tests/test_model.py"}
+      - {kind: number, what: "TRM x3, HRM and DeepThinking graphs pass the contract", done: true, evidence: "tests/test_model.py"}
+      - {kind: number, what: "MDEQ graph passes the contract", done: false, evidence: "graph not on the laptop"}
+      - {kind: task, what: "a looped model from outside the paper is wrapped from the docs alone", done: false, evidence: ""}
+      - {kind: task, what: "an export helper writes a contract graph from a PyTorch step function", done: false, evidence: ""}
+      - {kind: number, what: "Maze's unit of an iteration settled", done: false, evidence: "waiting on Steven (plan/STATE.md)"}
+  - name: host run (ONNX Runtime reference)
+    weight: 8
+    subparts:
+      - {kind: number, what: "maze_host_accuracy (0.88)", done: true, evidence: "tests/test_host.py (slow)"}
+      - {kind: number, what: "reproduces the research Maze reference call by call", done: true, evidence: "tests/test_host.py (slow)"}
+      - {kind: task, what: "the reference is saved and loaded as a record file with a schema version", done: false, evidence: ""}
+      - {kind: number, what: "a Sudoku and a DeepThinking reference reproduce the research ones", done: false, evidence: ""}
+  - name: laptop quickstart (silent fault, no device)
+    weight: 6
+    subparts:
+      - {kind: task, what: "pip install from a clean environment succeeds", done: false, evidence: ""}
+      - {kind: task, what: "one command flags a real silent fault under ONNX Runtime (DeepThinking or MDEQ explicit INT8)", done: false, evidence: ""}
+      - {kind: task, what: "the same command passes the correct fp32 or fp16 build", done: false, evidence: ""}
+      - {kind: task, what: "clone to verdict in under 10 minutes on a laptop", done: false, evidence: ""}
+      - {kind: human, what: "first-time user brief: would keep using it", done: false, evidence: ""}
+      - {kind: human, what: "Chris Re and Omar Khattab persona reviews pass", done: false, evidence: ""}
+      - {kind: human, what: "Steven signs off", done: false, evidence: ""}
+  - name: "CI gate (exit codes, GitHub Action)"
+    weight: 3
+    subparts:
+      - {kind: task, what: "exit code 0 on pass, 1 on fail, 2 on an error, each tested", done: false, evidence: ""}
+      - {kind: task, what: "a GitHub Action fails a pull request on a broken build", done: false, evidence: ""}
+  - name: "AI Hub backends (QNN, TFLite)"
+    weight: 10
+    subparts:
+      - {kind: number, what: "s25_maze_check (cosine 0.77, 17.8 ms)", done: false, evidence: ""}
+      - {kind: task, what: "a two-iteration device run returns states and time per iteration", done: false, evidence: ""}
+      - {kind: task, what: "job ids are kept so an interrupted run continues", done: false, evidence: ""}
+      - {kind: number, what: "a held-out phone build's verdict reproduces live", done: false, evidence: ""}
+      - {kind: human, what: "persona reviews and Steven sign off on the first device backend", done: false, evidence: ""}
+  - name: TensorRT backend
+    weight: 8
+    subparts:
+      - {kind: number, what: "an L40S explicit-INT8 build fails live; its fp16 build passes", done: false, evidence: ""}
+      - {kind: task, what: "the same backend runs on a Jetson AGX Xavier", done: false, evidence: "board not yet in hand"}
+  - name: repair
+    weight: 5
+    subparts:
+      - {kind: number, what: "s25_maze_repair (5 fp32 iterations reach 88%)", done: false, evidence: ""}
+      - {kind: number, what: "AGX INT8 Maze repaired with fp16 iterations reaches 92%", done: false, evidence: ""}
+  - name: "pricing (budget accuracy, NVML energy)"
+    weight: 6
+    subparts:
+      - {kind: task, what: "accuracy within a latency budget read from the host curve", done: false, evidence: ""}
+      - {kind: number, what: "l40s_iteration_energy (119 mJ) through the GPU gate", done: false, evidence: ""}
+      - {kind: number, what: "cost_rule_error replays (median at most 8%)", done: false, evidence: ""}
+  - name: Jetson energy (AGX Xavier)
+    weight: 5
+    subparts:
+      - {kind: task, what: "rail reader from a board file; unknown board gets a proposed file", done: false, evidence: ""}
+      - {kind: number, what: "agx_iteration_energy (127 mJ)", done: false, evidence: "board not yet in hand"}
+  - name: benchmark scoring suite and public dataset
+    weight: 10
+    subparts:
+      - {kind: number, what: "build_census replays (94 of 280)", done: false, evidence: ""}
+      - {kind: task, what: "firstlight bench scores an outside detector without editing the package", done: false, evidence: ""}
+      - {kind: number, what: "our check, output agreement and DiFR reproduce the paper's check table as baselines", done: false, evidence: ""}
+      - {kind: task, what: "public dataset card with schema, licence and the A100 gap", done: false, evidence: ""}
+      - {kind: human, what: "a person scores their own detector from the docs", done: false, evidence: ""}
+  - name: docs site
+    weight: 8
+    subparts:
+      - {kind: task, what: "Sphinx site builds; every command in it runs", done: false, evidence: ""}
+      - {kind: task, what: "procedural pages pass the STE check", done: false, evidence: ""}
+      - {kind: task, what: "landing page: one result, one command, the preprint and Tilted Bowl", done: false, evidence: ""}
+  - name: outsider test and release
+    weight: 4
+    subparts:
+      - {kind: task, what: "first-time user brief on an unseen model, from the README alone", done: false, evidence: ""}
+      - {kind: human, what: "Chris Re and Omar Khattab persona reviews pass", done: false, evidence: ""}
+      - {kind: human, what: "Steven signs off; repo, PyPI and dataset made public", done: false, evidence: ""}

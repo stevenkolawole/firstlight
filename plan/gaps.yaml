@@ -25,3 +25,7 @@ gaps:
     what: The fp32 host run on ONNX Runtime; writes the reference record.
     check: maze_host_accuracy
     status: approved
+  - id: laptop_quickstart
+    what: One command, on a laptop with no device, that flags a real silent fault under ONNX Runtime (the explicit-INT8 graphs of DeepThinking or MDEQ) and passes the correct build.
+    check: the subparts of "laptop quickstart" in plan/progress.yaml
+    status: approved

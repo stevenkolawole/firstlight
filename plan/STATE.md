@@ -92,7 +92,7 @@ Nothing on the clusters.
 ## Sign-off order (agreed 2026-11-29)
 At each of three milestones (laptop quickstart, first device backend, release): the first-time user
 (`plan/reviewers/first_user.md`), then the review modeled on Hazy Research practice (`re_hazy_modeled.md`), then the
-review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. Each brief cites only quotes matched in
+review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. The two persona reviews run on Fable. Each brief cites only quotes matched in
 the source text. They are simulations; none speaks for the person.
 
 ## Waiting on Steven

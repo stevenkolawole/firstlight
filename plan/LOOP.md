@@ -15,7 +15,7 @@ The text of this file is in Simplified Technical English.
 8. If the review agent rejects the change, correct the change. Then write the cause as a rule in `plan/STANDARDS.md`.
 9. Commit the change by path. Do not write an AI attribution in the commit message.
 10. Update `plan/STATE.md` and the status of the gap.
-11. Run `.venv/bin/python plan/progress.py`. Update `plan/progress.yaml` first if a part moved, with its evidence.
+11. Run `.venv/bin/python plan/progress.py`. Update `plan/progress.yaml` first if a subpart is done, with its evidence.
 12. Write a report of maximum 10 lines. Start the report with the progress line.
 
 ## Rules
