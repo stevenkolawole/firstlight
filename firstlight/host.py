@@ -16,8 +16,9 @@ class Reference:
 
     Parameters
     ----------
-    predictions : np.ndarray
-        The answer after each iteration, shape (limit, N, ...): the argmax of ``logits``.
+    predictions : np.ndarray | None
+        The answer after each iteration, shape (limit, N, ...): the argmax of ``logits`` on its
+        classes axis, or None for a graph with no ``logits``.
     accuracy : np.ndarray | None
         The fraction of inputs answered correctly after each iteration, shape (limit,), or None
         with no labels. An answer is correct when every position equals the label.
@@ -28,7 +29,7 @@ class Reference:
         The check state after iterations 1 and 2, shape (2, N, ...).
     """
 
-    predictions: np.ndarray
+    predictions: np.ndarray | None
     accuracy: np.ndarray | None
     halt: np.ndarray | None
     states: np.ndarray
@@ -60,11 +61,14 @@ def host_run(
     ValueError
         If ``inputs`` does not hold each task input of the spec, if an input does not have the
         shape that the graph takes, if the inputs or the labels have different counts, or if the
-        limit is less than 2 (the check reads iteration 2).
+        limit is missing or less than 2 (the check reads iteration 2), or if there are labels
+        and the graph gives no ``logits``.
     """
     import onnxruntime as ort
 
     spec.validate()
+    if spec.limit is None:
+        raise ValueError("The spec gives no 'limit'; the host run needs one.")
     if spec.limit < 2:
         raise ValueError(f"The limit is {spec.limit}; the host run needs at least 2 iterations.")
     if missing := set(spec.inputs) - set(inputs):
@@ -86,8 +90,11 @@ def host_run(
                 f"{want}. Stack one array of the graph's shape (with its batch axis of 1) for "
                 f"each input on axis 0."
             )
+    logits = ["logits"] if "logits" in {o.name for o in session.get_outputs()} else []
+    if labels is not None and not logits:
+        raise ValueError("The graph gives no output 'logits'; the accuracy needs it.")
     first = _start_session(spec)
-    names = [f"{s}_out" for s in spec.states] + ["logits"] + ([spec.halt] if spec.halt else [])
+    names = [f"{s}_out" for s in spec.states] + logits + ([spec.halt] if spec.halt else [])
     predictions, halt, states = [], [], []
     for i in range(n):
         feed = {k: inputs[k][i] for k in spec.inputs}
@@ -96,7 +103,8 @@ def host_run(
         for it in range(spec.limit):
             out = dict(zip(names, session.run(names, {**state, **feed})))
             state = {s: out[f"{s}_out"] for s in spec.states}
-            p.append(out["logits"].argmax(-1)[0])
+            if logits:
+                p.append(out["logits"].argmax(spec.classes_axis)[0])
             if spec.halt:
                 h.append(float(out[spec.halt].reshape(-1)[0]))
             if it < 2:
@@ -104,7 +112,7 @@ def host_run(
         predictions.append(p)
         halt.append(h)
         states.append(kept)
-    pred = np.array(predictions).swapaxes(0, 1)
+    pred = np.array(predictions).swapaxes(0, 1) if logits else None
     accuracy = None
     if labels is not None:
         hits = pred == labels[None]

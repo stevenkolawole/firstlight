@@ -18,7 +18,8 @@ class Spec:
     ----------
     graph : Path
         The ONNX graph of one iteration. It takes each state and each input by name, and gives
-        ``<state>_out`` for each state, ``logits``, and the halting output if there is one.
+        ``<state>_out`` for each state, the halting output if there is one, and ``logits`` when
+        the accuracy is measured.
     states : tuple[str, ...]
         The names of the tensors that make up the hidden state.
     inputs : tuple[str, ...]
@@ -30,8 +31,10 @@ class Spec:
         or an ONNX graph that takes task inputs and gives each tensor by its name.
     halt : str | None
         The output that halts an input when it is more than 0, or None for a model with no halting.
-    limit : int
-        The maximum number of iterations, at least 1.
+    limit : int | None
+        The maximum number of iterations, at least 1, or None. The check does not need it.
+    classes_axis : int
+        The axis of ``logits`` that holds the classes.
     """
 
     graph: Path
@@ -39,8 +42,9 @@ class Spec:
     inputs: tuple[str, ...]
     check_state: str
     start: Path
-    halt: str | None
-    limit: int
+    halt: str | None = None
+    limit: int | None = None
+    classes_axis: int = -1
 
     @classmethod
     def load(cls, path: str | Path) -> Spec:
@@ -49,18 +53,20 @@ class Spec:
         Raises
         ------
         ValueError
-            If the file has a key that is not a field of the spec, misses one, or has a limit
-            that is not a whole number of at least 1.
+            If the file has a key that is not a field of the spec, misses one of the five that
+            the check needs, or has a limit that is not a whole number of at least 1.
         """
         path = Path(path)
         raw = json.loads(path.read_text())
         fields = {f.name for f in dataclasses.fields(cls)}
         if unknown := set(raw) - fields:
             raise ValueError(f"The spec {path} has unknown keys {sorted(unknown)}.")
-        if missing := fields - set(raw):
+        if missing := {"graph", "states", "inputs", "check_state", "start"} - set(raw):
             raise ValueError(f"The spec {path} misses the keys {sorted(missing)}.")
-        limit = raw["limit"]
-        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        limit = raw.get("limit")
+        if limit is not None and (
+            not isinstance(limit, int) or isinstance(limit, bool) or limit < 1
+        ):
             raise ValueError(
                 f"The limit in {path} must be a whole number of at least 1, not {limit!r}."
             )
@@ -70,8 +76,9 @@ class Spec:
             inputs=tuple(raw["inputs"]),
             check_state=raw["check_state"],
             start=path.parent / raw["start"],
-            halt=raw["halt"],
+            halt=raw.get("halt"),
             limit=limit,
+            classes_axis=raw.get("classes_axis", -1),
         )
 
     def validate(self) -> None:
@@ -110,11 +117,7 @@ class Spec:
         for name in names:
             if name not in ins:
                 raise ValueError(f"The graph has no input {name!r}; its inputs are {sorted(ins)}.")
-        for name in (
-            *(f"{s}_out" for s in self.states),
-            "logits",
-            *([self.halt] if self.halt else []),
-        ):
+        for name in (*(f"{s}_out" for s in self.states), *([self.halt] if self.halt else [])):
             if name not in outs:
                 raise ValueError(
                     f"The graph has no output {name!r}; its outputs are {sorted(outs)}."

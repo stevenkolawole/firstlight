@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 
 import numpy as np
+import onnx
 import pytest
 import yaml
+from onnx import TensorProto, helper
 
 from firstlight import Spec, host_run
 
@@ -170,3 +172,61 @@ def test_host_run_names_an_input_whose_shape_does_not_fit_the_graph(shape, per_i
     spec = Spec.load(tiny_spec(tmp_path))
     with pytest.raises(ValueError, match=rf"'x' has the shape {per_input} .*\[1, 4\]"):
         host_run(spec, {"x": np.zeros(shape, np.float32)})
+
+
+def test_host_run_names_the_missing_limit(tmp_path):
+    from test_model import tiny_spec
+
+    spec = Spec.load(tiny_spec(tmp_path, drop=("limit",)))
+    with pytest.raises(ValueError, match="'limit'"):
+        host_run(spec, {"x": np.zeros((3, 1, 4), np.float32)})
+
+
+def test_host_run_with_answers_names_missing_logits(tmp_path):
+    from test_model import tiny_spec
+
+    spec = Spec.load(tiny_spec(tmp_path, halt=None))
+    graph = onnx.load(spec.graph)
+    keep = [o for o in graph.graph.output if o.name == "z_out"]
+    del graph.graph.output[:]
+    graph.graph.output.extend(keep)
+    onnx.save(graph, spec.graph)
+    x = np.zeros((3, 1, 4), np.float32)
+    assert host_run(spec, {"x": x}).predictions is None
+    with pytest.raises(ValueError, match="'logits'"):
+        host_run(spec, {"x": x}, np.zeros((3,), np.int64))
+
+
+def test_host_run_takes_the_classes_from_classes_axis(tmp_path):
+    """z_out = tanh(z + x) with z of shape (1, 2, 3); logits = z_out, classes on axis 1."""
+    z = helper.make_tensor_value_info("z", TensorProto.FLOAT, [1, 2, 3])
+    x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [1, 2, 3])
+    outs = [
+        helper.make_tensor_value_info(n, TensorProto.FLOAT, [1, 2, 3]) for n in ("z_out", "logits")
+    ]
+    nodes = [
+        helper.make_node("Add", ["z", "x"], ["s"]),
+        helper.make_node("Tanh", ["s"], ["z_out"]),
+        helper.make_node("Identity", ["z_out"], ["logits"]),
+    ]
+    g = helper.make_graph(nodes, "classes", [z, x], outs)
+    onnx.save(
+        helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)], ir_version=8),
+        tmp_path / "step.onnx",
+    )
+    np.savez(tmp_path / "start.npz", z=np.zeros((1, 2, 3), np.float32))
+    spec = {
+        "graph": "step.onnx",
+        "states": ["z"],
+        "inputs": ["x"],
+        "check_state": "z",
+        "start": "start.npz",
+        "limit": 2,
+        "classes_axis": 1,
+    }
+    (tmp_path / "spec.json").write_text(json.dumps(spec))
+    xs = np.random.default_rng(2).normal(size=(4, 1, 2, 3)).astype(np.float32)
+    answers = xs[:, 0].argmax(1)
+    ref = host_run(Spec.load(tmp_path / "spec.json"), {"x": xs}, answers)
+    assert ref.predictions.shape == (2, 4, 3)
+    assert ref.accuracy.tolist() == [1.0, 1.0]

@@ -37,7 +37,7 @@ def tiny_graph(path: Path, out_name: str = "z_out", out_dim: int = 4, extra: str
     return path
 
 
-def tiny_spec(tmp_path: Path, **change) -> Path:
+def tiny_spec(tmp_path: Path, drop: tuple[str, ...] = (), **change) -> Path:
     tiny_graph(tmp_path / "step.onnx")
     np.savez(tmp_path / "start.npz", z=np.zeros((1, 4), np.float32))
     spec = {
@@ -50,6 +50,7 @@ def tiny_spec(tmp_path: Path, **change) -> Path:
         "limit": 8,
         **change,
     }
+    spec = {k: v for k, v in spec.items() if k not in drop}
     (tmp_path / "spec.json").write_text(json.dumps(spec))
     return tmp_path / "spec.json"
 
@@ -59,6 +60,27 @@ def test_spec_loads_and_resolves_paths_next_to_the_spec(tmp_path):
     assert spec.graph == tmp_path / "step.onnx"
     assert spec.states == ("z",) and spec.check_state == "z" and spec.limit == 8
     spec.validate()
+
+
+def test_spec_needs_only_the_five_keys_of_the_check(tmp_path):
+    spec = Spec.load(tiny_spec(tmp_path, drop=("halt", "limit")))
+    assert (spec.halt, spec.limit, spec.classes_axis) == (None, None, -1)
+    spec.validate()
+
+
+def test_validate_accepts_a_graph_with_no_logits(tmp_path):
+    path = tiny_spec(tmp_path, drop=("halt",))
+    graph = onnx.load(tmp_path / "step.onnx")
+    keep = [o for o in graph.graph.output if o.name == "z_out"]
+    del graph.graph.output[:]
+    graph.graph.output.extend(keep)
+    onnx.save(graph, tmp_path / "step.onnx")
+    Spec.load(path).validate()
+
+
+def test_spec_names_a_missing_key_of_the_check(tmp_path):
+    with pytest.raises(ValueError, match=r"\['start'\]"):
+        Spec.load(tiny_spec(tmp_path, drop=("start",)))
 
 
 def test_validate_names_a_state_with_no_out_tensor(tmp_path):

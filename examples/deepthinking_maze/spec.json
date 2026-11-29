@@ -9,5 +9,6 @@
  "check_state": "thought",
  "start": "start.onnx",
  "halt": null,
- "limit": 300
+ "limit": 300,
+ "classes_axis": 1
 }
