@@ -51,3 +51,37 @@ each; and the lowest cosine of a correct build per model (the threshold this set
 
 Whether each model exports with static shapes and compiles at each precision; ImageNet access on the machine that
 runs the host reference; how long the AI Hub queue takes.
+
+## Results (2026-11-29; measured; records in `non_looped_check_work/`, scores from `non_looped_check.py score`)
+
+All 36 builds ran to a record or a recorded failure. QAIRT 2.51, profile `acct2`.
+
+| | Count |
+|---|---|
+| Records | 29 |
+| Visible failures (Galaxy S21, `Failed to call QnnSystemDlc_composeGraphs`) | 7 |
+| Correct | 16 |
+| Degraded | 7 |
+| Broken | 6 |
+| Broken missed by the check (threshold 0.8207, final hidden state) | 0 |
+| Correct flagged by the check | 0 |
+| AUROC, check / output agreement | 1.0 / 1.0 |
+| Broken missed by output agreement at the carried threshold (4.4e-5) | 6 |
+
+By the outcomes fixed in advance this is outcome 1: no miss, no false alarm, at least 5 broken builds. Four facts
+limit what it shows.
+
+1. **The six broken builds are two graphs.** All six are SmolLM2's w8a8 and w8a16 builds on the S23, S24 and S25.
+   Each graph gives the same output on every phone (final cosine 0.004 and 0.41; accuracy 0.000-0.010 against 0.399).
+2. **Every fault is in the quantized graph, not the device.** Run on the host with ONNX Runtime, the quantized graphs
+   that AI Hub produced reproduce each device result: SmolLM2 w8a8 accuracy 0.002 (cosine 0.0005), w8a16 0.002 (0.31);
+   MiniLM w8a8 and w8a16 0.48 (0.24); DeiT w8a8 0.80 (0.91), w8a16 0.82 (0.9985). A host simulation would catch every
+   fault here. In the paper's held-out phone set, by contrast, 36 of 47 broken builds were correct in simulation.
+3. **The label rule mislabels a failed binary classifier.** MiniLM's quantized builds score 0.48 on SST-2, chance
+   for two classes and exactly 50% of the host's 0.96, so they label degraded, not broken. Their final cosine is 0.21
+   to 0.24, and the check fails all eight. Counted as broken, the check would catch 14 of 14.
+4. **The margin on correct builds shrinks with depth.** The lowest correct cosine is DeiT w8a8 at 0.909, against 0.98
+   after block 3 of 12. A deeper model may push a correct build below 0.8207 (inferred, not tested).
+
+The carried output-agreement threshold comes from Sudoku cells and is near zero, so its six misses say little;
+with its own threshold, agreement separates these builds as well as the check does (AUROC 1.0).

@@ -15,6 +15,8 @@ PRECISIONS = {"fp16": None, "w8a8": ("INT8", "INT8"), "w8a16": ("INT8", "INT16")
 DEVICES = ["Samsung Galaxy S21", "Samsung Galaxy S23", "Samsung Galaxy S24", "Samsung Galaxy S25"]
 QAIRT = "2.51"
 PHONE_THRESHOLD = 0.8206705575659003
+# The lowest iteration-2 output agreement of a correct build in the paper's first phone set.
+AGREEMENT_THRESHOLD = 4.444444444440254e-05
 PROFILE = "acct2"
 OUT = Path(__file__).parent / "non_looped_check_work"
 
@@ -249,6 +251,9 @@ def score() -> None:
         "threshold": PHONE_THRESHOLD,
         "check_broken_missed": sum(r["cos_h_final"] >= PHONE_THRESHOLD for r in by["broken"]),
         "check_correct_flagged": sum(r["cos_h_final"] < PHONE_THRESHOLD for r in by["correct"]),
+        "agreement_threshold": AGREEMENT_THRESHOLD,
+        "agreement_broken_missed": sum(r["agreement"] >= AGREEMENT_THRESHOLD for r in by["broken"]),
+        "agreement_correct_flagged": sum(r["agreement"] < AGREEMENT_THRESHOLD for r in by["correct"]),
         "check_auroc": auroc([r["cos_h_final"] for r in by["correct"]], [r["cos_h_final"] for r in by["broken"]]),
         "agreement_auroc": auroc([r["agreement"] for r in by["correct"]], [r["agreement"] for r in by["broken"]]),
         "lowest_correct_cosine": {

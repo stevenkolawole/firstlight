@@ -8,7 +8,7 @@ gaps:
   - id: non_looped_check
     what: Run the experiment in plan/experiments/non_looped_check.md.
     check: the counts the spec names, from written records
-    status: approved
+    status: done
   - id: state_inventory
     what: List the device hidden states on Babel /data and extract iterations 1 and 2 in fp16 to a private Hugging Face dataset.
     check: every held-out phone build and every GPU build has its two states with a sha256; a replay from the extracted states reproduces heldout_phones and a100_transfer

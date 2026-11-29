@@ -38,12 +38,11 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- AI Hub jobs for `deit_tiny`, `minilm_sst2` and `smollm2_135m` (profile `acct2`), started 2026-11-29; the text models'
-  quantized builds are queued on the phones and the vision model is at its first compile and quantize jobs. Job ids are in `plan/experiments/non_looped_check_work/<model>_jobs.json`. Continue with
-  `.venv/bin/python plan/experiments/non_looped_check.py advance <model>`; each call submits what is ready and saves
-  finished outputs. A `qnn_dlc` compile serves every device, so each model needs 3 compile and 12 inference jobs.
+Nothing.
 
-## Non-looped experiment: progress
+## Non-looped experiment: done (results in `plan/experiments/non_looped_check.md`)
+- Outcome 1 by the fixed rule, with four limits: two broken graphs, all faults in the quantized graph (host
+  simulation reproduces them), a label rule that misses a chance-level binary classifier, a shrinking margin with depth.
 - Environment: `.venv` on the laptop (torch 2.14.1 CPU, transformers 5.20.2, timm 1.0.31, qai-hub 0.59.0).
 - `plan/experiments/non_looped_check.py <model>` exports a model with four hidden-state taps, fixes 50 evaluation and
   50 calibration inputs, and writes the fp32 host reference under `plan/experiments/non_looped_check_work/` (not in git).
@@ -69,6 +68,8 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
    then types `/loop`.
 
 ## Waiting on Steven
+- Scope after the non-looped result: widen FirstLight to ordinary transformers, or keep it to looped models. The
+  result passes the fixed rule, but every fault it found is one a host simulation also catches.
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - Review of the files in item 4.
