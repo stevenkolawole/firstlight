@@ -29,7 +29,10 @@ def headers(path: Path) -> dict[str, tuple[list[int], str]]:
         for name in zf.namelist():
             with zf.open(name) as f:
                 version = np.lib.format.read_magic(f)
-                shape, _, dtype = np.lib.format._read_array_header(f, version)
+                read = {(1, 0): np.lib.format.read_array_header_1_0}.get(
+                    version, np.lib.format.read_array_header_2_0
+                )
+                shape, _, dtype = read(f)
             out[name.removesuffix(".npy")] = (list(shape), str(dtype))
     return out
 
