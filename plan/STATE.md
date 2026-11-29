@@ -113,6 +113,12 @@ At each of three milestones (laptop quickstart, first device backend, release): 
 review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. The two persona reviews run on Fable. Steven is the only human tester, after the three agents. Each brief cites only quotes matched in
 the source text. They are simulations; none speaks for the person.
 
+## Quickstart decisions (Steven, 2026-11-29)
+- `firstlight check SPEC BUILD -i inputs.npz -t THRESHOLD`; the threshold is a required flag; the quickstart passes
+  0.8557 (the GPU threshold) until an ONNX Runtime threshold is calibrated.
+- `examples/deepthinking_maze/` (4.6 MB) is in the repo.
+- The CI gate gap is approved.
+
 ## Waiting on Steven
 - Quickstart: the ONNX Runtime threshold (proposed: no default; the docs pass 0.8557, the GPU threshold, until an
   ORT threshold is calibrated), the hosting of the 4.7 MB example, and the command's name and flags.

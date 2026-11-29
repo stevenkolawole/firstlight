@@ -1,0 +1,13 @@
+{
+ "graph": "step.onnx",
+ "states": [
+  "thought"
+ ],
+ "inputs": [
+  "x"
+ ],
+ "check_state": "thought",
+ "start": "start.onnx",
+ "halt": null,
+ "limit": 300
+}
