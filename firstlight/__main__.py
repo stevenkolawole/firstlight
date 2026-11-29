@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import Spec, check, cosine, host_run
 
-    # ONNX Runtime warns once for each unused initializer of a quantized graph (26 lines).
+    # ONNX Runtime 1.23.2 warns once for each unused initializer of a quantized graph (26 lines).
     onnxruntime.set_default_logger_severity(3)
     spec = dataclasses.replace(Spec.load(args.spec), limit=2)
     with np.load(args.inputs) as z:
