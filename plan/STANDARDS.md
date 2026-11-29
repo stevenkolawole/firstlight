@@ -96,5 +96,6 @@ Each entry gives the date, the rule, and the review or correction it came from.
 - 2026-11-29. Put the bad value or the bad index in each error message. Source: same review.
 - 2026-11-29. In a test of an error, match the bad value of the case. Do not match a word that the rest of the message can hold. Source: review of the iteration contract (the halt test matched `q_halt` in the list of outputs).
 - 2026-11-29. A record that counts a result must say which code produced it. A skipped or partial run must not change the record of other results. Source: review of the host run (the slow-test record could be wiped by a skip and kept passes from older code).
+- 2026-11-29. Before you report that two results disagree, find the code that made each reference and confirm what it ran. Source: a Maze finding that compared a one-cycle run with a one-cycle reference believed to be three-cycle, withdrawn after the code was read.
 - 2026-11-29. Start a job in its own command, after a test that stops with an error when a result is wrong. Do not put the start of a job in the same command as an edit or a test. Source: two extraction jobs started on Babel with code that had not passed its test; both were cancelled.
 <!-- ste: end -->
