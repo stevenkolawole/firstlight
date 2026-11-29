@@ -37,7 +37,10 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-Nothing.
+- AI Hub jobs for `minilm_sst2` and `smollm2_135m` (profile `acct2`), started 2026-11-29: per model, one fp16 compile
+  and two quantize jobs. Job ids are in `plan/experiments/non_looped_check_work/<model>_jobs.json`. Continue with
+  `.venv/bin/python plan/experiments/non_looped_check.py advance <model>`; each call submits what is ready and saves
+  finished outputs. A `qnn_dlc` compile serves every device, so each model needs 3 compile and 12 inference jobs.
 
 ## Non-looped experiment: progress
 - Environment: `.venv` on the laptop (torch 2.14.1 CPU, transformers 5.20.2, timm 1.0.31, qai-hub 0.59.0).
@@ -47,7 +50,10 @@ Nothing.
   blocks 7, 15, 22, 30; MiniLM-L6 SST-2 accuracy 0.96 on 50 sentences, taps after blocks 1, 3, 4, 6.
 - DeiT-Tiny is blocked: `ILSVRC/imagenet-1k` on Hugging Face is gated for Steven's account.
 - The laptop has the AI Hub profiles `acct2` and `acct3` but not the main one (Babel has all three).
-- Next step: quantize, compile and run the two text models on the four phones through AI Hub.
+- AI Hub no longer offers QAIRT 2.45, the version behind the paper's phone builds (it lists 2.50, 2.51 as default and
+  2.52). The experiment pins 2.51. The paper's phone threshold was set under 2.45, so "unchanged threshold" here also
+  crosses a toolchain version.
+- Each graph outputs its top-1 prediction, not its logits: the language model's logits are 1.2 GB per job.
 
 ## Next
 1. Write the extraction job for iterations 1 and 2 (gap `state_inventory`); it needs the name of the private

@@ -1,4 +1,4 @@
-"""Export the models of non_looped_check.md, fix their inputs, and run the fp32 host reference."""
+"""Export the models of non_looped_check.md, run the fp32 host reference, and run the builds on AI Hub."""
 
 from __future__ import annotations
 
@@ -10,6 +10,10 @@ import numpy as np
 import torch
 
 N_EVAL, N_CALIB, SEQ = 50, 50, 128
+OUTS = ["pred", "h_q1", "h_q2", "h_q3", "h_final"]
+PRECISIONS = {"fp16": None, "w8a8": ("INT8", "INT8"), "w8a16": ("INT8", "INT16")}
+DEVICES = ["Samsung Galaxy S21", "Samsung Galaxy S23", "Samsung Galaxy S24", "Samsung Galaxy S25"]
+QAIRT = "2.51"
 OUT = Path(__file__).parent / "non_looped_check_work"
 
 
@@ -35,7 +39,7 @@ class Vision(torch.nn.Module):
             x = blk(x)
             if i in self.taps:
                 hs.append(x)
-        return (self.m.forward_head(self.m.norm(x)), *hs)
+        return (self.m.forward_head(self.m.norm(x)).argmax(-1).to(torch.int32), *hs)
 
 
 class Text(torch.nn.Module):
@@ -53,7 +57,7 @@ class Text(torch.nn.Module):
 
     def forward(self, input_ids, attention_mask=None):
         o = self.m(input_ids=input_ids, attention_mask=attention_mask, output_hidden_states=True)
-        return (o.logits, *[o.hidden_states[i] for i in self.taps])
+        return (o.logits.argmax(-1).to(torch.int32), *[o.hidden_states[i] for i in self.taps])
 
 
 MODELS = {
@@ -99,9 +103,9 @@ def rows(name: str) -> dict[str, np.ndarray]:
     }
 
 
-def accuracy(logits: np.ndarray, label: np.ndarray) -> float:
+def accuracy(pred: np.ndarray, label: np.ndarray) -> float:
     """Return top-1 accuracy; for the language model, over every next-token position."""
-    return float((logits.argmax(-1) == label).mean())
+    return float((pred == label).mean())
 
 
 def prepare(name: str) -> None:
@@ -114,23 +118,93 @@ def prepare(name: str) -> None:
     np.savez(OUT / f"{name}_inputs.npz", **data)
     model = spec["build"]()
     example = tuple(torch.from_numpy(data[k][:1]) for k in spec["inputs"])
-    outs = ["logits", "h_q1", "h_q2", "h_q3", "h_final"]
     torch.onnx.export(
-        model, example, OUT / f"{name}.onnx", input_names=spec["inputs"], output_names=outs,
+        model, example, OUT / f"{name}.onnx", input_names=spec["inputs"], output_names=OUTS,
         opset_version=17, dynamo=False,
     )
     sess = ort.InferenceSession(str(OUT / f"{name}.onnx"), providers=["CPUExecutionProvider"])
     got = [sess.run(None, {k: data[k][i : i + 1] for k in spec["inputs"]}) for i in range(N_EVAL)]
-    host = {o: np.concatenate([g[j] for g in got]) for j, o in enumerate(outs)}
+    host = {o: np.concatenate([g[j] for g in got]) for j, o in enumerate(OUTS)}
     np.savez(OUT / f"{name}_host.npz", **host)
-    acc = accuracy(host["logits"], data["label"][:N_EVAL])
+    acc = accuracy(host["pred"], data["label"][:N_EVAL])
     rec = {"model": name, "taps": model.taps, "host_accuracy": acc, "n": N_EVAL,
-           "shapes": {o: list(host[o].shape) for o in outs}}
+           "shapes": {o: list(host[o].shape) for o in OUTS}}
     (OUT / f"{name}_host.json").write_text(json.dumps(rec))
     print(json.dumps(rec))
 
 
+def advance(name: str, profile: str) -> None:
+    """Submit each AI Hub job whose inputs are ready, and download each finished inference output.
+
+    Job ids are kept in <name>_jobs.json, so a second call continues where the first stopped. Writes
+    <name>_<precision>_<device>.npz for each finished inference job, and prints one status line per job.
+    """
+    import qai_hub as hub
+
+    c = hub.Client(profile=profile)
+    path = OUT / f"{name}_jobs.json"
+    jobs = json.loads(path.read_text()) if path.exists() else {}
+    data = np.load(OUT / f"{name}_inputs.npz")
+    keys = MODELS[name]["inputs"]
+
+    def split(lo: int, hi: int) -> dict[str, list[np.ndarray]]:
+        return {k: [data[k][i : i + 1] for i in range(lo, hi)] for k in keys}
+
+    def done(key: str):
+        """Return the job behind `key` if it succeeded; print its state otherwise."""
+        if key not in jobs:
+            return None
+        job = c.get_job(jobs[key])
+        st = job.get_status()
+        if not st.success:
+            print(key, jobs[key], st.code, (st.message or "")[:200])
+            return None
+        return job
+
+    if "model" not in jobs:
+        jobs["model"] = c.upload_model(str(OUT / f"{name}.onnx"), name=f"{name}_fp32").model_id
+    fp32 = c.get_model(jobs["model"])
+    for prec, dtypes in PRECISIONS.items():
+        source = fp32
+        if dtypes:
+            if f"quantize/{prec}" not in jobs:
+                jobs[f"quantize/{prec}"] = c.submit_quantize_job(
+                    model=fp32, calibration_data=split(N_EVAL, N_EVAL + N_CALIB),
+                    weights_dtype=getattr(hub.QuantizeDtype, dtypes[0]),
+                    activations_dtype=getattr(hub.QuantizeDtype, dtypes[1]), name=f"{name}_{prec}",
+                ).job_id
+            q = done(f"quantize/{prec}")
+            if q is None:
+                continue
+            source = q.get_target_model()
+        if f"compile/{prec}" not in jobs:
+            opts = f"--target_runtime qnn_dlc --qairt_version {QAIRT}" + (" --quantize_io" if dtypes else "")
+            jobs[f"compile/{prec}"] = c.submit_compile_job(
+                model=source, device=hub.Device(DEVICES[0]), options=opts, name=f"{name}_{prec}"
+            ).job_id
+        comp = done(f"compile/{prec}")
+        if comp is None:
+            continue
+        for dev in DEVICES:
+            key = f"infer/{prec}/{dev}"
+            if key not in jobs:
+                jobs[key] = c.submit_inference_job(
+                    model=comp.get_target_model(), device=hub.Device(dev), inputs=split(0, N_EVAL),
+                    name=f"{name}_{prec}",
+                ).job_id
+            out = OUT / f"{name}_{prec}_{dev.split()[-1]}.npz"
+            if not out.exists() and (job := done(key)) is not None:
+                got = job.download_output_data()
+                np.savez(out, **{o: np.concatenate(got[o]) for o in OUTS})
+                print(key, jobs[key], "saved")
+        path.write_text(json.dumps(jobs, indent=1))
+    path.write_text(json.dumps(jobs, indent=1))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
+    p.add_argument("stage", choices=["prepare", "advance"])
     p.add_argument("model", choices=list(MODELS))
-    prepare(p.parse_args().model)
+    p.add_argument("--profile", default="acct2", help="AI Hub profile under ~/.qai_hub (default: %(default)s)")
+    a = p.parse_args()
+    prepare(a.model) if a.stage == "prepare" else advance(a.model, a.profile)
