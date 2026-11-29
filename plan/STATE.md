@@ -21,6 +21,8 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - The non-looped experiment pins QAIRT 2.51 (AI Hub's default; 2.45 is no longer offered).
 - Text: STE where the reader acts or looks up, the writing guide elsewhere (`docs/style-map.md`). The STE skill is
   installed at `~/.claude/skills/simplified-technical-english/`.
+- Scope stays with looped models (decided 2026-11-29, after the non-looped result). Ordinary transformers are
+  not a first-release target.
 - Held until outside demand: fault diagnosis, the toolchain-version tracker, TFLite Micro.
 
 ## Measured so far
@@ -68,8 +70,6 @@ Nothing.
    then types `/loop`.
 
 ## Waiting on Steven
-- Scope after the non-looped result: widen FirstLight to ordinary transformers, or keep it to looped models. The
-  result passes the fixed rule, but every fault it found is one a host simulation also catches.
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - Review of the files in item 4.
