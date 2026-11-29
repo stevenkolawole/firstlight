@@ -1,0 +1,141 @@
+"""Contract tests for the iteration graph and its spec."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import onnx
+import pytest
+from onnx import TensorProto, helper
+
+from firstlight import Spec
+
+PAPER_GRAPHS = Path.home() / "workspace/emnlp-26/EdgeTRM/h1_exports_unused"
+
+
+def tiny_graph(path: Path, out_name: str = "z_out", out_dim: int = 4) -> Path:
+    """Write a looped model of one iteration: z_out = tanh(z + x), logits = z_out, q_halt = sum."""
+    z = helper.make_tensor_value_info("z", TensorProto.FLOAT, [1, 4])
+    x = helper.make_tensor_value_info("x", TensorProto.FLOAT, [1, 4])
+    zo = helper.make_tensor_value_info(out_name, TensorProto.FLOAT, [1, out_dim])
+    lo = helper.make_tensor_value_info("logits", TensorProto.FLOAT, [1, 4])
+    qh = helper.make_tensor_value_info("q_halt", TensorProto.FLOAT, [1])
+    nodes = [
+        helper.make_node("Add", ["z", "x"], ["s"]),
+        helper.make_node("Tanh", ["s"], [out_name]),
+        helper.make_node("Identity", [out_name], ["logits"]),
+        helper.make_node("ReduceSum", [out_name], ["q_halt"], keepdims=0),
+    ]
+    g = helper.make_graph(nodes, "tiny", [z, x], [zo, lo, qh])
+    onnx.save(helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)]), path)
+    return path
+
+
+def tiny_spec(tmp_path: Path, **change) -> Path:
+    tiny_graph(tmp_path / "step.onnx")
+    np.savez(tmp_path / "start.npz", z=np.zeros((1, 4), np.float32))
+    spec = {
+        "graph": "step.onnx",
+        "states": ["z"],
+        "inputs": ["x"],
+        "check_state": "z",
+        "start": "start.npz",
+        "halt": "q_halt",
+        "limit": 8,
+        **change,
+    }
+    (tmp_path / "spec.json").write_text(json.dumps(spec))
+    return tmp_path / "spec.json"
+
+
+def test_spec_loads_and_resolves_paths_next_to_the_spec(tmp_path):
+    spec = Spec.load(tiny_spec(tmp_path))
+    assert spec.graph == tmp_path / "step.onnx"
+    assert spec.states == ("z",) and spec.check_state == "z" and spec.limit == 8
+    spec.validate()
+
+
+def test_validate_names_a_state_with_no_out_tensor(tmp_path):
+    path = tiny_spec(tmp_path)
+    tiny_graph(tmp_path / "step.onnx", out_name="z_next")
+    with pytest.raises(ValueError, match="z_out"):
+        Spec.load(path).validate()
+
+
+def test_validate_rejects_an_out_tensor_of_another_shape(tmp_path):
+    path = tiny_spec(tmp_path)
+    tiny_graph(tmp_path / "step.onnx", out_dim=5)
+    with pytest.raises(ValueError, match="shape"):
+        Spec.load(path).validate()
+
+
+def test_validate_rejects_a_check_state_that_is_not_a_state(tmp_path):
+    with pytest.raises(ValueError, match="check_state"):
+        Spec.load(tiny_spec(tmp_path, check_state="x")).validate()
+
+
+def test_validate_rejects_a_missing_halt_output(tmp_path):
+    with pytest.raises(ValueError, match="no output 'stop'"):
+        Spec.load(tiny_spec(tmp_path, halt="stop")).validate()
+
+
+def test_validate_rejects_a_start_without_every_state(tmp_path):
+    path = tiny_spec(tmp_path)
+    np.savez(tmp_path / "start.npz", other=np.zeros((1, 4), np.float32))
+    with pytest.raises(ValueError, match="start"):
+        Spec.load(path).validate()
+
+
+def test_validate_rejects_a_start_array_of_another_shape(tmp_path):
+    path = tiny_spec(tmp_path)
+    np.savez(tmp_path / "start.npz", z=np.zeros((1, 5), np.float32))
+    with pytest.raises(ValueError, match="start array"):
+        Spec.load(path).validate()
+
+
+def test_validate_does_not_compare_a_dimension_the_graph_does_not_fix(tmp_path):
+    path = tiny_spec(tmp_path)
+    m = onnx.load(tmp_path / "step.onnx")
+    m.graph.output[0].type.tensor_type.shape.dim[1].dim_param = "n"
+    onnx.save(m, tmp_path / "step.onnx")
+    Spec.load(path).validate()
+
+
+@pytest.mark.parametrize("limit", [0, 2.7, "8", True])
+def test_spec_rejects_a_limit_that_is_not_a_whole_number_of_at_least_one(tmp_path, limit):
+    with pytest.raises(ValueError, match="limit"):
+        Spec.load(tiny_spec(tmp_path, limit=limit))
+
+
+def test_validate_rejects_a_name_that_is_both_a_state_and_an_input(tmp_path):
+    with pytest.raises(ValueError, match="repeat"):
+        Spec.load(tiny_spec(tmp_path, inputs=["z"])).validate()
+
+
+def test_spec_rejects_an_unknown_key(tmp_path):
+    with pytest.raises(ValueError, match="color"):
+        Spec.load(tiny_spec(tmp_path, color="red"))
+
+
+@pytest.mark.skipif(
+    not PAPER_GRAPHS.exists(), reason="the paper's exported graphs are not on this machine"
+)
+@pytest.mark.parametrize("model", ["sudoku_mlp", "sudoku_attn", "maze"])
+def test_the_paper_trm_graphs_meet_the_contract(tmp_path, model):
+    graph = PAPER_GRAPHS / model / "stepc_H1_op13.onnx"
+    m = onnx.load(graph, load_external_data=False)
+    shapes = {i.name: [d.dim_value for d in i.type.tensor_type.shape.dim] for i in m.graph.input}
+    np.savez(tmp_path / "start.npz", **{k: np.zeros(shapes[k], np.float32) for k in ("z_H", "z_L")})
+    spec = {
+        "graph": str(graph),
+        "states": ["z_H", "z_L"],
+        "inputs": ["inputs", "puzzle_embedding"],
+        "check_state": "z_H",
+        "start": "start.npz",
+        "halt": None,
+        "limit": 48,
+    }
+    (tmp_path / "spec.json").write_text(json.dumps(spec))
+    Spec.load(tmp_path / "spec.json").validate()

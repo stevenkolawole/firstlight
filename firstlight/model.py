@@ -1,0 +1,134 @@
+"""The iteration contract: one ONNX graph of one iteration, described by a spec file."""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class Spec:
+    """A looped model as FirstLight runs it.
+
+    Parameters
+    ----------
+    graph : Path
+        The ONNX graph of one iteration. It takes each state and each input by name, and gives
+        ``<state>_out`` for each state, ``logits``, and the halting output if there is one.
+    states : tuple[str, ...]
+        The names of the tensors that make up the hidden state.
+    inputs : tuple[str, ...]
+        The names of the task inputs, which stay the same in each iteration.
+    check_state : str
+        The tensor of the hidden state that the check compares with the reference.
+    start : Path
+        An .npz file with the hidden state before the first iteration, one array for each tensor.
+    halt : str | None
+        The output that halts an input when it is more than 0, or None for a model with no halting.
+    limit : int
+        The maximum number of iterations, at least 1.
+    """
+
+    graph: Path
+    states: tuple[str, ...]
+    inputs: tuple[str, ...]
+    check_state: str
+    start: Path
+    halt: str | None
+    limit: int
+
+    @classmethod
+    def load(cls, path: str | Path) -> Spec:
+        """Read a spec file. Relative paths in it are relative to the folder of the file.
+
+        Raises
+        ------
+        ValueError
+            If the file has a key that is not a field of the spec, misses one, or has a limit
+            that is not a whole number of at least 1.
+        """
+        path = Path(path)
+        raw = json.loads(path.read_text())
+        fields = {f.name for f in dataclasses.fields(cls)}
+        if unknown := set(raw) - fields:
+            raise ValueError(f"The spec {path} has unknown keys {sorted(unknown)}.")
+        if missing := fields - set(raw):
+            raise ValueError(f"The spec {path} misses the keys {sorted(missing)}.")
+        limit = raw["limit"]
+        if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+            raise ValueError(
+                f"The limit in {path} must be a whole number of at least 1, not {limit!r}."
+            )
+        return cls(
+            graph=path.parent / raw["graph"],
+            states=tuple(raw["states"]),
+            inputs=tuple(raw["inputs"]),
+            check_state=raw["check_state"],
+            start=path.parent / raw["start"],
+            halt=raw["halt"],
+            limit=limit,
+        )
+
+    def validate(self) -> None:
+        """Make sure that the graph and the start file obey the contract.
+
+        A dimension that the graph names but does not fix is not compared.
+
+        Raises
+        ------
+        ValueError
+            If a name of the spec is not in the graph or repeats, if a tensor of the hidden state
+            and its ``_out`` tensor have different fixed shapes, or if the start file does not
+            hold each tensor with the graph's fixed shape.
+        """
+        import onnx
+
+        model = onnx.load(self.graph, load_external_data=False)
+
+        def dims(values):
+            return {
+                v.name: [d.dim_value or None for d in v.type.tensor_type.shape.dim] for v in values
+            }
+
+        def fits(a, b):
+            return len(a) == len(b) and all(x is None or y is None or x == y for x, y in zip(a, b))
+
+        ins, outs = dims(model.graph.input), dims(model.graph.output)
+        if self.check_state not in self.states:
+            raise ValueError(
+                f"check_state {self.check_state!r} is not one of the states {self.states}."
+            )
+        names = (*self.states, *self.inputs)
+        if len(set(names)) != len(names):
+            raise ValueError(f"The states {self.states} and inputs {self.inputs} repeat a name.")
+        for name in names:
+            if name not in ins:
+                raise ValueError(f"The graph has no input {name!r}; its inputs are {sorted(ins)}.")
+        for name in (
+            *(f"{s}_out" for s in self.states),
+            "logits",
+            *([self.halt] if self.halt else []),
+        ):
+            if name not in outs:
+                raise ValueError(
+                    f"The graph has no output {name!r}; its outputs are {sorted(outs)}."
+                )
+        for s in self.states:
+            if not fits(ins[s], outs[f"{s}_out"]):
+                raise ValueError(
+                    f"The input {s!r} has the shape {ins[s]}, "
+                    f"but {s}_out has the shape {outs[f'{s}_out']}."
+                )
+        with np.load(self.start) as start:
+            if missing := set(self.states) - set(start.files):
+                raise ValueError(f"The start file {self.start} has no array for {sorted(missing)}.")
+            for s in self.states:
+                if not fits(ins[s], list(start[s].shape)):
+                    raise ValueError(
+                        f"The start array {s!r} has the shape {list(start[s].shape)}, "
+                        f"but the graph input {s!r} has the shape {ins[s]}."
+                    )

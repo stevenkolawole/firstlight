@@ -94,5 +94,6 @@ Each entry gives the date, the rule, and the review or correction it came from.
 - 2026-11-29. A test that replays a target must make sure that each set it reads has the recorded number of builds of each label. Source: review of the check function (the GPU tests did not count builds).
 - 2026-11-29. A function that takes a label must raise `ValueError` for a label that is not in `docs/glossary.md`. Source: same review (`calibrate` ignored an unknown label).
 - 2026-11-29. Put the bad value or the bad index in each error message. Source: same review.
+- 2026-11-29. In a test of an error, match the bad value of the case. Do not match a word that the rest of the message can hold. Source: review of the iteration contract (the halt test matched `q_halt` in the list of outputs).
 - 2026-11-29. Start a job in its own command, after a test that stops with an error when a result is wrong. Do not put the start of a job in the same command as an edit or a test. Source: two extraction jobs started on Babel with code that had not passed its test; both were cancelled.
 <!-- ste: end -->

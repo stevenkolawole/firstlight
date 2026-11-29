@@ -3,7 +3,7 @@ name = "firstlight"
 version = "0.1.0.dev0"
 description = "Check whether a compiled looped model computes the right answer on a device."
 requires-python = ">=3.10"
-dependencies = ["numpy"]
+dependencies = ["numpy", "onnx"]
 
 [project.optional-dependencies]
 test = ["pytest", "pyyaml"]
