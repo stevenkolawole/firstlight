@@ -26,7 +26,8 @@ class Spec:
     check_state : str
         The tensor of the hidden state that the check compares with the reference.
     start : Path
-        An .npz file with the hidden state before the first iteration, one array for each tensor.
+        The hidden state before the first iteration: an .npz file with one array for each tensor,
+        or an ONNX graph that takes task inputs and gives each tensor by its name.
     halt : str | None
         The output that halts an input when it is more than 0, or None for a model with no halting.
     limit : int
@@ -82,8 +83,9 @@ class Spec:
         ------
         ValueError
             If a name of the spec is not in the graph or repeats, if a tensor of the hidden state
-            and its ``_out`` tensor have different fixed shapes, or if the start file does not
-            hold each tensor with the graph's fixed shape.
+            and its ``_out`` tensor have different fixed shapes, or if the start does not give
+            each tensor with the graph's fixed shape. A start graph must also take only task
+            inputs, with the shapes that the graph gives them.
         """
         import onnx
 
@@ -123,6 +125,30 @@ class Spec:
                     f"The input {s!r} has the shape {ins[s]}, "
                     f"but {s}_out has the shape {outs[f'{s}_out']}."
                 )
+        if self.start.suffix.lower() == ".onnx":
+            first = onnx.load(self.start, load_external_data=False)
+            s_ins, s_outs = dims(first.graph.input), dims(first.graph.output)
+            if extra := set(s_ins) - set(self.inputs):
+                raise ValueError(
+                    f"The start graph takes {sorted(extra)}, which are not task inputs."
+                )
+            for name, shape in s_ins.items():
+                if not fits(ins[name], shape):
+                    raise ValueError(
+                        f"The start graph takes {name!r} with the shape {shape}, "
+                        f"but the graph takes it with the shape {ins[name]}."
+                    )
+            for s in self.states:
+                if s not in s_outs:
+                    raise ValueError(
+                        f"The start graph has no output {s!r}; its outputs are {sorted(s_outs)}."
+                    )
+                if not fits(ins[s], s_outs[s]):
+                    raise ValueError(
+                        f"The start graph gives {s!r} the shape {s_outs[s]}, "
+                        f"but the graph input {s!r} has the shape {ins[s]}."
+                    )
+            return
         with np.load(self.start) as start:
             if missing := set(self.states) - set(start.files):
                 raise ValueError(f"The start file {self.start} has no array for {sorted(missing)}.")

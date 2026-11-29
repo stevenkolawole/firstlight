@@ -114,6 +114,46 @@ def test_validate_rejects_a_name_that_is_both_a_state_and_an_input(tmp_path):
         Spec.load(tiny_spec(tmp_path, inputs=["z"])).validate()
 
 
+def start_graph(
+    path: Path, out_name: str = "z", in_name: str = "x", in_dim: int = 4, out_dim: int = 4
+):
+    """Write a start graph: out_name = relu(in_name)."""
+    x = helper.make_tensor_value_info(in_name, TensorProto.FLOAT, [1, in_dim])
+    z = helper.make_tensor_value_info(out_name, TensorProto.FLOAT, [1, out_dim])
+    g = helper.make_graph([helper.make_node("Relu", [in_name], [out_name])], "start", [x], [z])
+    onnx.save(helper.make_model(g, opset_imports=[helper.make_opsetid("", 13)]), path)
+    return path
+
+
+def test_validate_accepts_a_start_graph_that_gives_each_tensor(tmp_path):
+    start_graph(tmp_path / "first.onnx")
+    Spec.load(tiny_spec(tmp_path, start="first.onnx")).validate()
+
+
+def test_validate_names_a_tensor_the_start_graph_does_not_give(tmp_path):
+    start_graph(tmp_path / "first.onnx", out_name="z0")
+    with pytest.raises(ValueError, match="no output 'z'"):
+        Spec.load(tiny_spec(tmp_path, start="first.onnx")).validate()
+
+
+def test_validate_names_a_start_graph_input_that_is_not_a_task_input(tmp_path):
+    start_graph(tmp_path / "first.onnx", in_name="y")
+    with pytest.raises(ValueError, match=r"takes \['y'\]"):
+        Spec.load(tiny_spec(tmp_path, start="first.onnx")).validate()
+
+
+def test_validate_rejects_a_start_graph_input_of_another_shape(tmp_path):
+    start_graph(tmp_path / "first.onnx", in_dim=5)
+    with pytest.raises(ValueError, match=r"shape \[1, 5\]"):
+        Spec.load(tiny_spec(tmp_path, start="first.onnx")).validate()
+
+
+def test_validate_rejects_a_start_graph_output_of_another_shape(tmp_path):
+    start_graph(tmp_path / "first.onnx", out_dim=6)
+    with pytest.raises(ValueError, match=r"shape \[1, 6\]"):
+        Spec.load(tiny_spec(tmp_path, start="first.onnx")).validate()
+
+
 def test_spec_rejects_an_unknown_key(tmp_path):
     with pytest.raises(ValueError, match="color"):
         Spec.load(tiny_spec(tmp_path, color="red"))
@@ -136,6 +176,52 @@ def test_the_paper_trm_graphs_meet_the_contract(tmp_path, model):
         "start": "start.npz",
         "halt": None,
         "limit": 48,
+    }
+    (tmp_path / "spec.json").write_text(json.dumps(spec))
+    Spec.load(tmp_path / "spec.json").validate()
+
+
+DT_GRAPHS = Path.home() / "workspace/emnlp-26/EdgeTRM/edge/assets/dt_mazes"
+HRM_GRAPH = (
+    Path.home() / "workspace/emnlp-26/EdgeTRM/edge/assets/hrm_sudoku/stepc_H2_op13_fold.onnx"
+)
+
+
+@pytest.mark.skipif(
+    not DT_GRAPHS.exists(), reason="the DeepThinking graphs are not on this machine"
+)
+def test_the_paper_deepthinking_graphs_meet_the_contract_after_one_rename(tmp_path):
+    first = onnx.load(DT_GRAPHS / "dt_proj_fold.onnx", load_external_data=False)
+    for node in first.graph.node:
+        node.output[:] = ["h" if o == "h0" else o for o in node.output]
+    first.graph.output[0].name = "h"
+    onnx.save(first, tmp_path / "first.onnx")
+    spec = {
+        "graph": str(DT_GRAPHS / "dt_step_fold.onnx"),
+        "states": ["h"],
+        "inputs": ["x"],
+        "check_state": "h",
+        "start": "first.onnx",
+        "halt": None,
+        "limit": 300,
+    }
+    (tmp_path / "spec.json").write_text(json.dumps(spec))
+    Spec.load(tmp_path / "spec.json").validate()
+
+
+@pytest.mark.skipif(not HRM_GRAPH.exists(), reason="the HRM graph is not on this machine")
+def test_the_paper_hrm_graph_meets_the_contract(tmp_path):
+    np.savez(
+        tmp_path / "start.npz", **{k: np.zeros((1, 82, 512), np.float32) for k in ("z_H", "z_L")}
+    )
+    spec = {
+        "graph": str(HRM_GRAPH),
+        "states": ["z_H", "z_L"],
+        "inputs": ["inputs", "puzzle_embedding"],
+        "check_state": "z_H",
+        "start": "start.npz",
+        "halt": "q_halt",
+        "limit": 32,
     }
     (tmp_path / "spec.json").write_text(json.dumps(spec))
     Spec.load(tmp_path / "spec.json").validate()
