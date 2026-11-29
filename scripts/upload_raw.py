@@ -43,7 +43,7 @@ def main() -> None:
     api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
     if not api.dataset_info(repo).private:
         raise RuntimeError(f"{repo} is not private; nothing was uploaded.")
-    # Two workers keep the hashing within the job's memory; eight were killed at 8 GB.
+    # With huggingface_hub 1.5.0's default worker count, hashing ran out of memory in an 8 GB job.
     api.upload_large_folder(
         repo_id=repo, repo_type="dataset", folder_path=str(a.folder), num_workers=2
     )
