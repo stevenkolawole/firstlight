@@ -206,6 +206,35 @@ def advance(name: str) -> None:
     path.write_text(json.dumps(jobs, indent=1))
 
 
+def simulate(name: str) -> None:
+    """Run AI Hub's quantized graphs of a model on the host and print their accuracy and final cosine."""
+    import glob
+    import zipfile
+
+    import onnxruntime as ort
+    import qai_hub as hub
+
+    jobs = json.loads((OUT / f"{name}_jobs.json").read_text())
+    data, host = np.load(OUT / f"{name}_inputs.npz"), np.load(OUT / f"{name}_host.npz")
+    opts = ort.SessionOptions()
+    # onnxruntime 1.23.2 fails to fuse SmolLM2's quantized layer norm into QLinearMul; run the graph unfused.
+    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    for prec, dtypes in PRECISIONS.items():
+        if not dtypes:
+            continue
+        d = OUT / f"qdq_{name}_{prec}"
+        if not d.exists():
+            hub.Client(profile=PROFILE).get_job(jobs[f"quantize/{prec}"]).get_target_model().download(str(d))
+            zipfile.ZipFile(f"{d}.onnx.zip").extractall(d)
+        sess = ort.InferenceSession(glob.glob(f"{d}/*/model.onnx")[0], opts, providers=["CPUExecutionProvider"])
+        keys = [i.name for i in sess.get_inputs()]
+        got = [sess.run(None, {k: data[k][i : i + 1] for k in keys}) for i in range(N_EVAL)]
+        pred = np.concatenate([g[0] for g in got]).reshape(host["pred"].shape)
+        fin = np.concatenate([g[4] for g in got])
+        acc = accuracy(pred, data["label"][:N_EVAL])
+        print(f"{name} {prec} host-simulated accuracy {acc:.3f} final cosine {cosine(fin, host['h_final']):.4f}")
+
+
 def cosine(a: np.ndarray, b: np.ndarray) -> float:
     """Return the cosine of two batches of states, flattened per input and averaged over inputs."""
     a, b = a.reshape(len(a), -1).astype(np.float64), b.reshape(len(b), -1).astype(np.float64)
@@ -266,10 +295,10 @@ def score() -> None:
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("stage", choices=["prepare", "advance", "score"])
+    p.add_argument("stage", choices=["prepare", "advance", "simulate", "score"])
     p.add_argument("model", nargs="?", choices=list(MODELS))
     a = p.parse_args()
     if a.stage == "score":
         score()
     else:
-        {"prepare": prepare, "advance": advance}[a.stage](a.model)
+        {"prepare": prepare, "advance": advance, "simulate": simulate}[a.stage](a.model)

@@ -54,7 +54,7 @@ runs the host reference; how long the AI Hub queue takes.
 
 ## Results (2026-11-29; measured; records in `non_looped_check_work/`, scores from `non_looped_check.py score`)
 
-All 36 builds ran to a record or a recorded failure. QAIRT 2.51, profile `acct2`.
+All 36 builds ran to a record or a recorded failure. QAIRT 2.51, profile `acct2`. Host simulation: `non_looped_check.py simulate <model>`.
 
 | | Count |
 |---|---|
