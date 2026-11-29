@@ -89,6 +89,12 @@ Nothing on the clusters.
 4. Steven reviews `plan/LOOP.md`, `plan/targets.yaml`, `plan/gaps.yaml`, `docs/glossary.md`, `docs/style-map.md`,
    then types `/loop`.
 
+## Sign-off order (agreed 2026-11-29)
+At each of three milestones (laptop quickstart, first device backend, release): the first-time user
+(`plan/reviewers/first_user.md`), then the review modeled on Hazy Research practice (`re_hazy_modeled.md`), then the
+review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. Each brief cites only quotes matched in
+the source text. They are simulations; none speaks for the person.
+
 ## Waiting on Steven
 - **Maze's unit of an iteration (measured 2026-11-29, paper not touched).** `EdgeTRM/h1_exports_unused/maze/
   stepc_H1_op13.onnx` has a third of the operations of `edge/assets/maze/stepc_H3_op13.onnx` (10 against 30 softmax,
