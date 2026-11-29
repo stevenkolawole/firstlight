@@ -120,7 +120,13 @@ the fp32 graph, does not show the range of correct builds.
 If you have a varied set of correct builds, set the threshold with `firstlight calibrate`. It gives the cosine of
 each build, the lowest and the highest cosine, and the lowest cosine as the threshold:
 
-    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...]
+    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...] --answers ANSWERS.npz
+
+If you have the correct answers, give `--answers`. This is the recommended procedure. `calibrate` then runs the
+reference and each build to `limit` and gives the accuracy and the label of each build. A build is correct when its
+accuracy is 95% or more of the accuracy of the reference. `calibrate` sets the threshold from the correct builds
+only, and gives the name and the label of each build that it does not use. If no build is correct, it stops with
+exit code 2. Without `--answers`, `calibrate` uses each build that you give as a correct build.
 
 A threshold is only as good as the correct builds behind it. One or two builds give a threshold that can be too
 high, and a broken build among them gives a threshold that is too low. `calibrate` gives a warning when it has
