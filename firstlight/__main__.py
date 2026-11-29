@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import math
 import sys
 from pathlib import Path
 
@@ -13,6 +14,8 @@ import numpy as np
 # spread from about 0.82 to 1.0; fewer builds, or builds closer together, give a narrower threshold.
 FEW_BUILDS = 10
 NARROW_SPREAD = 0.01
+# The paper's correct builds never fell below about 0.82, so a build below this is rarely correct.
+LOW_COSINE = 0.5
 
 
 def _cosine_value(text: str) -> float:
@@ -157,26 +160,34 @@ def main(argv: list[str] | None = None) -> int:
     if name == "calibrate":
         for (score, _), source in zip(scores, [*builds, *files]):
             print(f"cosine {score:.4f}  {source}")
-        threshold = calibrate((score, "correct") for score, _ in scores)
+        low = calibrate((score, "correct") for score, _ in scores)
         high, count = max(score for score, _ in scores), len(scores)
+        # Rounded down, so that the printed threshold passes every build it came from.
+        threshold = math.floor(low * 1e4) / 1e4
         print(
-            f"threshold {threshold:.4f}  ({count} builds: lowest {threshold:.4f}, "
-            f"highest {high:.4f}; iteration 2, {n} inputs)"
+            f"threshold {threshold:.4f}  (builds: {count}; lowest {low:.6f}, "
+            f"highest {high:.6f}; iteration 2, {n} inputs)"
         )
         risk = (
             "The threshold is only as wide as these builds: a correct build that differs more "
             "from fp32 than any of them can fail. See the threshold section of README.md."
         )
+        warnings = []
         if count < FEW_BUILDS:
-            print(
-                f"warning: only {count} builds (fewer than {FEW_BUILDS}). {risk}", file=sys.stderr
+            warnings.append(f"only {count} builds (fewer than {FEW_BUILDS}). {risk}")
+        if high - low < NARROW_SPREAD:
+            warnings.append(
+                f"the cosines lie within {high - low:.4f} of each other "
+                f"(less than {NARROW_SPREAD}). {risk}"
             )
-        if high - threshold < NARROW_SPREAD:
-            print(
-                f"warning: the cosines lie within {high - threshold:.4f} of each other "
-                f"(less than {NARROW_SPREAD}). {risk}",
-                file=sys.stderr,
+        if low < LOW_COSINE:
+            warnings.append(
+                f"the lowest cosine, {low:.6f}, is below {LOW_COSINE}. A build this far from fp32 "
+                "is rarely correct. Confirm its accuracy with check --answers before you use "
+                "this threshold."
             )
+        for warning in warnings:
+            print(f"warning: {warning}", file=sys.stderr)
         return 0
     score, line = scores[0]
     if args.threshold is None:

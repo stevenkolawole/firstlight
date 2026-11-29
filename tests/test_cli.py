@@ -332,4 +332,37 @@ def test_calibrate_warns_when_the_cosines_lie_close_together(tmp_path, capsys):
 
 def test_calibrate_does_not_warn_on_ten_builds_that_spread(tmp_path, capsys):
     code, out, err = calibrate_run(tmp_path, capsys, [0.05 * k for k in range(10)])
-    assert code == 0 and err == "" and "(10 builds" in out
+    assert code == 0 and err == "" and "builds: 10;" in out
+
+
+def test_calibrate_warns_when_a_build_is_far_from_fp32(tmp_path, capsys):
+    code, out, err = calibrate_run(tmp_path, capsys, [0.05 * k for k in range(9)] + [5.0])
+    low = out.splitlines()[-1].split("lowest ")[1].split(",")[0]
+    assert code == 0 and f"lowest cosine, {low}, is below 0.5" in err and "--answers" in err
+    assert "fewer than" not in err and "lie within" not in err
+
+
+def test_the_threshold_that_calibrate_prints_passes_the_builds_it_came_from(capsys):
+    build = str(TINY / "builds/fp16_weights.onnx")
+    argv = [str(TINY / "spec.json"), build, "-i", str(TINY / "inputs.npz")]
+    _, out, _ = run(["calibrate", *argv], capsys)
+    threshold = out.splitlines()[-1].split()[1]
+    assert main(["check", *argv, "-t", threshold]) == 0
+
+
+@pytest.mark.skipif(not EXAMPLE.exists(), reason="the DeepThinking example is not on this machine")
+def test_the_answer_agreement_in_the_readme_replays():
+    """The README's numbers: answers after iteration 2 that agree with the fp32 model's."""
+    import dataclasses
+
+    from firstlight import Spec, host_run
+
+    spec = dataclasses.replace(Spec.load(EXAMPLE / "spec.json"), limit=2)
+    x = {"x": np.load(EXAMPLE / "inputs.npz")["x"]}
+    scored = np.load(EXAMPLE / "answers.npz")["answers"] >= 0
+    ref = host_run(spec, x).predictions[1]
+    got = []
+    for build in ("builds/w8a8_sym.onnx", "builds/w8a8_ort.onnx"):
+        same = host_run(dataclasses.replace(spec, graph=EXAMPLE / build), x).predictions[1] == ref
+        got += [round(100 * same.mean(), 1), round(100 * same[scored].mean(), 1)]
+    assert got == [17.5, 27.3, 99.0, 99.3]
