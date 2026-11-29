@@ -9,6 +9,11 @@ from pathlib import Path
 
 import numpy as np
 
+# The paper set its thresholds on 65 phone builds and 29 L40S builds whose correct cosines
+# spread from about 0.82 to 1.0; fewer builds, or builds closer together, give a narrower threshold.
+FEW_BUILDS = 10
+NARROW_SPREAD = 0.01
+
 
 def _cosine_value(text: str) -> float:
     """Return the number in ``text`` if it is from -1 to 1, the range of a cosine.
@@ -153,10 +158,25 @@ def main(argv: list[str] | None = None) -> int:
         for (score, _), source in zip(scores, [*builds, *files]):
             print(f"cosine {score:.4f}  {source}")
         threshold = calibrate((score, "correct") for score, _ in scores)
+        high, count = max(score for score, _ in scores), len(scores)
         print(
-            f"threshold {threshold:.4f}  (the lowest cosine of {len(scores)} correct builds, "
-            f"iteration 2, {n} inputs)"
+            f"threshold {threshold:.4f}  ({count} builds: lowest {threshold:.4f}, "
+            f"highest {high:.4f}; iteration 2, {n} inputs)"
         )
+        risk = (
+            "The threshold is only as wide as these builds: a correct build that differs more "
+            "from fp32 than any of them can fail. See the threshold section of README.md."
+        )
+        if count < FEW_BUILDS:
+            print(
+                f"warning: only {count} builds (fewer than {FEW_BUILDS}). {risk}", file=sys.stderr
+            )
+        if high - threshold < NARROW_SPREAD:
+            print(
+                f"warning: the cosines lie within {high - threshold:.4f} of each other "
+                f"(less than {NARROW_SPREAD}). {risk}",
+                file=sys.stderr,
+            )
         return 0
     score, line = scores[0]
     if args.threshold is None:

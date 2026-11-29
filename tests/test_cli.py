@@ -294,3 +294,42 @@ def test_check_with_answers_on_the_deepthinking_example(build, solved, capsys):
     main([*argv, "--answers", str(EXAMPLE / "answers.npz")])
     out = capsys.readouterr().out
     assert f"accuracy at iteration 300: reference 10 of 10, build {solved} of 10" in out
+
+
+def noisy_states(tmp_path: Path, spec: Path, inputs: Path, scales: list[float]) -> list[str]:
+    """Write one states file for each scale: the reference states plus noise of that size."""
+    import dataclasses
+
+    from firstlight import Spec, host_run
+
+    ref = host_run(dataclasses.replace(Spec.load(spec), limit=2), {"x": np.load(inputs)["x"]})
+    rng, files = np.random.default_rng(3), []
+    for k, scale in enumerate(scales):
+        s = ref.states + scale * rng.normal(size=ref.states.shape)
+        np.savez(tmp_path / f"s{k}.npz", iteration_1=s[0], iteration_2=s[1])
+        files.append(str(tmp_path / f"s{k}.npz"))
+    return files
+
+
+def calibrate_run(tmp_path, capsys, scales):
+    spec, inputs = tiny_case(tmp_path)
+    files = noisy_states(tmp_path, spec, inputs, scales)
+    return run(["calibrate", str(spec), "-i", str(inputs), "--states", *files], capsys)
+
+
+def test_calibrate_warns_with_fewer_than_ten_builds(tmp_path, capsys):
+    code, out, err = calibrate_run(tmp_path, capsys, [0.0, 0.3])
+    assert code == 0 and "highest 1.0000" in out
+    assert "only 2 builds" in err and "within" not in err
+
+
+def test_calibrate_warns_when_the_cosines_lie_close_together(tmp_path, capsys):
+    code, _, err = calibrate_run(tmp_path, capsys, [0.001 * k for k in range(10)])
+    lines = err.splitlines()
+    assert code == 0 and len(lines) == 1 and "fewer than" not in err
+    assert "lie within 0.00" in lines[0] and "README.md" in lines[0]
+
+
+def test_calibrate_does_not_warn_on_ten_builds_that_spread(tmp_path, capsys):
+    code, out, err = calibrate_run(tmp_path, capsys, [0.05 * k for k in range(10)])
+    assert code == 0 and err == "" and "(10 builds" in out
