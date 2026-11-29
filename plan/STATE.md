@@ -17,7 +17,8 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - Energy stays in the first release: an AGX Xavier (the paper's board) is expected within days. Board specifics live
   in a description file; the reader code is board-agnostic.
 - Site: the docs site, linking the arXiv preprint and Tilted Bowl ("builds on"). Unpublished until he says.
-- Benchmark on Hugging Face; raw states go to a private Hugging Face dataset first (approved).
+- Benchmark on Hugging Face; raw states go to the private Hugging Face dataset `firstlight-raw` first.
+- The non-looped experiment pins QAIRT 2.51 (AI Hub's default; 2.45 is no longer offered).
 - Text: STE where the reader acts or looks up, the writing guide elsewhere (`docs/style-map.md`). The STE skill is
   installed at `~/.claude/skills/simplified-technical-english/`.
 - Held until outside demand: fault diagnosis, the toolchain-version tracker, TFLite Micro.
@@ -64,13 +65,10 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
    then types `/loop`.
 
 ## Waiting on Steven
-- ImageNet access for the vision model: request access to `ILSVRC/imagenet-1k` on Hugging Face, or name where a
-  copy of the validation set lives.
-- The QAIRT version for the experiment: 2.51, AI Hub's default (proposed; 2.45 is no longer offered, and the first
-  compile jobs already use 2.51).
+- Which open ImageNet copy the vision model reads: `evanarlian/imagenet_1k_resized_256` (recommended; streams) or
+  `mlx-vision/imagenet-1k` (original JPEGs in one `val.zip`). Both are ungated and both were used by `EdgeTRM/deq_sweep.py`.
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
-- The name of the private Hugging Face dataset for the raw states (default `firstlight-raw`).
 - Review of the files in item 4.
 - The AI Hub daily limit (default written in LOOP.md: 40 compile and 40 inference jobs).
 - The tolerances in `plan/targets.yaml` (proposed; the file is frozen once he accepts it).
