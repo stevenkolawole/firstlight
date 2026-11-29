@@ -96,14 +96,12 @@ review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. The 
 the source text. They are simulations; none speaks for the person.
 
 ## Waiting on Steven
-- **Maze's unit of an iteration (measured 2026-11-29, paper not touched).** `EdgeTRM/h1_exports_unused/maze/
-  stepc_H1_op13.onnx` has a third of the operations of `edge/assets/maze/stepc_H3_op13.onnx` (10 against 30 softmax,
-  61 against 181 MatMul), yet one call of each gives identical outputs (every cell, halting output difference 0.0), and
-  three calls of the first differ from one call of the second. For Sudoku-MLP the two graphs behave as their names say
-  (three one-cycle calls equal one three-cycle call, difference 0.0). Every Maze host reference behind the paper
-  (phones, TensorRT, `trt_gate`) matches the three-cycle graph call by call. Not yet known: which export is wrong, and
-  whether the paper counts a Maze call as 3 iterations (which would make Maze's per-iteration time and its
-  iteration-2 check point off by 3). Steven (2026-11-29): fix it without asking; an agent is reading the code.
+- Maze's unit of an iteration: settled, no problem (2026-11-29). One call of `edge/assets/maze/stepc_H3_op13.onnx`
+  equals three chained calls of `h1_exports_unused/maze/stepc_H1_op13.onnx` (difference 0.0 on every output, puzzles
+  0, 1, 3), and every operation of the three-cycle graph feeds its outputs. The research Maze reference
+  `edge/assets/maze/host_fp32.npz` is an 8-call run of the one-cycle graph (`aihub_infer.py` builds it from
+  `stepc_H1`). An earlier note here said the two graphs matched call for call: that was wrong, because it compared
+  the one-cycle run against that reference believing the reference was three-cycle.
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - Review of the files in item 4.

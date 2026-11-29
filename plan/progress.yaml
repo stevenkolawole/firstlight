@@ -24,7 +24,7 @@ parts:
       - {kind: number, what: "MDEQ graph passes the contract", done: false, evidence: "graph not on the laptop"}
       - {kind: task, what: "a looped model from outside the paper is wrapped from the docs alone", done: false, evidence: ""}
       - {kind: task, what: "an export helper writes a contract graph from a PyTorch step function", done: false, evidence: ""}
-      - {kind: number, what: "Maze's unit of an iteration settled", done: false, evidence: "waiting on Steven (plan/STATE.md)"}
+      - {kind: number, what: "Maze's unit of an iteration settled", done: true, evidence: "one H3 call equals three H1 calls (difference 0.0); plan/STATE.md"}
   - name: host run (ONNX Runtime reference)
     weight: 8
     subparts:

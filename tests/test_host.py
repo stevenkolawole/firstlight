@@ -57,8 +57,8 @@ needs_maze = [
 def maze(tmp_path_factory):
     """Run the Maze host run once for every test in this module (about 2 minutes on a laptop).
 
-    The limit is 8 calls of the graph, the number that the research references hold. How many of
-    the paper's iterations one call is for Maze is not settled (plan/STATE.md).
+    The graph is one high-level cycle, the paper's iteration. The limit is 8 iterations, the number
+    that the research reference holds.
     """
     spec, inputs, labels = maze_spec(tmp_path_factory.mktemp("maze"))
     return host_run(spec, inputs, labels), labels
