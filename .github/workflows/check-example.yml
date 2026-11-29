@@ -16,6 +16,14 @@ jobs:
           build: examples/deepthinking_maze/builds/w8a8_sym.onnx
           inputs: examples/deepthinking_maze/inputs.npz
           threshold: "0.8557"
+      - id: ort_quantizer
+        uses: ./
+        continue-on-error: true
+        with:
+          spec: examples/deepthinking_maze/spec.json
+          build: examples/deepthinking_maze/builds/w8a8_ort.onnx
+          inputs: examples/deepthinking_maze/inputs.npz
+          threshold: "0.8557"
       - id: correct
         uses: ./
         with:
@@ -23,11 +31,12 @@ jobs:
           build: examples/deepthinking_maze/step.onnx
           inputs: examples/deepthinking_maze/inputs.npz
           threshold: "0.8557"
-      - name: The broken build fails the check and the correct build passes
+      - name: The broken build fails the check and the two correct builds pass
         shell: bash
         run: |
-          echo "broken: ${BROKEN}, correct: ${CORRECT}"
-          test "$BROKEN" = 1 && test "$CORRECT" = 0
+          echo "broken: ${BROKEN}, ort_quantizer: ${ORT}, correct: ${CORRECT}"
+          test "$BROKEN" = 1 && test "$ORT" = 0 && test "$CORRECT" = 0
         env:
           BROKEN: ${{ steps.broken.outputs.exit-code }}
+          ORT: ${{ steps.ort_quantizer.outputs.exit-code }}
           CORRECT: ${{ steps.correct.outputs.exit-code }}
