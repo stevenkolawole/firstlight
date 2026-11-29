@@ -1,6 +1,6 @@
 # State (resume here)
 
-Updated 2026-11-28. Phase: planning; no tool code exists.
+Updated 2026-11-28. Phase: building. `firstlight.check` exists; 6 of 13 targets pass as tests (`.venv/bin/python -m pytest`).
 
 ## What FirstLight is
 A toolkit that says whether a compiled model computes the right thing on a device and what an answer costs there,
@@ -40,7 +40,16 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-Nothing.
+- Babel job 11319175: dry run of `scripts/extract_states.py` over `/data/user_data/skolawol/{aihub_faults,trt_faults,trt_gate}`;
+  lists keys and shapes into `~/states_dry.out` (ends with DRY_DONE). It settles whether TensorRT chain files count
+  iterations from 0 or 1 before the real extraction runs.
+
+## Built
+- `firstlight/check.py`: `cosine`, `check` (a `Verdict` with its margin), `calibrate` (lowest cosine of a correct
+  build). Tests replay six targets from records copied into `tests/data/` (phone_threshold, gpu_threshold,
+  heldout_phones, a100_transfer, output_agreement_baseline, one_iteration_auroc). Reviewed: rejected once with seven
+  fixes, accepted after them; the review's causes are rules in `plan/STANDARDS.md`.
+- `scripts/extract_states.py`: tested on synthetic files only.
 
 ## Non-looped experiment: done (results in `plan/experiments/non_looped_check.md`)
 - Outcome 1 by the fixed rule, with four limits: two broken graphs, all faults in the quantized graph (host
@@ -73,6 +82,8 @@ Nothing.
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - Review of the files in item 4.
+- A Hugging Face login on Babel (`hf auth login`) for the upload to `firstlight-raw`; none exists there now.
+- Sign-off on the iteration contract before it is built (it is the public interface).
 - The AI Hub daily limit (default written in LOOP.md: 40 compile and 40 inference jobs).
 - The tolerances in `plan/targets.yaml` (proposed; the file is frozen once he accepts it).
 - `plan/STANDARDS.md` replacing ENGINEERING.md section 3 for this repo, the Python floor (3.10) and Sphinx.

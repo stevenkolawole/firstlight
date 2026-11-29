@@ -16,7 +16,7 @@ gaps:
   - id: check_function
     what: The check as a pure function (device states, reference states, threshold) -> verdict with margin, and the threshold calibration from labelled builds.
     check: phone_threshold, gpu_threshold, heldout_phones, a100_transfer, output_agreement_baseline, one_iteration_auroc
-    status: approved
+    status: done
   - id: iteration_contract
     what: One interface that wraps any looped model as step(state, input) -> state, output, halt, with export to an ONNX graph of one iteration.
     check: contract tests; the six paper models and one model from outside the paper pass them
