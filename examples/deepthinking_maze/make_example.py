@@ -10,7 +10,7 @@ for n in first.graph.node:
     n.output[:] = ["thought" if o == "h0" else o for o in n.output]
 first.graph.output[0].name = "thought"
 onnx.save(first, here / "start.onnx")
-lines.append(f"start.onnx  {assets / 'dt_proj_fold.onnx'} md5 {md5(assets / 'dt_proj_fold.onnx')} (output h0 renamed thought)")
+lines.append(f"start.onnx  EdgeTRM/edge/assets/dt_mazes/dt_proj_fold.onnx md5 {md5(assets / 'dt_proj_fold.onnx')} (output h0 renamed thought)")
 for out, name in (("step.onnx", "dt_maze33_step.onnx"), ("builds/w8a8_sym.onnx", "qdq_sym.onnx"),
                   ("builds/w8a8_ort.onnx", "qdq_ortq_asym.onnx")):
     onnx.save(onnx.load(src / name), here / out)  # external .data embedded in the one file
@@ -18,6 +18,9 @@ for out, name in (("step.onnx", "dt_maze33_step.onnx"), ("builds/w8a8_sym.onnx",
 x = np.load(src / "maze33_inputs_0_100.npy")[:10].astype(np.float32)[:, None]
 np.savez_compressed(here / "inputs.npz", x=x)
 lines.append(f"inputs.npz  maze33_inputs_0_100.npy rows 0-9 md5 {md5(src / 'maze33_inputs_0_100.npy')}")
+y = np.load(src / "maze33_solutions_0_100.npy")[:10].reshape(10, 72, 72).astype(np.uint8)
+np.savez_compressed(here / "labels.npz", labels=y)
+lines.append(f"labels.npz  maze33_solutions_0_100.npy rows 0-9 md5 {md5(src / 'maze33_solutions_0_100.npy')}")
 spec = {"graph": "step.onnx", "states": ["thought"], "inputs": ["x"], "check_state": "thought",
         "start": "start.onnx", "halt": None, "limit": 300}
 (here / "spec.json").write_text(json.dumps(spec, indent=1) + "\n")

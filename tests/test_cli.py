@@ -127,3 +127,9 @@ TINY_CASES = [("builds/fp16_weights.onnx", 0), ("builds/negated_weights.onnx", 1
 def test_check_on_the_tiny_example(build, code):
     argv = ["check", str(TINY / "spec.json"), str(TINY / build), "-i", str(TINY / "inputs.npz")]
     assert main([*argv, "-t", "0.8557"]) == code
+
+
+def test_the_deepthinking_example_holds_a_solution_for_each_input():
+    with np.load(EXAMPLE / "inputs.npz") as x, np.load(EXAMPLE / "labels.npz") as y:
+        assert y["labels"].shape == (len(x["x"]), 72, 72)
+        assert set(np.unique(y["labels"])) <= {0, 1}
