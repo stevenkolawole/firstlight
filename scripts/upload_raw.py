@@ -43,7 +43,10 @@ def main() -> None:
     api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
     if not api.dataset_info(repo).private:
         raise RuntimeError(f"{repo} is not private; nothing was uploaded.")
-    api.upload_large_folder(repo_id=repo, repo_type="dataset", folder_path=str(a.folder))
+    # Two workers keep the hashing within the job's memory; eight were killed at 8 GB.
+    api.upload_large_folder(
+        repo_id=repo, repo_type="dataset", folder_path=str(a.folder), num_workers=2
+    )
     if not api.dataset_info(repo).private:
         raise RuntimeError(f"{repo} is not private after the upload.")
     print("UPLOAD_DONE private", flush=True)
