@@ -46,19 +46,26 @@ def phones(raw: Path) -> list[tuple[float, float | None, str]]:
     return out
 
 
-def gpus(raw: Path, gpu: str) -> list[tuple[float, float | None, str]]:
-    """Return (recorded, recomputed, label) for each labelled build on one GPU."""
+def gpus(raw: Path, gpu: str, source: str) -> list[tuple[float, float | None, str]]:
+    """Return (recorded, recomputed, label) for each labelled build on one GPU from one script.
+
+    The builds of `trt_gate` keep their states in one folder per model, with no GPU in the path.
+    """
     rows = json.loads((REPO / "tests/data/gpu_builds.json").read_text())["rows"]
     out = []
     for r in rows:
-        if r["gpu"] != gpu or not r.get("verdict"):
+        if r["gpu"] != gpu or not r.get("verdict") or r["source"] != source:
             continue
-        work = raw / "trt_faults" / "work" / gpu / r["model"]
+        if source == "trt_gate":
+            work = raw / "trt_gate" / "work" / r["model"]
+            host, keys = work / "host_fp32_n8.npz", ["zH"]
+        else:
+            work = raw / "trt_faults" / "work" / gpu / r["model"]
+            host_file, keys = GPU_HOST.get(
+                r["model"], (f"work/{gpu}/{r['model']}/host_fp32_n8.npz", ["zH"])
+            )
+            host = raw / "trt_faults" / host_file
         dev = work / f"carry_{r['build']}.npz"
-        host_file, keys = GPU_HOST.get(
-            r["model"], (f"work/{gpu}/{r['model']}/host_fp32_n8.npz", ["zH"])
-        )
-        host = raw / "trt_faults" / host_file
         got = None
         if dev.exists() and host.exists():
             dev_keys = keys if r["model"] in GPU_HOST else ["z_H"]
@@ -83,12 +90,13 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("raw", type=Path)
     a = p.parse_args()
-    l40s = gpus(a.raw, "l40s")
+    sets = {(g, s): gpus(a.raw, g, s) for g in ("l40s", "a100") for s in ("trt_faults", "trt_gate")}
+    l40s = sets["l40s", "trt_faults"] + sets["l40s", "trt_gate"]
     done = [(g, lab) for _, g, lab in l40s if g is not None]
     gpu_threshold = calibrate(done) if any(lab == "correct" for _, lab in done) else None
     report("held-out phones", phones(a.raw), 0.8206705575659003)
-    report("l40s", l40s, gpu_threshold)
-    report("a100", gpus(a.raw, "a100"), gpu_threshold)
+    for (g, s), rows in sets.items():
+        report(f"{g} {s}", rows, gpu_threshold)
     print(f"gpu threshold from recomputed l40s cosines: {gpu_threshold}")
 
 
