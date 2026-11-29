@@ -1,0 +1,39 @@
+name: FirstLight check
+description: Do the check on a build of a looped model under ONNX Runtime. The step fails when the build fails the check or when the check cannot run.
+inputs:
+  spec:
+    description: The spec file of the looped model.
+    required: true
+  build:
+    description: The ONNX graph of the build.
+    required: true
+  inputs:
+    description: The .npz file with one array for each task input.
+    required: true
+  threshold:
+    description: The threshold. A build with a cosine below it fails the check.
+    required: true
+outputs:
+  exit-code:
+    description: 0 when the build passes the check, 1 when it fails, 2 on an error.
+    value: ${{ steps.check.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python -m pip install --quiet "$ACTION_PATH"
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+    - id: check
+      shell: bash
+      run: |
+        set +e
+        firstlight check "$SPEC" "$BUILD" -i "$INPUTS" -t "$THRESHOLD"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
+      env:
+        SPEC: ${{ inputs.spec }}
+        BUILD: ${{ inputs.build }}
+        INPUTS: ${{ inputs.inputs }}
+        THRESHOLD: ${{ inputs.threshold }}
