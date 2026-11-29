@@ -2,7 +2,7 @@
 # done: the fraction finished, from the evidence named in `evidence`. Update a part only with evidence.
 parts:
   - {name: "check function", weight: 5, done: 1.0, evidence: "firstlight/check.py; 6 targets pass"}
-  - {name: "raw states extracted, verified, uploaded (private)", weight: 8, done: 0.8, evidence: "15 GB extracted; replay matches all 172 builds; upload running"}
+  - {name: "raw states extracted, verified, uploaded (private)", weight: 8, done: 1.0, evidence: "firstlight-raw private, 199 files; replay matches all 172 builds"}
   - {name: "iteration contract", weight: 10, done: 0.7, evidence: "Spec, validate(), start graphs; 22 contract tests; TRM x3, HRM and DeepThinking graphs pass; MDEQ graph not on the laptop; no outside model yet"}
   - {name: "host run (ONNX Runtime reference)", weight: 8, done: 0.0, evidence: ""}
   - {name: "laptop quickstart (silent fault, no device)", weight: 6, done: 0.0, evidence: ""}

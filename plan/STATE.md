@@ -44,10 +44,11 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Babel job 11320641 (32 GB, two workers; job 11320540 was killed for memory at 8 GB): uploads `/data/user_data/skolawol/firstlight_raw` (15 GB) to the private Hugging Face dataset
-  `firstlight-raw` with `scripts/upload_raw.py` (md5 c1280bd7); `~/raw_upload.out` ends with `UPLOAD_EXIT <code>`.
+Nothing on the clusters.
 
 ## Raw states (measured)
+- Uploaded to the private Hugging Face dataset `firstlight-raw` (199 files: the 195 extracted, `manifest.json`,
+  `README.md`, `.gitattributes`). The first upload job ran out of memory at 8 GB; the second used 32 GB and two workers.
 - 15 GB under `/data/user_data/skolawol/firstlight_raw/`, manifest copied to `~/firstlight_raw_manifest.json`.
 - Replay (`scripts/replay_check.py`): all 72 held-out phone builds and all 50 builds on each GPU recompute to within
   1e-5 of the recorded iteration-2 cosine; the GPU threshold recomputes to 0.8557187; no verdict changes.

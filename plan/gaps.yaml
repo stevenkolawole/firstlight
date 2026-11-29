@@ -12,7 +12,7 @@ gaps:
   - id: state_inventory
     what: List the device hidden states on Babel /data and extract iterations 1 and 2 in fp16 to a private Hugging Face dataset.
     check: every held-out phone build and every GPU build has its two states with a sha256; a replay from the extracted states reproduces heldout_phones and a100_transfer
-    status: approved
+    status: done
   - id: check_function
     what: The check as a pure function (device states, reference states, threshold) -> verdict with margin, and the threshold calibration from labelled builds.
     check: phone_threshold, gpu_threshold, heldout_phones, a100_transfer, output_agreement_baseline, one_iteration_auroc
