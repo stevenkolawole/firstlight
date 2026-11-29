@@ -1,0 +1,13 @@
+{
+ "graph": "step.onnx",
+ "states": [
+  "h"
+ ],
+ "inputs": [
+  "x"
+ ],
+ "check_state": "h",
+ "start": "start.npz",
+ "halt": null,
+ "limit": 2
+}

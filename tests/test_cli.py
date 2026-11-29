@@ -117,3 +117,13 @@ def test_check_gives_exit_code_2_and_the_cause_on_an_error(case, word, tmp_path,
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err.startswith("error: ") and word in captured.err
+
+
+TINY = Path(__file__).parents[1] / "examples/tiny_looped"
+TINY_CASES = [("builds/fp16_weights.onnx", 0), ("builds/negated_weights.onnx", 1)]
+
+
+@pytest.mark.parametrize(("build", "code"), TINY_CASES)
+def test_check_on_the_tiny_example(build, code):
+    argv = ["check", str(TINY / "spec.json"), str(TINY / build), "-i", str(TINY / "inputs.npz")]
+    assert main([*argv, "-t", "0.8557"]) == code
