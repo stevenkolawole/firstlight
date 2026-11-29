@@ -37,8 +37,17 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Laptop: `.venv` install for the non-looped experiment (CPU torch, transformers, timm, onnx, onnxruntime, qai-hub,
-  datasets); log in `.venv_install.log`, ends with VENV_DONE or VENV_FAILED.
+Nothing.
+
+## Non-looped experiment: progress
+- Environment: `.venv` on the laptop (torch 2.14.1 CPU, transformers 5.20.2, timm 1.0.31, qai-hub 0.59.0).
+- `plan/experiments/non_looped_check.py <model>` exports a model with four hidden-state taps, fixes 50 evaluation and
+  50 calibration inputs, and writes the fp32 host reference under `plan/experiments/non_looped_check_work/` (not in git).
+- Host references written (measured): SmolLM2-135M next-token accuracy 0.399 on 50 windows of 128 tokens, taps after
+  blocks 7, 15, 22, 30; MiniLM-L6 SST-2 accuracy 0.96 on 50 sentences, taps after blocks 1, 3, 4, 6.
+- DeiT-Tiny is blocked: `ILSVRC/imagenet-1k` on Hugging Face is gated for Steven's account.
+- The laptop has the AI Hub profiles `acct2` and `acct3` but not the main one (Babel has all three).
+- Next step: quantize, compile and run the two text models on the four phones through AI Hub.
 
 ## Next
 1. Write the extraction job for iterations 1 and 2 (gap `state_inventory`); it needs the name of the private
@@ -49,6 +58,9 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
    then types `/loop`.
 
 ## Waiting on Steven
+- ImageNet access for the vision model: request access to `ILSVRC/imagenet-1k` on Hugging Face, or name where a
+  copy of the validation set lives.
+- The name of the private Hugging Face dataset for the raw states (default `firstlight-raw`).
 - Review of the files in item 4.
 - The AI Hub daily limit (default written in LOOP.md: 40 compile and 40 inference jobs).
 - The tolerances in `plan/targets.yaml` (proposed; the file is frozen once he accepts it).
