@@ -31,13 +31,14 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-- Babel job 11317866: lists `/data` sizes into `~/inventory.out` (ends with INVENTORY_DONE).
-- Two reading agents: related tools and MLPerf; code standards from the Catalyst repos (becomes `plan/STANDARDS.md`).
+- Babel job 11317935: lists the sizes of `/data/user_data/skolawol/aihub_faults` and the TensorRT result folders
+  into `~/inventory_faults.out` (ends with INVENTORY_DONE). Job 11317866, which sized all of `/data/user_data/skolawol`,
+  hit its 10-minute limit and wrote nothing.
 
 ## Next
-1. Read `~/inventory.out`; plan the extraction of iterations 1 and 2 (gap `state_inventory`).
+1. Read `~/inventory_faults.out` on Babel; plan the extraction of iterations 1 and 2 (gap `state_inventory`).
 2. `plan/STANDARDS.md` is written (citations spot-checked against the fetched files); Steven reviews it.
-3. Run `plan/experiments/non_looped_check.md`.
+3. Run `plan/experiments/non_looped_check.md` (design approved).
 4. Steven reviews `plan/LOOP.md`, `plan/targets.yaml`, `plan/gaps.yaml`, `docs/glossary.md`, `docs/style-map.md`,
    then types `/loop`.
 
