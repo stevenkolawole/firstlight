@@ -127,6 +127,15 @@ the source text. They are simulations; none speaks for the person.
 - `examples/deepthinking_maze/` (4.6 MB) is in the repo.
 - The CI gate gap is approved.
 
+## Interface decisions after the quickstart reviews (Steven, 2026-11-29)
+- `firstlight check` without `-t` prints the cosine with no verdict; `firstlight calibrate` sets a threshold from
+  builds known to be correct.
+- The verdict line also gives the cosine after iteration 1 and the lowest cosine of one input; with `--labels`,
+  the accuracy of the reference and the build at the limit.
+- The check no longer needs `logits`, `halt` or `limit`; an optional `classes_axis` fixes the class axis; `--states`
+  takes hidden states made on a device.
+- Licence Apache-2.0, with a BibTeX block for the paper.
+
 ## Waiting on Steven
 - Quickstart: the ONNX Runtime threshold (proposed: no default; the docs pass 0.8557, the GPU threshold, until an
   ORT threshold is calibrated), the hosting of the 4.7 MB example, and the command's name and flags.
