@@ -11,7 +11,13 @@ import numpy as np
 
 
 def _cosine_value(text: str) -> float:
-    """Return the number in ``text`` if it is from -1 to 1, the range of a cosine."""
+    """Return the number in ``text`` if it is from -1 to 1, the range of a cosine.
+
+    Raises
+    ------
+    argparse.ArgumentTypeError
+        If ``text`` is not a number from -1 to 1.
+    """
     try:
         value = float(text)
     except ValueError:
@@ -22,7 +28,18 @@ def _cosine_value(text: str) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the command. Return 0 when the build passes the check and 1 when it fails."""
+    """Run the command.
+
+    Parameters
+    ----------
+    argv : list[str] | None
+        The arguments after the program name, or None to read them from ``sys.argv``.
+
+    Returns
+    -------
+    int
+        0 when the build passes the check, 1 when it fails.
+    """
     parser = argparse.ArgumentParser(prog="firstlight")
     commands = parser.add_subparsers(dest="command", required=True)
     cmd = commands.add_parser(

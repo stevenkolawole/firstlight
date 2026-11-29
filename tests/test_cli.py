@@ -71,4 +71,5 @@ def test_check_on_the_deepthinking_example(build, code, score, capfd):
     assert main([*argv, "-i", str(EXAMPLE / "inputs.npz"), "-t", "0.8557"]) == code
     out, err = capfd.readouterr()
     assert err == ""
+    assert "(iteration 2, 10 inputs)" in out
     assert float(out.split("cosine ")[1].split()[0]) == pytest.approx(score, abs=1e-3)
