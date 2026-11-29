@@ -1,5 +1,5 @@
 {
- "tests/test_host.py::test_host_run_keeps_the_check_state_after_iterations_one_and_two": "ff0780fe168a1f243b67fb9741b6ebb9a1f89efe6897586fe865613d7740f183",
- "tests/test_host.py::test_maze_host_accuracy": "ff0780fe168a1f243b67fb9741b6ebb9a1f89efe6897586fe865613d7740f183",
- "tests/test_host.py::test_maze_host_run_reproduces_the_research_reference_call_by_call": "ff0780fe168a1f243b67fb9741b6ebb9a1f89efe6897586fe865613d7740f183"
+ "tests/test_host.py::test_host_run_keeps_the_check_state_after_iterations_one_and_two": "59c15324371ad3b28841d9509f318971a2ff4ed4fc3525970177f8249d7f152f",
+ "tests/test_host.py::test_maze_host_accuracy": "59c15324371ad3b28841d9509f318971a2ff4ed4fc3525970177f8249d7f152f",
+ "tests/test_host.py::test_maze_host_run_reproduces_the_research_reference_call_by_call": "59c15324371ad3b28841d9509f318971a2ff4ed4fc3525970177f8249d7f152f"
 }
