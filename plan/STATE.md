@@ -42,7 +42,7 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
    then types `/loop`.
 
 ## Waiting on Steven
-- Review of the files in item 4; approval of the `proposed` gaps.
+- Review of the files in item 4.
 - The AI Hub daily limit (default written in LOOP.md: 40 compile and 40 inference jobs).
 - The experiment's specific models (DeiT-Tiny, SmolLM2-135M, MiniLM-L6), devices and label rule: proposed in the spec.
 - The tolerances in `plan/targets.yaml` (proposed; the file is frozen once he accepts it).
