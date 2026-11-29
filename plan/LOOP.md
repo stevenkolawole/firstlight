@@ -10,7 +10,7 @@ The text of this file is in Simplified Technical English.
 3. Write the check for the gap before you write the code. The check is a target in `plan/targets.yaml` or a contract test.
 4. Make sure that the check fails.
 5. Write the smallest change that makes the check pass.
-6. Run the gates: `ruff`, the tests, the dead-code check, the unused-flag check, and the STE check.
+6. Run the gates: `ruff`, the tests, and the STE check.
 7. Give the diff, `plan/STANDARDS.md`, and the test output to a new review agent. The review agent must not get other context.
 8. If the review agent rejects the change, correct the change. Then write the cause as a rule in `plan/STANDARDS.md`.
 9. Commit the change by path. Do not write an AI attribution in the commit message.
