@@ -56,8 +56,9 @@ broken phone builds that the paper simulated, 30 are correct on the host and 5 m
 because the device's toolchain introduced the error.
 
 The laptop example does not show this gap. Its broken build is far enough off that its answers show the fault too:
-after iteration 2, 68% of its maze cells agree with the fp32 model's, against 99.7% for the correct build (measured
-on the 10 mazes). The example shows the check working, not the answer comparison missing.
+after iteration 2, 17.5% of its maze cells agree with the fp32 model's answers, against 99.0% for the ONNX Runtime
+quantizer's build; over the scored cells only (the cells that are not walls), 27.3% against 99.3% (measured on the
+10 mazes, replayed in `tests/test_cli.py`). The example shows the check working, not the answer comparison missing.
 
 ### Limits
 
@@ -110,7 +111,8 @@ each build, the lowest and the highest cosine, and the lowest cosine as the thre
 
 A threshold is only as good as the correct builds behind it. One or two builds give a threshold that can be too
 high, and a broken build among them gives a threshold that is too low. `calibrate` gives a warning when it has
-fewer than 10 builds, or when all the cosines are within 0.01 of each other. The paper set its thresholds from 65
+fewer than 10 builds, when all the cosines are within 0.01 of each other, or when the lowest cosine is below 0.5.
+It rounds the threshold down to 4 decimals, so that each of its builds passes. The paper set its thresholds from 65
 correct phone builds and 29 correct L40S builds.
 
 If you do not have a varied set of correct builds, use the threshold of the paper for the toolchain: 0.8207 for
@@ -119,6 +121,22 @@ with no missed broken build and no false alarm. There is no threshold for ONNX R
 
 The cosine does not show the difference between a degraded build and a correct build. The paper puts them in one
 group. The check finds broken builds only.
+
+<!-- ste: end -->
+
+<!-- ste: procedural -->
+If a build fails the check, do these steps:
+
+1. Read the cosine after iteration 1 and the lowest cosine of one input. A low cosine after iteration 1 shows that
+   the build is wrong from its first iteration. A low cosine for one input shows that some inputs are wrong.
+2. Make sure of the result with `--answers`, if you have the correct answers.
+3. Make a new build with a different quantizer or a different precision, and do the check again.
+<!-- ste: end -->
+
+<!-- ste: descriptive -->
+
+For `check_state`, select the tensor of the hidden state that carries the answer to the subsequent iteration. For
+TRM and HRM, this is the high-level state `z_H`.
 
 To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
 `iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch
@@ -129,21 +147,32 @@ With `--answers FILE.npz`, `check` also runs the reference and the build to `lim
 The file holds one array: the correct answer of each input, with the inputs on axis 0.
 A negative answer marks a position that is not scored, for example a wall of a maze. For the broken DeepThinking
 build, `--answers examples/deepthinking_maze/answers.npz` adds the line
-`accuracy at iteration 300: reference 10 of 10, build 0 of 10` (about 93 s on the laptop).
+`accuracy at iteration 300: reference 10 of 10, build 0 of 10`. The run to iteration 300 takes 77 s to 194 s on
+the laptop, as the load on the laptop changes (measured: 107 s for the broken build and 77 s for the correct build
+at a load average of 12; a reviewer measured 135 s and 194 s).
 
 The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and
 a broken build. Its script `make_example.py` writes the files again from PyTorch. Only this script needs torch.
+The example has one correct build, so `calibrate` gives a threshold with two warnings. Do not use a threshold from
+one build for real builds.
 <!-- ste: end -->
 
 ```
+firstlight calibrate examples/tiny_looped/spec.json examples/tiny_looped/builds/fp16_weights.onnx \
+    -i examples/tiny_looped/inputs.npz
+warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
+warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
+cosine 1.0000  examples/tiny_looped/builds/fp16_weights.onnx
+threshold 0.9999  (builds: 1; lowest 1.000000, highest 1.000000; iteration 2, 10 inputs)
+
 firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/fp16_weights.onnx \
-    -i examples/tiny_looped/inputs.npz -t 0.8557
-pass  cosine 1.0000  threshold 0.8557  margin +0.1443  (iteration 2, 10 inputs)
+    -i examples/tiny_looped/inputs.npz -t 0.9999
+pass  cosine 1.0000  threshold 0.9999  margin +0.0001  (iteration 2, 10 inputs)
 iteration 1 cosine 1.0000  lowest input cosine 1.0000 (iteration 2)
 
 firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/negated_weights.onnx \
-    -i examples/tiny_looped/inputs.npz -t 0.8557
-fail  cosine -0.2368  threshold 0.8557  margin -1.0925  (iteration 2, 10 inputs)
+    -i examples/tiny_looped/inputs.npz -t 0.9999
+fail  cosine -0.2368  threshold 0.9999  margin -1.2367  (iteration 2, 10 inputs)
 iteration 1 cosine -1.0000  lowest input cosine -0.8393 (iteration 2)
 ```
 

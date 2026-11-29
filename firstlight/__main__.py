@@ -174,7 +174,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         warnings = []
         if count < FEW_BUILDS:
-            warnings.append(f"only {count} builds (fewer than {FEW_BUILDS}). {risk}")
+            noun = "build" if count == 1 else "builds"
+            warnings.append(f"only {count} {noun} (fewer than {FEW_BUILDS}). {risk}")
         if high - low < NARROW_SPREAD:
             warnings.append(
                 f"the cosines lie within {high - low:.4f} of each other "
