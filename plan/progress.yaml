@@ -35,10 +35,10 @@ parts:
   - name: laptop quickstart (silent fault, no device)
     weight: 6
     subparts:
-      - {kind: task, what: "pip install from a clean environment succeeds", done: false, evidence: ""}
-      - {kind: task, what: "one command flags a real silent fault under ONNX Runtime (DeepThinking or MDEQ explicit INT8)", done: false, evidence: ""}
-      - {kind: task, what: "the same command passes the correct fp32 or fp16 build", done: false, evidence: ""}
-      - {kind: task, what: "clone to verdict in under 10 minutes on a laptop", done: false, evidence: ""}
+      - {kind: task, what: "pip install from a clean environment succeeds", done: true, evidence: "fresh venv, Python 3.10.16, pip install of a clone of branch quickstart, 17.5 s (2026-11-29)"}
+      - {kind: task, what: "one command flags a real silent fault under ONNX Runtime (DeepThinking or MDEQ explicit INT8)", done: true, evidence: "tests/test_cli.py: DeepThinking w8a8_sym cosine 0.0558, fail (example folder local only; hosting waits on Steven)"}
+      - {kind: task, what: "the same command passes the correct fp32 or fp16 build", done: true, evidence: "tests/test_cli.py: fp32 cosine 1.0000 and ONNX Runtime w8a8 0.9984, pass"}
+      - {kind: task, what: "clone to verdict in under 10 minutes on a laptop", done: false, evidence: "19.8 s with the example copied from disk; the download is not measured until the example is hosted"}
       - {kind: human, what: "first-time user brief: would keep using it", done: false, evidence: ""}
       - {kind: human, what: "Chris Re and Omar Khattab persona reviews pass", done: false, evidence: ""}
       - {kind: human, what: "Steven signs off", done: false, evidence: ""}

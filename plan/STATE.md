@@ -62,6 +62,24 @@ Nothing on the clusters.
   fixes, accepted after them; the review's causes are rules in `plan/STANDARDS.md`.
 - `scripts/extract_states.py`: tested on synthetic files only.
 
+## Laptop quickstart (branch `quickstart`, not merged)
+- `firstlight check SPEC BUILD -i INPUTS.npz -t THRESHOLD` (`firstlight/__main__.py`) runs the host run and the build
+  under ONNX Runtime CPU for 2 iterations on the same inputs and prints the verdict, cosine, threshold and margin;
+  exit 0 on pass, 1 on fail. The threshold has no default. Tests: `tests/test_cli.py`.
+- Example `examples/deepthinking_maze/` (4.7 MB, not in git, `.gitignore`): fp32 step `dt_maze33_step.onnx` (the
+  graph the INT8 graphs were quantized from; same outputs as `dt_step_fold.onnx`, max difference 0.0), the start
+  graph with `h0` renamed `thought`, builds `w8a8_sym.onnx` (Babel `qdq_sym.onnx`) and `w8a8_ort.onnx`
+  (`qdq_ortq_asym.onnx`, ONNX Runtime's quantizer), 10 mazes. Sources and md5s in `SOURCES.txt`; script and JSON
+  in `measurements/`.
+- Measured (ONNX Runtime 1.23.2 CPU, default and disabled graph optimization agree to 1e-6): cosine after iteration
+  2, 100 mazes: fp32 1.0000, ORT quantizer 0.9984, symmetric rewrite 0.0552; 10 mazes: 1.0000, 0.9984, 0.0558.
+  Accuracy at 300 iterations, 10 mazes: 1.0, 1.0, 0.0. `qdq_fold.onnx` gives the same numbers as the ORT quantizer
+  graph. The fp32 states match the Babel host reference to 2.4e-7.
+- Only the symmetric rewrite (`e1_qdq.fold_and_sym`, the graph TensorRT builds) is the silent fault under ONNX Runtime.
+- Clean venv (Python 3.10.16): clone, `pip install`, verdict in 19.8 s, with the example copied from disk.
+- `host_run` predicts by `argmax(-1)` with no mask; DeepThinking logits have the class on axis 1, so its
+  `Reference.accuracy` is wrong for DeepThinking. The check uses only the states.
+
 ## Non-looped experiment: done (results in `plan/experiments/non_looped_check.md`)
 - Outcome 1 by the fixed rule, with four limits: two broken graphs, all faults in the quantized graph (host
   simulation reproduces them), a label rule that misses a chance-level binary classifier, a shrinking margin with depth.
@@ -96,6 +114,9 @@ review modeled on Omar Khattab's essay (`khattab_modeled.md`), then Steven. The 
 the source text. They are simulations; none speaks for the person.
 
 ## Waiting on Steven
+- Quickstart: the ONNX Runtime threshold (proposed: no default; the docs pass 0.8557, the GPU threshold, until an
+  ORT threshold is calibrated), the hosting of the 4.7 MB example, and the command's name and flags.
+  "Host run" is fp32 by definition, and the command runs the build through `host_run` too: a term to settle.
 - Maze's unit of an iteration: settled, no problem (2026-11-29). One call of `edge/assets/maze/stepc_H3_op13.onnx`
   equals three chained calls of `h1_exports_unused/maze/stepc_H1_op13.onnx` (difference 0.0 on every output, puzzles
   0, 1, 3), and every operation of the three-cycle graph feeds its outputs. The research Maze reference
