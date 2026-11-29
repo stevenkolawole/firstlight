@@ -42,8 +42,28 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
    `builds/w8a8_ort.onnx`. This build passes the check (exit code 0, cosine 0.9984).
 <!-- ste: end -->
 
-Each check takes about 2 s on a laptop CPU (measured: 1.5 s). The threshold, 0.8557, is the lowest cosine of a
-correct build among the paper's L40S TensorRT builds; no threshold has been set for ONNX Runtime builds yet.
+Each check takes about 2 s on a laptop CPU (measured: 1.5 s on an AMD Ryzen 7 PRO 7840U). The threshold, 0.8557,
+is the lowest cosine of a correct build among the paper's L40S TensorRT builds; no threshold has been set for ONNX
+Runtime builds yet.
+
+### Why not compare the answers
+
+The obvious check compares the build's answers with the fp32 model's. After two iterations, with its threshold set
+the same way, that check misses 39 of the 47 broken held-out phone builds and 8 of the 16 broken builds on the A100
+(replayed in `tests/test_check.py`). Simulating the quantized graph on the host does not find them either: of the 46
+broken phone builds that the paper simulated, 30 are correct on the host and 5 more fall only a few puzzles short,
+because the device's toolchain introduced the error.
+
+The laptop example does not show this gap. Its broken build is far enough off that its answers show the fault too:
+after iteration 2, 68% of its maze cells agree with the fp32 model's, against 99.7% for the correct build (measured
+on the 10 mazes). The example shows the check working, not the answer comparison missing.
+
+### Limits
+
+The example has 10 inputs, one model and two INT8 builds. The claim covers correct and broken builds; degraded
+builds, between 50% and 95% of the fp32 model's accuracy, are outside it. The threshold 0.8557 was set on L40S
+TensorRT builds, not on ONNX Runtime builds. `examples/deepthinking_maze/labels.npz` holds the solutions of the 10
+mazes.
 
 ## Check your own model
 
@@ -78,6 +98,16 @@ their accuracy. The Python function `firstlight.calibrate` gives this value.
 The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and
 a broken build. Its script `make_example.py` writes the files again from PyTorch. Only this script needs torch.
 <!-- ste: end -->
+
+```
+firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/fp16_weights.onnx \
+    -i examples/tiny_looped/inputs.npz -t 0.8557
+pass  cosine 1.0000  threshold 0.8557  margin +0.1443  (iteration 2, 10 inputs)
+
+firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/negated_weights.onnx \
+    -i examples/tiny_looped/inputs.npz -t 0.8557
+fail  cosine -0.2368  threshold 0.8557  margin -1.0925  (iteration 2, 10 inputs)
+```
 
 ## In CI
 
