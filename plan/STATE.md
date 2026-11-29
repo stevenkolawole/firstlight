@@ -90,6 +90,14 @@ Nothing on the clusters.
    then types `/loop`.
 
 ## Waiting on Steven
+- **Maze's unit of an iteration (measured 2026-11-29, paper not touched).** `EdgeTRM/h1_exports_unused/maze/
+  stepc_H1_op13.onnx` has a third of the operations of `edge/assets/maze/stepc_H3_op13.onnx` (10 against 30 softmax,
+  61 against 181 MatMul), yet one call of each gives identical outputs (every cell, halting output difference 0.0), and
+  three calls of the first differ from one call of the second. For Sudoku-MLP the two graphs behave as their names say
+  (three one-cycle calls equal one three-cycle call, difference 0.0). Every Maze host reference behind the paper
+  (phones, TensorRT, `trt_gate`) matches the three-cycle graph call by call. Not yet known: which export is wrong, and
+  whether the paper counts a Maze call as 3 iterations (which would make Maze's per-iteration time and its
+  iteration-2 check point off by 3). Reading the Maze model code and export is the next step; Steven decides.
 - The calibration set for the quantize jobs: 50 inputs that follow the 50 evaluation inputs in each validation set
   (proposed; the approved spec does not name one).
 - Review of the files in item 4.
