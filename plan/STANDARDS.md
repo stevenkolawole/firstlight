@@ -88,4 +88,10 @@ The continuous-integration workflows of XGrammar, FlashInfer and MLC-LLM, and th
 XGBoost. Rules about the workflow layout wait for that read.
 
 ## Rules added by the loop
-None yet. Each entry gives the date, the rule, and the review or correction it came from.
+Each entry gives the date, the rule, and the review or correction it came from.
+
+<!-- ste: procedural -->
+- 2026-11-29. A test that replays a target must make sure that each set it reads has the recorded number of builds of each label. Source: review of the check function (the GPU tests did not count builds).
+- 2026-11-29. A function that takes a label must raise `ValueError` for a label that is not in `docs/glossary.md`. Source: same review (`calibrate` ignored an unknown label).
+- 2026-11-29. Put the bad value or the bad index in each error message. Source: same review.
+<!-- ste: end -->
