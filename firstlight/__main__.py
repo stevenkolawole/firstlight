@@ -54,7 +54,7 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "device: arrays iteration_1 and iteration_2. With it, the build is not run.",
     )
     check.add_argument(
-        "--labels",
+        "--answers",
         help="An .npz file with one array: the correct answer of each input on axis 0. "
         "Also run to the limit of the spec and give the accuracy.",
     )
@@ -111,11 +111,11 @@ def main(argv: list[str] | None = None) -> int:
     name, cmd = argv[0], commands[argv[0]]
     # parse_args on Python 3.10 drops an optional BUILD that comes after -i; this does not.
     args = cmd.parse_intermixed_args(argv[1:])
-    labels = getattr(args, "labels", None)
+    answer_file = getattr(args, "answers", None)
     if name == "check" and (args.build is None) == (args.states is None):
         cmd.error("give one BUILD or --states, not both")
-    if name == "check" and args.states and labels:
-        cmd.error("--labels needs a build to run; --states gives no answers")
+    if name == "check" and args.states and answer_file:
+        cmd.error("--answers needs a build to run; --states gives no answers")
     if name == "calibrate" and not (args.build or args.states):
         cmd.error("give at least one BUILD or --states file")
     builds = args.build if name == "calibrate" else [args.build] if args.build else []
@@ -134,10 +134,10 @@ def main(argv: list[str] | None = None) -> int:
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
         answers = None
-        if labels:
+        if answer_file:
             if spec.limit is None:
-                raise ValueError(f"The spec {args.spec} gives no 'limit'; --labels needs one.")
-            with np.load(labels) as z:
+                raise ValueError(f"The spec {args.spec} gives no 'limit'; --answers needs one.")
+            with np.load(answer_file) as z:
                 answers = z[z.files[0]]
         else:
             spec = dataclasses.replace(spec, limit=2)

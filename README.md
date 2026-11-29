@@ -2,7 +2,7 @@
 
 A quantized or compiled build of a model can run without an error and still compute wrong answers. Of 280 builds
 of looped models compiled for phones, GPUs and boards, 94 did. FirstLight finds such a build in two iterations,
-without labels: it runs the build and the fp32 model on the same inputs, and compares their hidden states after
+without answers: it runs the build and the fp32 model on the same inputs, and compares their hidden states after
 iteration 2. A build whose hidden state has left the fp32 model's path fails the check.
 
 FirstLight is for looped models: models that apply the same block again and again to a hidden state (TRM, HRM,
@@ -63,14 +63,14 @@ on the 10 mazes). The example shows the check working, not the answer comparison
 
 The example has 10 inputs, one model and two INT8 builds. The claim covers correct and broken builds; degraded
 builds, between 50% and 95% of the fp32 model's accuracy, are outside it. The threshold 0.8557 was set on L40S
-TensorRT builds, not on ONNX Runtime builds. `examples/deepthinking_maze/labels.npz` holds the solutions of the 10
+TensorRT builds, not on ONNX Runtime builds. `examples/deepthinking_maze/answers.npz` holds the solutions of the 10
 mazes.
 
 ## Check your own model
 
 A model is a `spec.json` file next to an ONNX graph of one iteration. The graph takes each tensor of the hidden
 state and each task input by name, and gives `<name>_out` for each tensor of the hidden state. It gives `logits`
-only if you measure the accuracy with `--labels`. The check needs the first five keys; the other keys are optional.
+only if you measure the accuracy with `--answers`. The check needs the first five keys; the other keys are optional.
 
 | Key | Meaning |
 |---|---|
@@ -80,7 +80,7 @@ only if you measure the accuracy with `--labels`. The check needs the first five
 | `check_state` | The tensor of the hidden state that the check compares. |
 | `start` | The hidden state before iteration 1: an `.npz` file, or an ONNX graph from the task inputs. |
 | `halt` | Optional. The output that halts an input when it is more than 0, or `null`. |
-| `limit` | Optional. The maximum number of iterations, at least 2. `--labels` needs it. |
+| `limit` | Optional. The maximum number of iterations, at least 2. `--answers` needs it. |
 | `classes_axis` | Optional. The axis of `logits` that holds the classes (default -1; 1 for DeepThinking). |
 
 The build is a second ONNX graph with the same tensor names. `inputs.npz` holds one array for each task input, with
@@ -111,10 +111,10 @@ To check states from a device, give `--states FILE.npz` in place of BUILD. The f
 axis. For the DeepThinking example, each array has the shape (10, 128, 72, 72). With `--states`, FirstLight does
 not run the build. `calibrate` also takes `--states` with one file for each build.
 
-With `--labels FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
+With `--answers FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
 The file holds one array: the correct answer of each input, with the inputs on axis 0.
 A negative answer marks a position that is not scored, for example a wall of a maze. For the broken DeepThinking
-build, `--labels examples/deepthinking_maze/labels.npz` adds the line
+build, `--answers examples/deepthinking_maze/answers.npz` adds the line
 `accuracy at iteration 300: reference 10 of 10, build 0 of 10` (about 93 s on the laptop).
 
 The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and

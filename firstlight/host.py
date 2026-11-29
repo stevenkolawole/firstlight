@@ -21,8 +21,8 @@ class Reference:
         classes axis, or None for a graph with no ``logits``.
     accuracy : np.ndarray | None
         The fraction of inputs answered correctly after each iteration, shape (limit,), or None
-        with no labels. An answer is correct when every position equals the label. A position
-        whose label is negative is not scored.
+        with no answers. An answer is correct when every position equals the correct answer. A
+        position whose correct answer is negative is not scored.
     halt : np.ndarray | None
         The halting output after each iteration, shape (limit, N), or None for a model with no
         halting output.
@@ -37,7 +37,7 @@ class Reference:
 
 
 def host_run(
-    spec: Spec, inputs: dict[str, np.ndarray], labels: np.ndarray | None = None
+    spec: Spec, inputs: dict[str, np.ndarray], answers: np.ndarray | None = None
 ) -> Reference:
     """Run the graph of ``spec`` in fp32 with ONNX Runtime, one input at a time, to its limit.
 
@@ -48,7 +48,7 @@ def host_run(
     inputs : dict[str, np.ndarray]
         One array for each task input, with the N inputs on axis 0. Each item along axis 0 has
         the shape that the graph takes.
-    labels : np.ndarray | None
+    answers : np.ndarray | None
         The correct answer of each input, shape (N, ...), or None.
 
     Returns
@@ -61,8 +61,8 @@ def host_run(
     ------
     ValueError
         If ``inputs`` does not hold each task input of the spec, if an input does not have the
-        shape that the graph takes, if the inputs or the labels have different counts, or if the
-        limit is missing or less than 2 (the check reads iteration 2), or if there are labels
+        shape that the graph takes, if the inputs or the answers have different counts, or if the
+        limit is missing or less than 2 (the check reads iteration 2), or if there are answers
         and the graph gives no ``logits``.
     """
     import onnxruntime as ort
@@ -78,8 +78,8 @@ def host_run(
     if len(set(counts.values())) != 1:
         raise ValueError(f"The inputs have different counts: {counts}.")
     n = next(iter(counts.values()))
-    if labels is not None and len(labels) != n:
-        raise ValueError(f"There are {len(labels)} labels for {n} inputs.")
+    if answers is not None and len(answers) != n:
+        raise ValueError(f"There are {len(answers)} answers for {n} inputs.")
     session = ort.InferenceSession(str(spec.graph), providers=["CPUExecutionProvider"])
     for i in session.get_inputs():
         if i.name not in spec.inputs:
@@ -92,7 +92,7 @@ def host_run(
                 f"each input on axis 0."
             )
     logits = ["logits"] if "logits" in {o.name for o in session.get_outputs()} else []
-    if labels is not None and not logits:
+    if answers is not None and not logits:
         raise ValueError("The graph gives no output 'logits'; the accuracy needs it.")
     first = _start_session(spec)
     names = [f"{s}_out" for s in spec.states] + logits + ([spec.halt] if spec.halt else [])
@@ -115,8 +115,8 @@ def host_run(
         states.append(kept)
     pred = np.array(predictions).swapaxes(0, 1) if logits else None
     accuracy = None
-    if labels is not None:
-        hits = (pred == labels[None]) | (labels[None] < 0)
+    if answers is not None:
+        hits = (pred == answers[None]) | (answers[None] < 0)
         accuracy = hits.reshape(spec.limit, n, -1).all(-1).mean(1)
     return Reference(
         predictions=pred,

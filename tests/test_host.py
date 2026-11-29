@@ -62,16 +62,16 @@ def maze(tmp_path_factory):
     The graph is one high-level cycle, the paper's iteration. The limit is 8 iterations, the number
     that the research reference holds.
     """
-    spec, inputs, labels = maze_spec(tmp_path_factory.mktemp("maze"))
-    return host_run(spec, inputs, labels), labels
+    spec, inputs, answers = maze_spec(tmp_path_factory.mktemp("maze"))
+    return host_run(spec, inputs, answers), answers
 
 
 @needs_maze[0]
 @needs_maze[1]
 def test_maze_host_accuracy(maze):
-    ref, labels = maze
+    ref, answers = maze
     t = TARGETS["maze_host_accuracy"]
-    assert len(labels) == 50
+    assert len(answers) == 50
     assert ref.accuracy.shape == (8,)
     assert ref.accuracy[-1] == pytest.approx(t["value"], abs=1e-9)
 
@@ -127,11 +127,11 @@ def test_host_run_rejects_inputs_with_different_counts(tmp_path):
         host_run(Spec.load(path), {"x": x, "y": y})
 
 
-def test_host_run_rejects_labels_of_another_count(tmp_path):
+def test_host_run_rejects_answers_of_another_count(tmp_path):
     from test_model import tiny_spec
 
     x = np.zeros((3, 1, 4), np.float32)
-    with pytest.raises(ValueError, match="2 labels for 3 inputs"):
+    with pytest.raises(ValueError, match="2 answers for 3 inputs"):
         host_run(Spec.load(tiny_spec(tmp_path)), {"x": x}, np.zeros((2, 4)))
 
 

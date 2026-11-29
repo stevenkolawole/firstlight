@@ -123,9 +123,9 @@ def test_check_on_the_tiny_example(build, code):
 
 
 def test_the_deepthinking_example_holds_a_solution_for_each_input():
-    with np.load(EXAMPLE / "inputs.npz") as x, np.load(EXAMPLE / "labels.npz") as y:
-        assert y["labels"].shape == (len(x["x"]), 72, 72)
-        assert set(np.unique(y["labels"])) == {-1, 0, 1}
+    with np.load(EXAMPLE / "inputs.npz") as x, np.load(EXAMPLE / "answers.npz") as y:
+        assert y["answers"].shape == (len(x["x"]), 72, 72)
+        assert set(np.unique(y["answers"])) == {-1, 0, 1}
 
 
 def run(argv: list[str], capsys) -> tuple[int, str, str]:
@@ -170,9 +170,9 @@ def test_check_with_answers_gives_the_accuracy_of_both_at_the_limit(tmp_path, ca
     x = {"x": np.load(inputs)["x"]}
     answers = host_run(Spec.load(spec), x).predictions[-1]
     build = host_run(dataclasses_replace(Spec.load(spec), tmp_path / "build.onnx"), x, answers)
-    np.savez(tmp_path / "answers.npz", labels=answers)
+    np.savez(tmp_path / "answers.npz", answers=answers)
     argv = ["check", str(spec), str(tmp_path / "build.onnx"), "-i", str(inputs), "-t", "0.9"]
-    _, out, _ = run([*argv, "--labels", str(tmp_path / "answers.npz")], capsys)
+    _, out, _ = run([*argv, "--answers", str(tmp_path / "answers.npz")], capsys)
     got = round(build.accuracy[-1] * 3)
     assert f"accuracy at iteration 8: reference 3 of 3, build {got} of 3" in out
 
@@ -186,9 +186,9 @@ def dataclasses_replace(spec, graph):
 def test_check_with_answers_names_the_missing_limit(tmp_path, capsys):
     spec, inputs = tiny_case(tmp_path)
     spec.write_text(spec.read_text().replace('"limit": 8', '"classes_axis": -1'))
-    np.savez(tmp_path / "answers.npz", labels=np.zeros(3, np.int64))
+    np.savez(tmp_path / "answers.npz", answers=np.zeros(3, np.int64))
     argv = ["check", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)]
-    code, _, err = run([*argv, "--labels", str(tmp_path / "answers.npz")], capsys)
+    code, _, err = run([*argv, "--answers", str(tmp_path / "answers.npz")], capsys)
     assert code == 2 and "'limit'" in err
 
 
@@ -226,7 +226,7 @@ def test_check_names_a_states_array_of_another_shape(tmp_path, capsys):
 BAD_ARGUMENTS = [
     ["step.onnx", "--states", "states.npz"],
     [],
-    ["--states", "states.npz", "--labels", "answers.npz"],
+    ["--states", "states.npz", "--answers", "answers.npz"],
 ]
 
 
@@ -283,7 +283,7 @@ SOLVED_CASES = [("builds/w8a8_sym.onnx", 0), ("builds/w8a8_ort.onnx", 10)]
 @pytest.mark.slow
 @pytest.mark.skipif(not EXAMPLE.exists(), reason="the DeepThinking example is not on this machine")
 @pytest.mark.parametrize(("build", "solved"), SOLVED_CASES)
-def test_check_with_labels_on_the_deepthinking_example(build, solved, capsys):
+def test_check_with_answers_on_the_deepthinking_example(build, solved, capsys):
     argv = [
         "check",
         str(EXAMPLE / "spec.json"),
@@ -291,6 +291,6 @@ def test_check_with_labels_on_the_deepthinking_example(build, solved, capsys):
         "-i",
         str(EXAMPLE / "inputs.npz"),
     ]
-    main([*argv, "--labels", str(EXAMPLE / "labels.npz")])
+    main([*argv, "--answers", str(EXAMPLE / "answers.npz")])
     out = capsys.readouterr().out
     assert f"accuracy at iteration 300: reference 10 of 10, build {solved} of 10" in out
