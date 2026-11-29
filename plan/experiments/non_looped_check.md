@@ -9,7 +9,7 @@ transformer for a phone, or people with looped models.
 In a feed-forward model a fault in a late layer is invisible at an early one. The equivalent point is the last hidden
 state before the output head. Three more taps, evenly spaced over the depth, are kept to see where a fault enters.
 
-## Design (proposed; Steven approves the models, devices and label rule, and it is then fixed before any run)
+## Design (approved by Steven on 2026-11-28; fixed)
 
 | | |
 |---|---|
