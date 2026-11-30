@@ -7,7 +7,7 @@ iteration 2. A build whose hidden state has left the fp32 model's path fails the
 
 FirstLight is for looped models: models that apply the same block again and again to a hidden state (TRM, HRM,
 DeepThinking, equilibrium models). The check reads the hidden state after the second iteration, where every broken
-build in the paper had already left the fp32 model's path.
+build among the paper's 280 builds had already left the fp32 model's path.
 
 ## Quickstart (on a laptop, no device needed)
 
@@ -35,8 +35,9 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
    The build fails the check (exit code 1):
 
    ```
-   fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)
+   fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
    iteration 1 cosine 0.1420  lowest input cosine 0.0529 (iteration 2)
+   output agreement 0.1749 (iteration 2, all positions)
    ```
 
 3. Do the check on the build from ONNX Runtime's own quantizer. Replace `builds/w8a8_sym.onnx` with
@@ -49,8 +50,8 @@ was set on. Such a build can be degraded or broken; `--answers` shows which.
 `w8a8_sym` fails because of its quantization steps. TensorRT takes only symmetric INT8, so the graph that ONNX
 Runtime's quantizer wrote (`w8a8_ort`, unsigned 8-bit activations with a zero point) was rewritten with each
 activation on a symmetric signed 8-bit grid that covers the same range. The rewrite never clips, but for a tensor
-that is never negative, such as the output of a ReLU, the grid is up to 2 times coarser (`e1_qdq.py` in the
-research code, which TensorRT then built). Which tensor of DeepThinking this breaks was not isolated. The model and
+that is never negative, such as the output of a ReLU, the grid is up to 2 times coarser (from the paper's research
+code, which is not public; TensorRT then built this graph). Which tensor of DeepThinking this breaks was not isolated. The model and
 its weights are the DeepThinking maze network of Bansal et al., "End-to-end Algorithm Synthesis with Recurrent
 Networks: Logical Extrapolation Without Overthinking" (NeurIPS 2022). The weights are the maze checkpoint
 `training-rusty-Tayla` from [aks2203/deep-thinking](https://github.com/aks2203/deep-thinking), under its MIT licence
@@ -80,6 +81,16 @@ builds, between 50% and 95% of the fp32 model's accuracy, are outside it. The th
 TensorRT builds, not on ONNX Runtime builds. `examples/deepthinking_maze/answers.npz` holds the solutions of the 10
 mazes.
 
+### What the cosine sees
+
+The cosine sees only a fault that reaches `check_state`. A fault after it, for example in the output head that
+turns the hidden state into `logits`, leaves the cosine at 1.0: a first-time user's build with a broken head
+passed with cosine 1.0000 and solved 11 of 200 inputs, against 193 for the fp32 model. Two signals cover such a
+fault. `check` gives the output agreement after iteration 2 on each run: the share of answer positions where the
+build's answer equals the fp32 model's. `--agreement A` fails a build whose output agreement is below A, and
+`--answers` fails a build whose accuracy is broken. When the start state is zero, a broken recurrent weight
+multiplies zero in iteration 1 and shows first in iteration 2.
+
 ## Check your own model
 
 A model is a `spec.json` file next to an ONNX graph of one iteration. The graph takes each tensor of the hidden
@@ -107,6 +118,18 @@ axis 0. A start `.npz` file holds each tensor of the hidden state with its batch
 example, the graph takes `x` with the shape (1, 3, 72, 72) and `thought` with the shape (1, 128, 72, 72), and
 `inputs.npz` holds `x` with the shape (10, 1, 3, 72, 72).
 
+<!-- ste: end -->
+
+To export a step of a PyTorch model, export one iteration with the names of the contract:
+
+```python
+torch.onnx.export(step, (h, x), "step.onnx", dynamo=False,
+                  input_names=["h", "x"], output_names=["h_out", "logits"])
+```
+
+Here `h` and `x` have the batch axis of 1. `examples/tiny_looped/make_example.py` is a complete script.
+
+<!-- ste: descriptive -->
 When `halt` is `null`, the run stops at `limit`. The check reads iteration 2 in each case.
 
 Without `-t`, `firstlight check` gives the cosine and no verdict (exit code 0).
@@ -136,8 +159,8 @@ correct phone builds and 29 correct L40S builds.
 
 If you do not have a varied set of correct builds, you can use the threshold of the paper for the toolchain, but
 it is a second choice. The threshold 0.8207 is for QNN through Qualcomm AI Hub with QAIRT 2.45, which AI Hub no
-longer offers. The threshold 0.8557 is for TensorRT 10.13.3.9 on the L40S (from the records in
-`EdgeTRM/results/trt_faults/l40s/`). In the paper, these thresholds stayed the same for held-out builds of the
+longer offers. The threshold 0.8557 is for TensorRT 10.13.3.9 on the L40S (the version in the
+paper's TensorRT result records). In the paper, these thresholds stayed the same for held-out builds of the
 paper's models, at new precisions and on new devices, with no missed broken build and no false alarm. Your model
 can be different. Thus, use `calibrate` on varied correct builds when you can. There is no threshold for ONNX
 Runtime builds yet.
@@ -168,7 +191,12 @@ axis. For the DeepThinking example, each array has the shape (10, 128, 72, 72). 
 not run the build. `calibrate` also takes `--states` with one file for each build.
 
 With `--answers FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
-The file holds one array: the correct answer of each input, with the inputs on axis 0.
+The file holds one array: the correct answer of each input, with the inputs on axis 0. For a model that gives one
+class for each input, the array has the shape (N,). For DeepThinking, whose `logits` have the shape (1, 2, 72, 72)
+with the classes on axis 1, the array has the shape (N, 72, 72). A build whose accuracy is less than 50% of the
+accuracy of the reference fails the check (`fails on: accuracy`), whatever its cosine. A build between 50% and 95%
+keeps the verdict of the cosine, and its first line says `accuracy: degraded`. The check took 1.3 s and `--answers`
+took 73 s on the same build, about 55 times as long (measured on the 10 mazes at a load average of about 10).
 A negative answer marks a position that is not scored, for example a wall of a maze. For the broken DeepThinking
 build, `--answers examples/deepthinking_maze/answers.npz` adds the line
 `accuracy at iteration 300: reference 10 of 10, build 0 of 10`. The run to iteration 300 takes 77 s to 194 s on
@@ -177,7 +205,7 @@ at a load average of 12; a reviewer measured 135 s and 194 s).
 
 The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and
 a broken build. Its script `make_example.py` writes the files again from PyTorch. Only this script needs torch.
-The example has one correct build, so `calibrate` gives a threshold with two warnings. Do not use a threshold from
+The example has one correct build, so `calibrate` gives its thresholds with three warnings. Do not use a threshold from
 one build for real builds.
 <!-- ste: end -->
 
@@ -186,18 +214,22 @@ firstlight calibrate examples/tiny_looped/spec.json examples/tiny_looped/builds/
     -i examples/tiny_looped/inputs.npz
 warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
 warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
-cosine 1.0000  examples/tiny_looped/builds/fp16_weights.onnx
+warning: the output agreements lie within 0.0000 of each other (less than 0.01).
+cosine 1.0000  agreement 1.0000  examples/tiny_looped/builds/fp16_weights.onnx
+agreement threshold 1.0000  (builds: 1; lowest 1.000000, highest 1.000000; iteration 2, 10 inputs)
 threshold 0.9999  (builds: 1; lowest 1.000000, highest 1.000000; iteration 2, 10 inputs)
 
 firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/fp16_weights.onnx \
     -i examples/tiny_looped/inputs.npz -t 0.9999
 pass  cosine 1.0000  threshold 0.9999  margin +0.0001  (iteration 2, 10 inputs)
 iteration 1 cosine 1.0000  lowest input cosine 1.0000 (iteration 2)
+output agreement 1.0000 (iteration 2, all positions)
 
 firstlight check examples/tiny_looped/spec.json examples/tiny_looped/builds/negated_weights.onnx \
     -i examples/tiny_looped/inputs.npz -t 0.9999
-fail  cosine -0.2368  threshold 0.9999  margin -1.2367  (iteration 2, 10 inputs)
+fail  cosine -0.2368  threshold 0.9999  margin -1.2367  (iteration 2, 10 inputs)  fails on: cosine
 iteration 1 cosine -1.0000  lowest input cosine -0.8393 (iteration 2)
+output agreement 0.2000 (iteration 2, all positions)
 ```
 
 ## In CI
