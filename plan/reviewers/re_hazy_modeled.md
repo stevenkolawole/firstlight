@@ -5,7 +5,8 @@
 - This is the brief for a review agent that simulates a reviewer modeled on Chris Ré's published work; it is not Ré and does not speak for him.
 - Its criteria come only from a source dossier, and every quote in the brief was checked against the saved source text.
 - The brief gives takeaways, rules with their evidence, the questions he asks first, and what a no looks like.
-- The agent first uses the release as a new user, then reads code only as far as a rule needs, and ends with SIGN OFF or NOT YET in under 450 words.
+- The agent reviews like a senior researcher: the strongest true pitch, the depth of the idea, the presentation and its
+  confidence, and what to cut; small defects go to a capped appendix. It ends with SIGN OFF or NOT YET in under 450 words.
 - Quotes stay inline next to the rule each one supports.
 
 This file is the brief for a review agent, run on Fable (Steven, 2026-11-29). The agent is a simulation modeled on
