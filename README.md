@@ -151,15 +151,16 @@ exit code 2. Without `--answers`, `calibrate` uses each build that you give as a
 <!-- ste: end -->
 
 On the two builds of the quickstart, run from `examples/deepthinking_maze/`, `calibrate --answers` leaves the
-broken build out, and warns that one correct build is too few:
+broken build out, and warns that one correct build is too few. It runs both builds to iteration 300, which
+takes 2 to 3 minutes on a laptop CPU:
 
 ```
 ../../.venv/bin/firstlight calibrate spec.json builds/w8a8_ort.onnx builds/w8a8_sym.onnx \
     -i inputs.npz --answers answers.npz
-cosine 0.9984  agreement 0.9934  accuracy 10 of 10  correct  builds/w8a8_ort.onnx
-cosine 0.0558  agreement 0.2733  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
+cosine 0.9984  agreement 0.9897  accuracy 10 of 10  correct  builds/w8a8_ort.onnx
+cosine 0.0558  agreement 0.1749  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
 left out  builds/w8a8_sym.onnx  (broken: accuracy 0 of 10, below 95% of the reference's 10 of 10)
-agreement threshold 0.9934  (builds: 1; lowest 0.993414, highest 0.993414; iteration 2, 10 inputs)
+agreement threshold 0.9897  (builds: 1; lowest 0.989738, highest 0.989738; iteration 2, 10 inputs)
 threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)
 warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
 warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...

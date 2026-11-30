@@ -62,17 +62,15 @@ def _label(solved: int, base: int) -> str:
     return "broken" if solved < BROKEN_SHARE * base else "degraded"
 
 
-def _agreement(
-    reference: np.ndarray | None, build: np.ndarray | None, answers: np.ndarray | None
-) -> float | None:
+def _agreement(reference: np.ndarray | None, build: np.ndarray | None) -> float | None:
     """Return the output agreement after iteration 2, or None when either run has no answers.
 
-    With ``answers``, positions with a negative correct answer are not counted.
+    Every position counts, with or without correct answers, so that a threshold from calibrate
+    holds in check whichever options each is given.
     """
     if reference is None or build is None:
         return None
-    same = reference[1] == build[1]
-    return float((same[answers >= 0] if answers is not None else same).mean())
+    return float((reference[1] == build[1]).mean())
 
 
 def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentParser]]:
@@ -211,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
                     "not finite (nan or inf)."
                 )
         predictions = [r.predictions for r in runs] + [None] * len(files)
-        agreements = [_agreement(reference.predictions, p, answers) for p in predictions]
+        agreements = [_agreement(reference.predictions, p) for p in predictions]
         if getattr(args, "agreement", None) is not None and agreements[0] is None:
             raise ValueError(
                 "--agreement needs the answers of the build: run the build (not --states) with "
@@ -317,8 +315,7 @@ def main(argv: list[str] | None = None) -> int:
     if agreement is None:
         print("output agreement not available (no answers from a run of the build: no 'logits')")
     else:
-        scored = "scored" if answers is not None else "all"
-        agree = f"output agreement {agreement:.4f} (iteration 2, {scored} positions)"
+        agree = f"output agreement {agreement:.4f} (iteration 2, all positions)"
         if agree_at is not None:
             agree += f"  threshold {agree_at:.4f}  margin {agreement - agree_at:+.4f}"
         print(agree)

@@ -525,7 +525,7 @@ def test_check_with_answers_says_degraded_and_keeps_the_cosine_verdict(tmp_path,
     code, out, _ = run(argv, capsys)
     assert code == 0 and out.splitlines()[0].endswith("accuracy: degraded")
     assert "build 3 of 4 (degraded)" in out
-    assert "output agreement 0.7500 (iteration 2, scored positions)" in out
+    assert "output agreement 0.7500 (iteration 2, all positions)" in out
 
 
 def test_check_says_output_agreement_is_not_available_without_logits(tmp_path, capsys):
@@ -551,3 +551,14 @@ def test_calibrate_gives_the_output_agreement_threshold(tmp_path, capsys):
     assert code == 0 and "agreement 0.7500" in lines[1]
     assert lines[-2].startswith("agreement threshold 0.7500")
     assert "output agreements lie within" not in err
+
+
+def test_output_agreement_counts_the_same_positions_with_and_without_answers(tmp_path, capsys):
+    spec, build, inputs, answers = head_case(tmp_path, [1, 1, 1, -1])
+    # The build disagrees with the reference only on input 3, whose answer is not scored.
+    np.savez(answers, answers=np.array([0, 1, 2, -1]))
+    base = ["check", str(spec), str(build), "-i", str(inputs), "-t", "0.9"]
+    _, with_answers, _ = run([*base, "--answers", answers], capsys)
+    _, without, _ = run(base, capsys)
+    line = next(x for x in without.splitlines() if x.startswith("output agreement"))
+    assert line.split("(")[0] in with_answers
