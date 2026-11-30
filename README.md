@@ -3,7 +3,7 @@
 A quantized or compiled build of a model can run without an error and still compute wrong answers. Of 280 builds
 of looped models compiled for phones, GPUs and boards, 94 did. FirstLight finds such a build in two iterations,
 without answers: it runs the build and the fp32 model on the same inputs, and compares their hidden states after
-iteration 2. A build whose hidden state has left the fp32 model's path fails the check.
+iteration 2. Answers are needed once, on a few builds, to set the threshold. A build whose hidden state has left the fp32 model's path fails the check.
 
 FirstLight is for looped models: models that apply the same block again and again to a hidden state (TRM, HRM,
 DeepThinking, equilibrium models). The check reads the hidden state after the second iteration, where every broken
@@ -89,7 +89,7 @@ passed with cosine 1.0000 and solved 11 of 200 inputs, against 193 for the fp32 
 fault. `check` gives the output agreement after iteration 2 on each run: the share of answer positions where the
 build's answer equals the fp32 model's. `--agreement A` fails a build whose output agreement is below A, and
 `--answers` fails a build whose accuracy is broken. When the start state is zero, a broken recurrent weight
-multiplies zero in iteration 1 and shows first in iteration 2.
+multiplies zero in iteration 1, so it cannot show before iteration 2; how much it shows then depends on the model.
 
 ## Check your own model
 
@@ -151,6 +151,10 @@ accuracy is 95% or more of the accuracy of the reference. `calibrate` sets the t
 only, and gives the name and the label of each build that it does not use. If no build is correct, it stops with
 exit code 2. Without `--answers`, `calibrate` uses each build that you give as a correct build.
 
+`calibrate` gives two values. Give the value on the `threshold` line to `check -t`. Give the value on the
+`agreement threshold` line to `check --agreement`. Keep some correct builds out of the calibration, and do the check
+on them, to see whether the thresholds hold for builds that did not set them.
+
 A threshold is only as good as the correct builds behind it. One or two builds give a threshold that can be too
 high, and a broken build among them gives a threshold that is too low. `calibrate` gives a warning when it has
 fewer than 10 builds, when all the cosines are within 0.01 of each other, or when the lowest cosine is below 0.5.
@@ -205,7 +209,7 @@ at a load average of 12; a reviewer measured 135 s and 194 s).
 
 The folder `examples/tiny_looped/` holds a model of one iteration, h_out = tanh(W h + U x), with a correct build and
 a broken build. Its script `make_example.py` writes the files again from PyTorch. Only this script needs torch.
-The example has one correct build, so `calibrate` gives its thresholds with three warnings. Do not use a threshold from
+The example has one correct build, so `calibrate` gives its thresholds with two warnings. Do not use a threshold from
 one build for real builds.
 <!-- ste: end -->
 
@@ -214,7 +218,6 @@ firstlight calibrate examples/tiny_looped/spec.json examples/tiny_looped/builds/
     -i examples/tiny_looped/inputs.npz
 warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
 warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
-warning: the output agreements lie within 0.0000 of each other (less than 0.01).
 cosine 1.0000  agreement 1.0000  examples/tiny_looped/builds/fp16_weights.onnx
 agreement threshold 1.0000  (builds: 1; lowest 1.000000, highest 1.000000; iteration 2, 10 inputs)
 threshold 0.9999  (builds: 1; lowest 1.000000, highest 1.000000; iteration 2, 10 inputs)
