@@ -57,9 +57,9 @@ Nothing. The account hit its 5-hour usage limit (resets 11:00 America/New_York, 
   build left the path" to the paper's 280 builds; the iteration-1 caveat; an ONNX export recipe; the answers shape;
   remove the two private research paths; give the check's cost as a ratio; silence the numpy warning on non-finite
   states.
-- Waiting on Steven: (1) with --answers, fail a build whose accuracy is broken by the label rule (exit 1); (2) also
-  compare outputs after iteration 2 (output agreement) as a second signal that catches head-only faults without
-  answers; (3) yt-dlp permission for Ré talk transcripts (optional).
+- Steven approved (2026-11-30): (1) with --answers, a build whose accuracy is broken by the label rule fails
+  (exit 1); (2) output agreement after iteration 2 becomes a second signal, reported beside the cosine, with its own
+  threshold set by calibrate. Open: yt-dlp permission for Ré talk transcripts (optional).
 - Persona sources: ~/workspace/persona-sources/{re,khattab}/ (dossiers verified: 110 and 141 quotes verbatim).
 
 ## Built
