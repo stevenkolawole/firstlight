@@ -285,6 +285,13 @@ def test_calibrate_does_not_warn_when_correct_builds_agree_on_every_position(cap
     assert "output agreements lie within" not in err
 
 
+def test_calibrate_warns_when_the_lowest_output_agreement_is_low(capsys):
+    builds = [str(EXAMPLE / "step.onnx"), str(EXAMPLE / "builds/w8a8_sym.onnx")]
+    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    code, _, err = run(argv, capsys)
+    assert code == 0 and "the lowest output agreement, 0.17" in err
+
+
 # Mazes solved of the 10 at iteration 300 (measured 2026-11-29; about 95 s for both runs).
 SOLVED_CASES = [("builds/w8a8_sym.onnx", 0), ("builds/w8a8_ort.onnx", 10)]
 
