@@ -8,7 +8,7 @@ parts:
     subparts:
       - {kind: number, what: "both thresholds replay (0.8207, 0.8557)", done: true, evidence: "tests/test_check.py"}
       - {kind: number, what: "held-out phones 47/47 caught, 0/24 flagged; A100 16/16, 0/28", done: true, evidence: "tests/test_check.py"}
-      - {kind: number, what: "output agreement misses 39 and 8; one-iteration AUROC 0.972", done: true, evidence: "tests/test_check.py"}
+      - {kind: number, what: "output agreement misses 5 and 8; one-iteration AUROC 0.972", done: true, evidence: "tests/test_check.py"}
       - {kind: number, what: "cosine recomputed from device states matches every record", done: true, evidence: "scripts/replay_check.py on Babel: 172 builds within 1e-5"}
   - name: "raw states extracted, verified, uploaded (private)"
     weight: 8

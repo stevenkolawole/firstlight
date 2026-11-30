@@ -1,7 +1,7 @@
 # Measured numbers that FirstLight must reproduce. Frozen: only Steven changes a value or a tolerance.
 # A target that does not reproduce is reported as a finding; the target stays.
 # paper = EdgeTTC_MLSys at commit 5013ee1. results = emnlp-26/EdgeTRM/results.
-# status: replayed (recomputed from the source records on 2026-11-28), needs-run (needs a device or GPU run).
+# status: replayed (recomputed from the source records), measured (run again by FirstLight), needs-replay, needs-run.
 targets:
   - id: phone_threshold
     claim: The phone threshold is the lowest iteration-2 cosine of a correct build in the first phone set.
@@ -37,14 +37,14 @@ targets:
     value: {phones_missed: 5, a100_missed: 8}
     tolerance: exact
     source: same files as heldout_phones and a100_transfer; EdgeTTC_MLSys/scripts/check_table.py
-    status: needs-replay
+    status: replayed
   - id: one_iteration_auroc
     claim: After one iteration the hidden state separates broken from correct phone builds at AUROC 0.972.
     paper: silent_faults.tex, "Why the error shows within two iterations"
     value: 0.972
     tolerance: 0.0005
     source: EdgeTTC_MLSys/scripts/check_table.py
-    status: needs-replay
+    status: replayed
   - id: build_census
     claim: 94 of the 280 builds run without error and compute wrong answers.
     paper: silent_faults.tex, "Builds that fail without an error"
@@ -58,7 +58,7 @@ targets:
     value: 0.88
     tolerance: exact
     source: host run with ONNX Runtime
-    status: needs-run
+    status: measured
   - id: s25_maze_check
     claim: On the Galaxy S25 the w8a8 Maze build with its rotary embedding at 16 bits has cosine 0.77 after two iterations, at 17.8 ms per iteration.
     paper: procedure.tex
