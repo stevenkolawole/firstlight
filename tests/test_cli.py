@@ -277,6 +277,14 @@ def test_calibrate_on_the_two_correct_deepthinking_builds(capsys):
     assert code == 0 and out.splitlines()[-1].startswith("threshold 0.9984")
 
 
+def test_calibrate_does_not_warn_when_correct_builds_agree_on_every_position(capsys):
+    builds = [str(EXAMPLE / "step.onnx")] * 2
+    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    code, out, err = run(argv, capsys)
+    assert code == 0 and "agreement threshold 1.0000" in out
+    assert "output agreements lie within" not in err
+
+
 # Mazes solved of the 10 at iteration 300 (measured 2026-11-29; about 95 s for both runs).
 SOLVED_CASES = [("builds/w8a8_sym.onnx", 0), ("builds/w8a8_ort.onnx", 10)]
 
