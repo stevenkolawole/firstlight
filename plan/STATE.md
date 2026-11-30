@@ -3,13 +3,14 @@
 ## In short
 
 - This is the resume file for the FirstLight build: read it first in a new session.
-- Phase is building; `firstlight.check` exists and 6 of 13 targets pass as tests (state of 2026-11-28).
-- Nothing is running: the account hit its usage limit and the loop is stopped.
-- The first-time user would keep using the quickstart but found a blocking blind spot: a build that breaks only the output head passes the check.
-- Steven approved two changes on 2026-11-30: a build whose accuracy is broken by the label rule fails with `--answers`, and output agreement after iteration 2 becomes a second signal beside the cosine.
+- Phase is building; 7 of 13 frozen targets pass, and `plan/progress.py` prints the bar.
+- The laptop quickstart is in its final review round. The Khattab-modeled review signed off; the Ré-modeled review
+  and a sixth first-time user check the newest changes (output agreement as a second signal, a fail on broken
+  accuracy with `--answers`).
+- The paper's phone output-agreement baseline was corrected (5 of 47, not 39) on 2026-11-29.
 - Decisions still waiting on Steven are listed under "Waiting on Steven".
 
-Updated 2026-11-28. Phase: building. `firstlight.check` exists; 6 of 13 targets pass as tests (`.venv/bin/python -m pytest`).
+Updated 2026-11-30.
 
 ## What FirstLight is
 A toolkit that says whether a compiled model computes the right thing on a device and what an answer costs there,
@@ -53,7 +54,7 @@ it draws on are in `~/workspace/emnlp-26/EdgeTRM` (named by experiment; port, do
 - IPW's monitor has no Jetson collector and needs Python 3.13, Rust and protoc; not used as the base.
 
 ## Running
-Nothing. The account hit its 5-hour usage limit (resets 11:00 America/New_York, 2026-11-29); the loop is stopped.
+The final quickstart review round (see In short).
 
 ## Resume here (quickstart milestone, final review round)
 - Sign-offs: first-time user run 5 would keep using it but found a BLOCKING blind spot (below); Khattab persona

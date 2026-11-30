@@ -257,11 +257,8 @@ def main(argv: list[str] | None = None) -> int:
                 f"agreement threshold {math.floor(a_low * 1e4) / 1e4:.4f}  (builds: {count}; "
                 f"lowest {a_low:.6f}, highest {a_high:.6f}; iteration 2, {n} inputs)"
             )
-            if a_high - a_low < NARROW_SPREAD:
-                warnings.append(
-                    f"the output agreements lie within {a_high - a_low:.4f} of each other "
-                    f"(less than {NARROW_SPREAD})."
-                )
+            # No spread warning for agreement: correct builds often agree on every position, so a
+            # narrow spread is normal for it and the warning would fire on most calibrations.
             if a_low < LOW_COSINE:
                 warnings.append(
                     f"the lowest output agreement, {a_low:.6f}, is below {LOW_COSINE}. Confirm "
