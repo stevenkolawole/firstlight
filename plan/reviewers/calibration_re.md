@@ -1,5 +1,12 @@
 # Calibration of the Ré-modeled reviewer (plan/reviewers/re_hazy_modeled.md)
 
+## In short
+
+- This tests the Ré-modeled reviewer on two held-out cases, one praise and one pushback, each judged by a fresh agent.
+- Run 1 gave a match on case A and a partial match on case B.
+- Rule 4 was revised after run 1 so that quality and cost are reported together; run 2 matched both cases but is in-sample.
+- Two cases are a weak check, and the test covers taste on ideas and tools, not sign-off on a release.
+
 Written 2026-11-29. Source dossier: `~/workspace/persona-sources/re/dossier.md`.
 
 ## 1. Held-out cases (fixed before any rule was written)

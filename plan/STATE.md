@@ -1,5 +1,14 @@
 # State (resume here)
 
+## In short
+
+- This is the resume file for the FirstLight build: read it first in a new session.
+- Phase is building; `firstlight.check` exists and 6 of 13 targets pass as tests (state of 2026-11-28).
+- Nothing is running: the account hit its usage limit and the loop is stopped.
+- The first-time user would keep using the quickstart but found a blocking blind spot: a build that breaks only the output head passes the check.
+- Steven approved two changes on 2026-11-30: a build whose accuracy is broken by the label rule fails with `--answers`, and output agreement after iteration 2 becomes a second signal beside the cosine.
+- Decisions still waiting on Steven are listed under "Waiting on Steven".
+
 Updated 2026-11-28. Phase: building. `firstlight.check` exists; 6 of 13 targets pass as tests (`.venv/bin/python -m pytest`).
 
 ## What FirstLight is

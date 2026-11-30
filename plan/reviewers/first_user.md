@@ -1,5 +1,12 @@
 # Reviewer: the first-time user
 
+## In short
+
+- This is the brief for an agent that uses FirstLight the way a new ML engineer would; it is a simulation and its report is input for Steven, not a sign-off.
+- The user profile and the order of priorities are a draft for Steven to edit.
+- The agent reads only the README and the pages it links to, follows its commands in a new empty environment, and then tries one model the README does not name.
+- The report is under 500 words: keep using it or not, where the user stopped, what it told them, minutes to the first result, and blocking findings only.
+
 This file is the brief for an agent that uses FirstLight the way a new user would. It is a simulation, not a
 person, and its report is input for Steven, not a sign-off that replaces a human. The user profile and the order
 of priorities below are a draft for Steven to edit.

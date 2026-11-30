@@ -1,5 +1,12 @@
 # Calibration of the Khattab-modeled reviewer (2026-11-29)
 
+## In short
+
+- This tests the Khattab-modeled reviewer on two held-out cases: a documented praise with changes (ColBERT pull request 137) and a documented rejection (DSPy pull request 8530).
+- Run 1 matched both on direction; on case B its remedy differed from his.
+- Rule 6 gained one clause after run 1, and run 2 matched both cases, remedy included.
+- Run 2 is a fit to case B, not an independent test, and two cases are a weak check.
+
 Two documented cases were held out before any rule in `khattab_modeled.md` was written. Neither is quoted or used
 anywhere in that brief. The persona judges each from the artifact only; its verdict is then compared with his
 documented reaction.
