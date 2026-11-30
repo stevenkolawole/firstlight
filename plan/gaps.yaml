@@ -28,8 +28,12 @@ gaps:
   - id: laptop_quickstart
     what: One command, on a laptop with no device, that flags a real silent fault under ONNX Runtime (the explicit-INT8 graphs of DeepThinking or MDEQ) and passes the correct build.
     check: the subparts of "laptop quickstart" in plan/progress.yaml
-    status: approved
+    status: done
   - id: ci_gate
     what: Exit code 0 when the build passes, 1 when it fails, 2 on an error; a GitHub Action that fails a pull request on a broken build.
     check: the subparts of "CI gate" in plan/progress.yaml
     status: done
+  - id: simpler_user_path
+    what: Make the user path simpler (Steven, at the quickstart sign-off). Candidates to weigh, fewest first; each removes a step or a flag rather than adding one.
+    check: the next first-time user run reaches a verdict on their own model with fewer commands and flags than run 6, and the README is shorter
+    status: proposed

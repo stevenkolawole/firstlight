@@ -4,9 +4,8 @@
 
 - This is the resume file for the FirstLight build: read it first in a new session.
 - Phase is building; 7 of 13 frozen targets pass, and `plan/progress.py` prints the bar.
-- The laptop quickstart is in its final review round. The Khattab-modeled review signed off; the Ré-modeled review
-  and a sixth first-time user check the newest changes (output agreement as a second signal, a fail on broken
-  accuracy with `--answers`).
+- The laptop quickstart is signed off by the three review agents and by Steven (2026-11-30). Steven: the user path
+  must get simpler; that is the next proposed gap, with the first device backend (Qualcomm AI Hub).
 - The paper's phone output-agreement baseline was corrected (5 of 47, not 39) on 2026-11-29.
 - Decisions still waiting on Steven are listed under "Waiting on Steven".
 

@@ -41,7 +41,7 @@ parts:
       - {kind: task, what: "clone to verdict in under 10 minutes on a laptop", done: false, evidence: "19.8 s with the example copied from disk; the download is not measured until the example is hosted"}
       - {kind: human, what: "first-time user brief: would keep using it", done: true, evidence: "run 6 (2026-11-30): yes, no blocking; 20 builds, every verdict matched measured accuracy with both signals and answers"}
       - {kind: human, what: "Chris Re and Omar Khattab persona reviews pass", done: true, evidence: "deepened personas on Fable: both SIGN OFF (2026-11-30)"}
-      - {kind: human, what: "Steven signs off", done: false, evidence: ""}
+      - {kind: human, what: "Steven signs off", done: true, evidence: "Steven, 2026-11-30: signed off; it must get simpler for users"}
   - name: "CI gate (exit codes, GitHub Action)"
     weight: 3
     subparts:
