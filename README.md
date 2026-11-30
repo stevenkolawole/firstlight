@@ -6,17 +6,22 @@ toolchain checked: QNN, TensorRT and ONNX Runtime. FirstLight finds such a build
 correct answers, from the cosine between its hidden state and the fp32 model's. With one threshold per toolchain,
 the check caught all 63 broken held-out builds (47 on phones, 16 on an A100) and flagged none of the 52 correct
 ones, on models, precisions and devices the thresholds never saw. Output agreement, with a threshold carried the
-same way, missed 13 of the 63, and host simulation of the quantized graph passed 30 of 46 broken phone builds. A run
-to the iteration limit, scored against correct answers, takes 24× the iterations for 48-iteration Sudoku models and
-150× for DeepThinking's 300.
+same way, missed 13 of the 63, and host simulation of the quantized graph passed 30 of 46 broken phone builds.
 
 | Signal, compared with the fp32 model | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
 |---|---|---|
 | **Hidden state, iteration 2 (the check)** | **0** | **0** |
-| Hidden state, iteration 1 | not recorded | 2 |
+| Hidden state, iteration 1 | — | 2 |
 | Output agreement, iteration 2 | 5 | 8 |
-| Output agreement, iteration 1 | 26, and 4 correct builds flagged | not recorded |
-| Host simulation of the quantized graph | 30 of the 46 simulated pass; 5 more fall a few puzzles short | not recorded |
+| Host simulation of the quantized graph | 30 pass, of 46 simulated | — |
+
+— : not measured on that set.
+
+![Cosine of a build's hidden state with the fp32 model's, by iteration](docs/figures/check_trajectory.png)
+
+*After two iterations, every broken build's hidden state is farther from the fp32 model's than any correct build's,
+and it does not come back. Bands span all builds, lines are medians, dashed lines are the thresholds (from the
+paper).*
 
 Each threshold was set on other builds: the phone threshold on a first set of phone builds, the A100's on the
 builds of an L40S. The numbers are those of the paper (its check table and its section on silent faults).
@@ -72,7 +77,8 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
    ```
 <!-- ste: end -->
 
-Each check takes ~2 s on a laptop CPU. The threshold 0.8557 is the one the paper set on its TensorRT builds on an
+Each check takes ~2 s on a laptop CPU. A run to the iteration limit, scored against correct answers, takes 24× the
+iterations for 48-iteration Sudoku models and 150× for DeepThinking's 300. The threshold 0.8557 is the one the paper set on its TensorRT builds on an
 L40S (0.856 in the paper). `w8a8_sym` is an explicit INT8 graph of the kind TensorRT takes: the graph from ONNX
 Runtime's quantizer (`w8a8_ort`), rewritten so that each activation sits on a symmetric signed 8-bit grid over the
 same range. In the paper, every explicit INT8 build on the datacenter GPUs is broken (24 of 24), and ONNX Runtime
