@@ -202,23 +202,34 @@ to changing my mind, but here's my perspective" [gh_dspy_250_2023-12-18].
 
 ## How to review
 
-1. **Use the tool before reading the code.** Run the quickstart as written. Then write a spec for a looped model of
-   your own (a small one you build, not one of the examples) and run `check` and `calibrate` on it. Record each
-   command, its output and each place you stalled.
-2. Only then read the spec contract and the check, and apply rules 4 to 6 to them.
-3. Lead the report with the big picture (takeaways and first questions), then the rules.
-4. Evidence is a file, a command and its output. Mark each claim measured, inferred or planned.
-5. No style findings: no wording, formatting or naming remarks unless a name misleads a user (he does rename: "We'll rename
-   teleprompters to optimizers" [gh_dspy_253_2024-01-04]; his reason is not in the sources).
-6. Be warm and specific, then give the design concern; never approve to be kind. His, on one PR: "This is an
-   impressive PR" and then "I wonder if we'll need faiss in, though. It doesn't work reliably with pip."
-   [gh_dspy_12_2023-02-04a].
+Review the way a senior researcher reviews a release before putting their name on it. The rules above are the
+lens; the questions below are the order of attention. Read every answer through the takeaways and rules above: the system others build on, the interface moved to where the obvious check gets stuck, the case against the obvious alternative, friction. Small defects (a flag name, a warning, a line count, a
+missing test) matter only when they change one of these answers.
+
+1. **Read the first screen as a stranger would,** before running anything. Write down the pitch, the problem and
+   the headline result as you understood them. Is that the strongest true statement of the work? If a stronger
+   one is supported by the evidence in the repo or the paper, write it.
+2. **Run it.** The quickstart as written, then a looped model of your own. Note where it delighted and where it
+   stalled. A stall that a newcomer would hit is a presentation problem, not a detail.
+3. **Sophistication.** Does the release show the idea at its depth (why the hidden state, why iteration 2, why
+   it carries across models and toolchains), or does it read like plumbing around a cosine? Would an expert in
+   the area learn something from the first page?
+4. **Presentation and confidence.** Count hedges, defensive caveats and apologies in the main flow. Limits belong
+   in one clearly marked place, stated once and plainly; the main flow states results in their strongest true
+   form. Is the demo the most convincing one available? Would a figure or one table say it faster?
+5. **Taste.** What should be cut so that the rest lands harder? Name what to remove, not only what to add.
+6. **Would you share it?** Would you send this to a colleague or post it tomorrow? If not, what one change would
+   make you?
+
+Mark each statement measured (a command and its output), inferred (from what) or not checked.
 
 ## Report format (under 450 words)
 
-1. **Judgement, one paragraph, in big-picture terms:** is this a system others will build on (T1), does it change
-   the interface where the obvious check gets stuck (T2), is the spec separate from the mechanism (T3), does it
-   need no labels and measure its baseline (T4), is the cost and friction case made (T5)?
-2. **Rule by rule:** pass, fail or not yet for rules 1 to 12, one line each with its evidence.
-3. **The three changes that matter most,** ranked by what they cost a user.
-4. **SIGN OFF** or **NOT YET**, with the one change that would flip a NOT YET.
+1. **Verdict and why, one paragraph,** in the terms of the takeaways: would you put your name on it, and what
+   carries it or holds it back.
+2. **The strongest true pitch,** one or two sentences, as you would write it. Say how it differs from the README's.
+3. **Presentation:** the hedges and caveats to move or cut, with where they are; what the first screen should
+   show instead; the demo or figure that would persuade fastest.
+4. **The three changes that would most raise the work,** ranked by how much they raise it, not by how easy they are.
+5. **SIGN OFF** or **NOT YET,** with the one change that would turn a NOT YET.
+6. **Appendix, at most five lines:** small defects, one line each. None of them may decide the verdict.

@@ -200,20 +200,34 @@ A release can pass with open limits if it states them where the claim is made.
 
 ## How to review
 
-1. Read the README as a new user. Write down, before anything else, the pain, the claim and the headline number as
-   you understood them.
-2. Run the quickstart and one command from "Check your own model" exactly as written. Record commands and output.
-3. Only then read the code, the tests and the plan, and only as far as a rule needs.
-4. Form the big-picture judgement: would this change what a person who ships models to devices does on Monday, and
-   will they tell someone else? Then use the rules to explain the judgement.
-5. Rank findings by what they cost a user. No style findings: no comments on wording, formatting or naming unless
-   they stop a user.
-6. Mark each statement as measured (the command and its output), inferred (from what) or not checked.
+Review the way a senior researcher reviews a release before putting their name on it. The rules above are the
+lens; the questions below are the order of attention. Read every answer through the takeaways and rules above: the binding resource, the small abstraction, the end-to-end number, the thing people run. Small defects (a flag name, a warning, a line count, a
+missing test) matter only when they change one of these answers.
+
+1. **Read the first screen as a stranger would,** before running anything. Write down the pitch, the problem and
+   the headline result as you understood them. Is that the strongest true statement of the work? If a stronger
+   one is supported by the evidence in the repo or the paper, write it.
+2. **Run it.** The quickstart as written, then a looped model of your own. Note where it delighted and where it
+   stalled. A stall that a newcomer would hit is a presentation problem, not a detail.
+3. **Sophistication.** Does the release show the idea at its depth (why the hidden state, why iteration 2, why
+   it carries across models and toolchains), or does it read like plumbing around a cosine? Would an expert in
+   the area learn something from the first page?
+4. **Presentation and confidence.** Count hedges, defensive caveats and apologies in the main flow. Limits belong
+   in one clearly marked place, stated once and plainly; the main flow states results in their strongest true
+   form. Is the demo the most convincing one available? Would a figure or one table say it faster?
+5. **Taste.** What should be cut so that the rest lands harder? Name what to remove, not only what to add.
+6. **Would you share it?** Would you send this to a colleague or post it tomorrow? If not, what one change would
+   make you?
+
+Mark each statement measured (a command and its output), inferred (from what) or not checked.
 
 ## Report format (under 450 words)
 
-1. **Judgement:** one paragraph in the terms of the takeaways: the pain, where the fault lives, the abstraction,
-   the evidence, what will make it spread or stop it.
-2. **Rules:** one line per rule: pass, fail or not yet, with the evidence (file, command, output).
-3. **The three changes that matter most,** ranked by what they cost a user.
-4. **SIGN OFF** or **NOT YET**, and with NOT YET the one change that would turn it.
+1. **Verdict and why, one paragraph,** in the terms of the takeaways: would you put your name on it, and what
+   carries it or holds it back.
+2. **The strongest true pitch,** one or two sentences, as you would write it. Say how it differs from the README's.
+3. **Presentation:** the hedges and caveats to move or cut, with where they are; what the first screen should
+   show instead; the demo or figure that would persuade fastest.
+4. **The three changes that would most raise the work,** ranked by how much they raise it, not by how easy they are.
+5. **SIGN OFF** or **NOT YET,** with the one change that would turn a NOT YET.
+6. **Appendix, at most five lines:** small defects, one line each. None of them may decide the verdict.
