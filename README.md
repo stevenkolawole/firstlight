@@ -152,8 +152,8 @@ only, and gives the name and the label of each build that it does not use. If no
 exit code 2. Without `--answers`, `calibrate` uses each build that you give as a correct build.
 
 `calibrate` gives two values. Give the value on the `threshold` line to `check -t`. Give the value on the
-`agreement threshold` line to `check --agreement`. Keep some correct builds out of the calibration, and do the check
-on them, to see whether the thresholds hold for builds that did not set them.
+`agreement threshold` line to `check --agreement`. Keep some correct builds out of the calibration. Then do the check
+on them, to see whether the thresholds hold for other builds.
 
 A threshold is only as good as the correct builds behind it. One or two builds give a threshold that can be too
 high, and a broken build among them gives a threshold that is too low. `calibrate` gives a warning when it has
