@@ -1,15 +1,14 @@
 # FirstLight
 
-A quantized or compiled build of a model can run without an error and compute wrong answers. Of 280 builds of
-looped models (models that apply the same block again and again to a hidden state: TRM, HRM, DeepThinking,
-equilibrium models), 94 did, under each of the three toolchains checked: QNN, TensorRT and ONNX Runtime. FirstLight
-finds such a build in two iterations and without correct answers. It runs the build and the fp32 model on the same
-inputs and compares their hidden states after iteration 2, by cosine. With one threshold per toolchain, the check
-caught all 63 broken held-out builds (47 on phones, 16 on an A100) and flagged none of the 52 correct ones, on
-models, precisions and devices that the thresholds never saw. Output agreement, with a threshold carried the same
-way, missed 13 of the 63. Simulating the quantized graph on the host passed 30 of the 46 broken phone builds that
-were simulated. Two iterations replace a run to the iteration limit with the correct answers: 24× fewer iterations
-for the 48-iteration Sudoku models, 150× fewer for DeepThinking's 300.
+A quantized or compiled build can run without an error and compute wrong answers. Of 280 builds of looped models
+(models that apply one block again and again to a hidden state, such as TRM and DeepThinking), 94 did, under every
+toolchain checked: QNN, TensorRT and ONNX Runtime. FirstLight finds such a build in two iterations and without
+correct answers, from the cosine between its hidden state and the fp32 model's. With one threshold per toolchain,
+the check caught all 63 broken held-out builds (47 on phones, 16 on an A100) and flagged none of the 52 correct
+ones, on models, precisions and devices the thresholds never saw. Output agreement, with a threshold carried the
+same way, missed 13 of the 63, and host simulation of the quantized graph passed 30 of 46 broken phone builds. A run
+to the iteration limit, scored against correct answers, takes 24× the iterations for 48-iteration Sudoku models and
+150× for DeepThinking's 300.
 
 | Signal, compared with the fp32 model | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
 |---|---|---|
@@ -29,8 +28,8 @@ operation errs at every iteration and each error carries forward. A broken build
 path within two iterations and does not return, while a correct build stays near it: after iteration 2 on the
 datacenter GPUs, the median cosine is 0.15 for broken builds against 1.00 for correct ones. The reference must be
 the fp32 run, because a host simulation of the quantized graph shares the graph's faults and misses the device's.
-One iteration is too early: the hidden state after iteration 1 separates most broken builds from correct ones, and
-misses 2 of the 16 on the A100.
+One iteration is too early, because the hidden state after iteration 1 separates most broken builds from correct
+ones but misses 2 of the 16 on the A100.
 
 ## Quickstart (on a laptop, no device needed)
 
@@ -155,14 +154,15 @@ On the two builds of the quickstart, run from `examples/deepthinking_maze/`, `ca
 broken build out, and warns that one correct build is too few:
 
 ```
-firstlight calibrate spec.json builds/w8a8_ort.onnx builds/w8a8_sym.onnx -i inputs.npz --answers answers.npz
-warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
-warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
+../../.venv/bin/firstlight calibrate spec.json builds/w8a8_ort.onnx builds/w8a8_sym.onnx \
+    -i inputs.npz --answers answers.npz
 cosine 0.9984  agreement 0.9934  accuracy 10 of 10  correct  builds/w8a8_ort.onnx
 cosine 0.0558  agreement 0.2733  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
 left out  builds/w8a8_sym.onnx  (broken: accuracy 0 of 10, below 95% of the reference's 10 of 10)
 agreement threshold 0.9934  (builds: 1; lowest 0.993414, highest 0.993414; iteration 2, 10 inputs)
 threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)
+warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
+warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
 ```
 
 The paper's thresholds are 0.8207 for QNN through Qualcomm AI Hub with QAIRT 2.45, set on 65 correct phone builds,
@@ -207,21 +207,20 @@ If a build fails the check, do these steps:
 
 ## Limits
 
-- **What the cosine sees.** The cosine sees only a fault that reaches `check_state`. A fault after it, for example
-  in the output head that turns the hidden state into `logits`, leaves the cosine at 1.0: one such build passed
-  with cosine 1.0000 and solved 11 of 200 inputs, against 193 for the fp32 model. The output agreement that `check`
-  prints on each run shows such a fault, `--agreement` fails the build on it, and `--answers` fails a build whose
-  accuracy is broken.
-- **Degraded builds.** The paper's result covers correct and broken builds. A degraded build, between 50% and 95%
-  of the fp32 model's accuracy, has the cosine of a correct build of the same graph to the third decimal, so it
-  passes the check; `--answers` names it.
-- **ONNX Runtime.** The paper set thresholds for QNN and TensorRT. The quickstart applies the TensorRT threshold to
-  ONNX Runtime builds, whose two cosines (0.0558 and 0.9984) lie far on either side of it.
-- **One example model.** The example has 10 mazes, one model and two INT8 builds. Its broken build is far enough
-  from the fp32 model that its output agreement shows the fault too (0.1749 against 0.9897), so the example does
-  not reproduce the 13 misses of output agreement in the table above.
-- **Zero start state.** When the start state is zero, a broken recurrent weight multiplies zero in iteration 1 and
-  cannot show before iteration 2; how much it shows then depends on the model.
+- The cosine sees only a fault that reaches `check_state`. A fault after it, for example in the output head that
+  turns the hidden state into `logits`, leaves the cosine at 1.0: one such build passed with cosine 1.0000 and
+  solved 11 of 200 inputs, against 193 for the fp32 model. The output agreement that `check` prints on each run
+  shows such a fault, `--agreement` fails the build on it, and `--answers` fails a build whose accuracy is broken.
+- Degraded builds, between 50% and 95% of the fp32 model's accuracy, pass the check. In the paper, the hidden
+  state of a degraded build matches that of a correct build of the same graph to the third decimal, and the result
+  of no miss covers broken builds. `--answers` names a degraded build.
+- The paper set thresholds for QNN and TensorRT, and none for ONNX Runtime. The quickstart applies the TensorRT
+  threshold to two ONNX Runtime builds, whose cosines (0.0558 and 0.9984) lie far on either side of it.
+- The example has 10 mazes, one model and two INT8 builds. Its broken build is far enough from the fp32 model that
+  its output agreement shows the fault too (0.1749 against 0.9897), so the example does not reproduce the 13
+  misses of output agreement in the table above.
+- When the start state is zero, a broken recurrent weight multiplies zero in iteration 1 and cannot show before
+  iteration 2. How much it shows then depends on the model.
 
 ## Citation, credit and licence
 
