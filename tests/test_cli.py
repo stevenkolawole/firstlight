@@ -211,7 +211,8 @@ def test_check_with_states_from_a_device_does_not_run_the_build(tmp_path, capsys
     (tmp_path / "build.onnx").unlink()
     argv = ["check", str(spec), "--states", str(states), "-i", str(inputs), "-t", "0.9"]
     code, read, _ = run(argv, capsys)
-    assert code == 1 and read == ran
+    assert code == 1 and read.splitlines()[:2] == ran.splitlines()[:2]
+    assert "output agreement not available" in read
 
 
 def test_check_names_a_states_array_of_another_shape(tmp_path, capsys):
@@ -400,13 +401,14 @@ def test_check_gives_exit_code_2_for_a_build_with_a_cosine_that_is_not_finite(tm
     assert code == 2 and out == "" and "nan.onnx" in err
 
 
-def test_check_gives_exit_code_2_for_states_that_are_not_finite(tmp_path, capsys):
+def test_check_gives_exit_code_2_for_states_that_are_not_finite(tmp_path, capsys, recwarn):
     spec, inputs = tiny_case(tmp_path)
-    states = np.full((3, 4), np.nan)
+    states = np.full((3, 4), np.inf)
     np.savez(tmp_path / "bad_states.npz", iteration_1=states, iteration_2=states)
     argv = ["check", str(spec), "--states", str(tmp_path / "bad_states.npz"), "-i", str(inputs)]
     code, _, err = run(argv, capsys)
     assert code == 2 and "bad_states.npz" in err
+    assert not [w for w in recwarn if issubclass(w.category, RuntimeWarning)]
 
 
 def tiny_answers(tmp_path: Path, spec: Path, inputs: Path) -> str:
@@ -456,3 +458,81 @@ def test_calibrate_with_answers_on_the_deepthinking_example(capsys):
     code, out, _ = run([*argv, "--answers", str(EXAMPLE / "answers.npz")], capsys)
     assert code == 0 and f"left out  {builds[2]}  (broken: accuracy 0 of 10" in out
     assert out.splitlines()[-1].startswith("threshold 0.9984")
+
+
+def head_case(tmp_path: Path, scale: list[float]) -> tuple[Path, Path, Path, str]:
+    """The tiny model, a build whose head multiplies the logits by ``scale``, 4 one-hot inputs.
+
+    The head comes after the check state, so the cosine of the build is 1. Input i has its
+    largest value at position i, so the reference answers i.
+    """
+    from onnx import numpy_helper
+    from test_model import tiny_spec
+
+    spec = tiny_spec(tmp_path)
+    build = onnx.load(tmp_path / "step.onnx")
+    head = build.graph.node[2]
+    head.op_type, head.input[:] = "Mul", [head.input[0], "scale"]
+    build.graph.initializer.append(numpy_helper.from_array(np.array([scale], np.float32), "scale"))
+    onnx.save(build, tmp_path / "head.onnx")
+    np.savez(tmp_path / "inputs.npz", x=3 * np.eye(4, dtype=np.float32)[:, None])
+    np.savez(tmp_path / "answers.npz", answers=np.arange(4))
+    return spec, tmp_path / "head.onnx", tmp_path / "inputs.npz", str(tmp_path / "answers.npz")
+
+
+def test_check_gives_the_output_agreement_beside_the_cosine(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    code, out, _ = run(["check", str(spec), str(build), "-i", str(inputs), "-t", "0.9"], capsys)
+    assert code == 0 and "cosine 1.0000" in out
+    assert "output agreement 0.7500 (iteration 2, all positions)" in out
+
+
+def test_check_fails_a_build_on_output_agreement_below_its_threshold(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    argv = ["check", str(spec), str(build), "-i", str(inputs), "-t", "0.9", "--agreement", "0.9"]
+    code, out, _ = run(argv, capsys)
+    assert code == 1
+    first = out.splitlines()[0]
+    assert first.startswith("fail  cosine 1.0000") and first.endswith("fails on: output agreement")
+
+
+def test_check_with_answers_fails_a_build_whose_accuracy_is_broken(tmp_path, capsys):
+    spec, build, inputs, answers = head_case(tmp_path, [-1, -1, -1, -1])
+    argv = ["check", str(spec), str(build), "-i", str(inputs), "-t", "0.9", "--answers", answers]
+    code, out, _ = run(argv, capsys)
+    assert code == 1 and out.splitlines()[0].endswith("fails on: accuracy")
+    assert "build 0 of 4 (broken)" in out
+
+
+def test_check_with_answers_says_degraded_and_keeps_the_cosine_verdict(tmp_path, capsys):
+    spec, build, inputs, answers = head_case(tmp_path, [1, 1, 1, -1])
+    argv = ["check", str(spec), str(build), "-i", str(inputs), "-t", "0.9", "--answers", answers]
+    code, out, _ = run(argv, capsys)
+    assert code == 0 and out.splitlines()[0].endswith("accuracy: degraded")
+    assert "build 3 of 4 (degraded)" in out
+    assert "output agreement 0.7500 (iteration 2, scored positions)" in out
+
+
+def test_check_says_output_agreement_is_not_available_without_logits(tmp_path, capsys):
+    spec, inputs = tiny_case(tmp_path)
+    for path in (tmp_path / "step.onnx", tmp_path / "build.onnx"):
+        graph = onnx.load(path)
+        keep = [o for o in graph.graph.output if o.name != "logits"]
+        del graph.graph.output[:]
+        graph.graph.output.extend(keep)
+        onnx.save(graph, path)
+    argv = ["check", str(spec), str(tmp_path / "build.onnx"), "-i", str(inputs), "-t", "0.9"]
+    code, out, _ = run(argv, capsys)
+    assert code == 1 and "output agreement not available" in out
+    code, _, err = run([*argv, "--agreement", "0.9"], capsys)
+    assert code == 2 and "'logits'" in err
+
+
+def test_calibrate_gives_the_output_agreement_threshold(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    argv = ["calibrate", str(spec), "-i", str(inputs), str(tmp_path / "step.onnx"), str(build)]
+    code, out, err = run(argv, capsys)
+    lines = out.splitlines()
+    assert code == 0 and "agreement 0.7500" in lines[1]
+    assert lines[-2].startswith("agreement threshold 0.7500")
+    assert "output agreements lie within" not in err

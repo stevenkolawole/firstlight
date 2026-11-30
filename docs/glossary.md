@@ -19,6 +19,7 @@ The text of this file is in Simplified Technical English. The terms in this file
 | threshold | The cosine below which a build fails the check. Each toolchain has one threshold. | cut, floor, gate value |
 | check | The comparison of the cosine after iteration 2 with the threshold. "Check" is a noun. Write "do the check". | gate, probe, test (for this comparison) |
 | answer | The output of the model for one input: the argmax of `logits` on the classes axis. The correct answers of the inputs are in the file of `--answers`. A position with a negative correct answer is not scored. | label (for this meaning), target, ground truth |
+| output agreement | The share of answer positions where the answer of a build equals the answer of the reference after iteration 2. With the correct answers, a position with a negative correct answer is not counted. It is a second signal beside the cosine. | agreement rate, prediction agreement |
 | calibration | The procedure that sets the threshold of a toolchain: the lowest cosine of the builds that are correct from their accuracy. The command is `firstlight calibrate`. | tuning, fitting |
 | verdict | The result of the check: `pass` or `fail`. | decision, outcome |
 | label | The known condition of a build from its accuracy: `correct`, `degraded`, or `broken`. A correct build has an accuracy of 95% or more of the accuracy of the host. A broken build has less than 50%. | PASS, WARN, FAIL (as labels) |

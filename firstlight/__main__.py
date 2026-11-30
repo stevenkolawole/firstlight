@@ -38,6 +38,43 @@ def _cosine_value(text: str) -> float:
     return value
 
 
+def _share(text: str) -> float:
+    """Return the number in ``text`` if it is from 0 to 1, the range of an output agreement.
+
+    Raises
+    ------
+    argparse.ArgumentTypeError
+        If ``text`` is not a number from 0 to 1.
+    """
+    try:
+        value = float(text)
+    except ValueError:
+        value = None
+    if value is None or not 0 <= value <= 1:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number from 0 to 1.")
+    return value
+
+
+def _label(solved: int, base: int) -> str:
+    """Return the label of a build from the inputs it solves and the inputs the reference solves."""
+    if solved >= CORRECT_SHARE * base:
+        return "correct"
+    return "broken" if solved < BROKEN_SHARE * base else "degraded"
+
+
+def _agreement(
+    reference: np.ndarray | None, build: np.ndarray | None, answers: np.ndarray | None
+) -> float | None:
+    """Return the output agreement after iteration 2, or None when either run has no answers.
+
+    With ``answers``, positions with a negative correct answer are not counted.
+    """
+    if reference is None or build is None:
+        return None
+    same = reference[1] == build[1]
+    return float((same[answers >= 0] if answers is not None else same).mean())
+
+
 def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentParser]]:
     """Return the parser of the program and the parser of each command."""
     parser = argparse.ArgumentParser(prog="firstlight")
@@ -59,6 +96,12 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         cmd.add_argument("-i", "--inputs", required=True, help="An .npz file: one array per input.")
     check.add_argument("build", nargs="?", help="The ONNX graph of the build.")
     check.add_argument("-t", "--threshold", type=_cosine_value, help="The threshold.")
+    check.add_argument(
+        "--agreement",
+        type=_share,
+        help="The output agreement threshold: the build also fails when its output agreement "
+        "after iteration 2 is below it.",
+    )
     check.add_argument(
         "--states",
         help="An .npz file with the check state of the build after iterations 1 and 2, made on a "
@@ -97,10 +140,13 @@ def _scores(states: np.ndarray, reference: np.ndarray) -> tuple[float, str]:
     from . import cosine
 
     n = len(states[1])
-    lowest = min(cosine(states[1][i : i + 1], reference[1][i : i + 1]) for i in range(n))
-    first = cosine(states[0], reference[0])
+    # A state with inf gives inf / inf; the caller reports the cosine that is not finite.
+    with np.errstate(invalid="ignore", over="ignore"):
+        lowest = min(cosine(states[1][i : i + 1], reference[1][i : i + 1]) for i in range(n))
+        first = cosine(states[0], reference[0])
+        score = cosine(states[1], reference[1])
     line = f"iteration 1 cosine {first:.4f}  lowest input cosine {lowest:.4f} (iteration 2)"
-    return cosine(states[1], reference[1]), line
+    return score, line
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -164,26 +210,27 @@ def main(argv: list[str] | None = None) -> int:
                     f"The cosine of {source} is {score}: its hidden state holds a value that is "
                     "not finite (nan or inf)."
                 )
+        predictions = [r.predictions for r in runs] + [None] * len(files)
+        agreements = [_agreement(reference.predictions, p, answers) for p in predictions]
+        if getattr(args, "agreement", None) is not None and agreements[0] is None:
+            raise ValueError(
+                "--agreement needs the answers of the build: run the build (not --states) with "
+                "a graph that gives the output 'logits'."
+            )
     except Exception as error:
         print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
         return 2
     n = len(reference.states[1])
     if name == "calibrate":
         sources = [*builds, *files]
+        shown = ["n/a" if a is None else f"{a:.4f}" for a in agreements]
         labels = ["correct"] * len(scores)
         if answers is not None:
             base = round(reference.accuracy[-1] * n)
             solved = [round(r.accuracy[-1] * n) for r in runs]
-            labels = [
-                "correct"
-                if k >= CORRECT_SHARE * base
-                else "broken"
-                if k < BROKEN_SHARE * base
-                else "degraded"
-                for k in solved
-            ]
-            for (score, _), k, label, source in zip(scores, solved, labels, sources):
-                print(f"cosine {score:.4f}  accuracy {k} of {n}  {label}  {source}")
+            labels = [_label(k, base) for k in solved]
+            for (score, _), a, k, label, source in zip(scores, shown, solved, labels, sources):
+                print(f"cosine {score:.4f}  agreement {a}  accuracy {k} of {n}  {label}  {source}")
             for k, label, source in zip(solved, labels, sources):
                 if label != "correct":
                     print(
@@ -191,8 +238,8 @@ def main(argv: list[str] | None = None) -> int:
                         f"{CORRECT_SHARE:.0%} of the reference's {base} of {n})"
                     )
         else:
-            for (score, _), source in zip(scores, sources):
-                print(f"cosine {score:.4f}  {source}")
+            for (score, _), a, source in zip(scores, shown, sources):
+                print(f"cosine {score:.4f}  agreement {a}  {source}")
         if "correct" not in labels:
             print(
                 f"error: no build is correct by its accuracy: {', '.join(sources)}",
@@ -200,8 +247,26 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
         kept = [score for (score, _), label in zip(scores, labels) if label == "correct"]
+        agreed = [a for a, label in zip(agreements, labels) if label == "correct"]
         low = calibrate((score, "correct") for score in kept)
         high, count = max(kept), len(kept)
+        warnings = []
+        if None not in agreed:
+            a_low, a_high = min(agreed), max(agreed)
+            print(
+                f"agreement threshold {math.floor(a_low * 1e4) / 1e4:.4f}  (builds: {count}; "
+                f"lowest {a_low:.6f}, highest {a_high:.6f}; iteration 2, {n} inputs)"
+            )
+            if a_high - a_low < NARROW_SPREAD:
+                warnings.append(
+                    f"the output agreements lie within {a_high - a_low:.4f} of each other "
+                    f"(less than {NARROW_SPREAD})."
+                )
+            if a_low < LOW_COSINE:
+                warnings.append(
+                    f"the lowest output agreement, {a_low:.6f}, is below {LOW_COSINE}. Confirm "
+                    "the accuracy of that build with check --answers."
+                )
         # Rounded down, so that the printed threshold passes every build it came from.
         threshold = math.floor(low * 1e4) / 1e4
         print(
@@ -212,7 +277,6 @@ def main(argv: list[str] | None = None) -> int:
             "The threshold is only as wide as these builds: a correct build that differs more "
             "from fp32 than any of them can fail. See the threshold section of README.md."
         )
-        warnings = []
         if count < FEW_BUILDS:
             noun = "build" if count == 1 else "builds"
             warnings.append(f"only {count} {noun} (fewer than {FEW_BUILDS}). {risk}")
@@ -231,23 +295,42 @@ def main(argv: list[str] | None = None) -> int:
             print(f"warning: {warning}", file=sys.stderr)
         return 0
     score, line = scores[0]
-    if args.threshold is None:
-        print(f"cosine {score:.4f}  (iteration 2, {n} inputs); no threshold given, so no verdict")
-    else:
-        verdict = check(score, args.threshold)
-        print(
-            f"{'pass' if verdict.passed else 'fail'}  cosine {verdict.cosine:.4f}  "
-            f"threshold {verdict.threshold:.4f}  margin {verdict.margin:+.4f}  "
-            f"(iteration 2, {n} inputs)"
-        )
-    print(line)
+    agreement, agree_at = agreements[0], args.agreement
+    fails, label = [], None
+    if args.threshold is not None and not check(score, args.threshold).passed:
+        fails.append("cosine")
+    if agree_at is not None and agreement < agree_at:
+        fails.append("output agreement")
     if answers is not None:
         solved = [round(r.accuracy[-1] * n) for r in (reference, runs[0])]
+        label = _label(solved[1], solved[0])
+        if label == "broken":
+            fails.append("accuracy")
+    first = f"cosine {score:.4f}"
+    if args.threshold is not None:
+        first += f"  threshold {args.threshold:.4f}  margin {score - args.threshold:+.4f}"
+    first += f"  (iteration 2, {n} inputs)"
+    if args.threshold is None and agree_at is None and answers is None:
+        print(f"{first}; no threshold given, so no verdict")
+    else:
+        why = f"  fails on: {', '.join(fails)}" if fails else ""
+        why = why or ("  accuracy: degraded" if label == "degraded" else "")
+        print(f"{'fail' if fails else 'pass'}  {first}{why}")
+    print(line)
+    if agreement is None:
+        print("output agreement not available (no answers from a run of the build: no 'logits')")
+    else:
+        scored = "scored" if answers is not None else "all"
+        agree = f"output agreement {agreement:.4f} (iteration 2, {scored} positions)"
+        if agree_at is not None:
+            agree += f"  threshold {agree_at:.4f}  margin {agreement - agree_at:+.4f}"
+        print(agree)
+    if answers is not None:
         print(
             f"accuracy at iteration {spec.limit}: reference {solved[0]} of {n}, "
-            f"build {solved[1]} of {n}"
+            f"build {solved[1]} of {n} ({label})"
         )
-    return 0 if args.threshold is None or verdict.passed else 1
+    return 1 if fails else 0
 
 
 if __name__ == "__main__":
