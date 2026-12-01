@@ -1,0 +1,236 @@
+"""Tests of the device run on Qualcomm AI Hub, with a fake qai_hub that runs the graph on host."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import types
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from firstlight import Spec
+from firstlight.__main__ import main
+from firstlight.aihub import device_run, jobs_path
+
+TINY = Path(__file__).parents[1] / "examples/tiny_looped"
+SPEC, INPUTS = TINY / "spec.json", TINY / "inputs.npz"
+SHAPES = {"h": ((1, 16), "float32"), "x": ((1, 8), "float32")}
+
+
+class FakeStatus:
+    def __init__(self, success: bool, message: str = "") -> None:
+        self.success, self.message = success, message
+
+
+class FakeJob:
+    def __init__(self, hub: FakeHub, job_id: str, outputs=None, fails=False) -> None:
+        self.hub, self.job_id, self.outputs, self.fails = hub, job_id, outputs, fails
+
+    def wait(self) -> FakeStatus:
+        if self.job_id in self.hub.interrupt:
+            self.hub.interrupt.remove(self.job_id)
+            raise KeyboardInterrupt
+        return FakeStatus(not self.fails, "device lost" if self.fails else "")
+
+    def get_target_shapes(self):
+        return self.hub.shapes
+
+    def get_target_model(self) -> str:
+        return f"model of {self.job_id}"
+
+    def download_output_data(self):
+        return self.outputs
+
+    def download_profile(self):
+        return {"execution_summary": {"estimated_inference_time": 1234}}
+
+
+class FakeHub(types.ModuleType):
+    """The calls of qai_hub that the device run makes. Inference runs the graph in ONNX Runtime."""
+
+    def __init__(self, names: str = "numbered") -> None:
+        super().__init__("qai_hub")
+        self.__version__ = "0.59.0"
+        self.jobs: dict[str, FakeJob] = {}
+        self.submits: list[str] = []
+        self.feeds: list[dict] = []
+        self.shapes = dict(SHAPES)
+        self.names, self.interrupt, self.fail = names, set(), set()
+        self.graph = None
+
+    def Device(self, name: str) -> str:
+        return name
+
+    def get_job(self, job_id: str) -> FakeJob:
+        return self.jobs[job_id]
+
+    def _add(self, kind: str, **kw) -> FakeJob:
+        job_id = f"j{len(self.jobs)}"
+        self.submits.append(kind)
+        job = FakeJob(self, job_id, fails=len(self.submits) in self.fail, **kw)
+        self.jobs[job_id] = job
+        return job
+
+    def submit_compile_job(self, model, device, options, name) -> FakeJob:
+        self.graph = model
+        return self._add("compile")
+
+    def submit_inference_job(self, model, device, inputs, name) -> FakeJob:
+        import onnxruntime as ort
+
+        assert list(inputs) == list(self.shapes), "the feed must follow the target order"
+        self.feeds.append(inputs)
+        session = ort.InferenceSession(self.graph, providers=["CPUExecutionProvider"])
+        names = [o.name for o in session.get_outputs()]
+        n = len(next(iter(inputs.values())))
+        runs = [session.run(names, {k: v[i] for k, v in inputs.items()}) for i in range(n)]
+        keys = names if self.names == "onnx" else [f"output_{k}" for k in range(len(names))]
+        return self._add("inference", outputs={k: [r[j] for r in runs] for j, k in enumerate(keys)})
+
+
+@pytest.fixture
+def hub(monkeypatch):
+    fake = FakeHub()
+    monkeypatch.setitem(sys.modules, "qai_hub", fake)
+    return fake
+
+
+def run(tmp_path: Path, build: Path = TINY / "step.onnx") -> int:
+    out = tmp_path / "s25.npz"
+    args = ["device", str(SPEC), str(build), "-i", str(INPUTS), "-o", str(out)]
+    return main([*args, "--device", "Samsung Galaxy S25"])
+
+
+NAME_CASES = ["numbered", "onnx"]
+
+
+@pytest.mark.parametrize("names", NAME_CASES)
+def test_device_writes_the_states_that_check_reads(names, hub, tmp_path, capsys):
+    hub.names = names
+    assert run(tmp_path) == 0
+    out = capsys.readouterr().out
+    assert "iteration 1: 1.234 ms" in out and "iteration 2: 1.234 ms" in out
+    code = main(["check", str(SPEC), "-i", str(INPUTS), "--states", str(tmp_path / "s25.npz")])
+    assert code == 2  # no threshold
+    code = main(
+        ["check", str(SPEC), "-i", str(INPUTS), "--states", str(tmp_path / "s25.npz"), "-t", "0.99"]
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "cosine 1.0000" in out and "output agreement 1.0000" in out
+
+
+def test_device_gives_iteration_two_the_state_of_iteration_one(hub, tmp_path):
+    assert run(tmp_path) == 0
+    first, second = hub.feeds
+    returned = hub.jobs["j1"].outputs["output_0"]
+    for got, want in zip(second["h"], returned):
+        np.testing.assert_array_equal(got, want)
+    assert not np.array_equal(first["h"][0], second["h"][0])
+    with np.load(tmp_path / "s25.npz") as z:
+        assert z["iteration_1"].shape == (10, 16) and z["predictions"].shape == (2, 10)
+        np.testing.assert_allclose(z["iteration_1"], np.stack([h[0] for h in returned]), atol=0)
+
+
+def test_a_rerun_after_an_interruption_starts_only_the_missing_jobs(hub, tmp_path):
+    hub.interrupt.add("j1")  # the wait for iteration 1 stops, as with Ctrl-C
+    with pytest.raises(KeyboardInterrupt):
+        run(tmp_path)
+    record = json.loads(jobs_path(tmp_path / "s25.npz").read_text())
+    assert record["compile"] == "j0" and record["iteration_1"] == "j1"
+    assert run(tmp_path) == 0
+    assert hub.submits == ["compile", "inference", "inference"]
+    assert run(tmp_path) == 0
+    assert len(hub.submits) == 3
+
+
+def test_a_failed_job_starts_again_and_stays_in_the_record(hub, tmp_path, capsys):
+    hub.fail.add(2)  # the second submit: iteration 1
+    assert run(tmp_path) == 2
+    assert "j1 (iteration_1) failed: device lost" in capsys.readouterr().err
+    assert run(tmp_path) == 0
+    record = json.loads(jobs_path(tmp_path / "s25.npz").read_text())
+    assert record["failed"] == [{"name": "iteration_1", "job_id": "j1", "message": "device lost"}]
+    assert record["iteration_1"] == "j2" and hub.submits.count("compile") == 1
+
+
+def test_a_rerun_with_another_build_does_not_use_the_jobs(hub, tmp_path, capsys):
+    assert run(tmp_path) == 0
+    assert run(tmp_path, TINY / "builds/negated_weights.onnx") == 2
+    err = capsys.readouterr().err
+    assert "build_sha256" in err and "jobs of another run" in err
+    assert len(hub.submits) == 3
+
+
+def test_device_names_an_input_of_another_dtype(hub, tmp_path, capsys):
+    hub.shapes = {"h": ((1, 16), "float32"), "x": ((1, 8), "int32")}
+    assert run(tmp_path) == 2
+    assert "'x' as int32" in capsys.readouterr().err
+
+
+def test_device_names_outputs_that_the_build_does_not_give(hub, tmp_path):
+    hub.names = "renamed"
+    original = hub.submit_inference_job
+
+    def renamed(**kw):
+        job = original(**kw)
+        job.outputs = {f"out{k}": v for k, v in enumerate(job.outputs.values())}
+        return job
+
+    hub.submit_inference_job = renamed
+    spec = Spec.load(SPEC)
+    with np.load(INPUTS) as z, pytest.raises(ValueError, match=r"\['out0', 'out1'\]"):
+        device_run(spec, TINY / "step.onnx", "Samsung Galaxy S25", dict(z), tmp_path / "s.npz")
+
+
+def test_device_names_an_unknown_toolchain(hub, tmp_path):
+    with np.load(INPUTS) as z, pytest.raises(ValueError, match="'snpe'"):
+        device_run(Spec.load(SPEC), TINY / "step.onnx", "S25", dict(z), tmp_path / "s.npz", "snpe")
+
+
+def test_device_without_qai_hub_names_the_extra(monkeypatch, tmp_path, capsys):
+    monkeypatch.setitem(sys.modules, "qai_hub", None)
+    assert run(tmp_path) == 2
+    assert "pip install 'firstlight[aihub]'" in capsys.readouterr().err
+
+
+def test_firstlight_imports_without_qai_hub():
+    code = "import sys; sys.modules['qai_hub'] = None; import firstlight, firstlight.__main__"
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+# The device run of the tiny example on AI Hub. Its job ids are in the repository, so the test
+# downloads the outputs of finished jobs and starts no job.
+DEVICE_RUNS = [("qnn", "s25_qnn"), ("tflite", "s25_tflite")]
+
+
+@pytest.mark.aihub
+@pytest.mark.skipif(os.environ.get("FIRSTLIGHT_AIHUB") != "1", reason="FIRSTLIGHT_AIHUB=1 not set")
+@pytest.mark.parametrize("toolchain,name", DEVICE_RUNS)
+def test_device_run_of_the_tiny_example_on_ai_hub(toolchain, name, tmp_path):
+    kept = TINY / "device" / f"{name}.npz"
+    if not jobs_path(kept).exists():
+        pytest.skip(f"no job record {jobs_path(kept)}")
+    shutil.copy(jobs_path(kept), jobs_path(tmp_path / kept.name))
+    before = json.loads(jobs_path(kept).read_text())
+    with np.load(INPUTS) as z:
+        result = device_run(
+            Spec.load(SPEC),
+            TINY / "step.onnx",
+            "Samsung Galaxy S25",
+            dict(z),
+            tmp_path / kept.name,
+            toolchain,
+        )
+    after = json.loads(result.jobs.read_text())
+    assert {k: after[k] for k in ("compile", "iteration_1", "iteration_2")} == {
+        k: before[k] for k in ("compile", "iteration_1", "iteration_2")
+    }
+    with np.load(kept) as want, np.load(result.states) as got:
+        for k in want.files:
+            np.testing.assert_array_equal(got[k], want[k])

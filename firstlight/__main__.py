@@ -1,4 +1,4 @@
-"""The command line: ``firstlight check``, ``calibrate`` and ``replay``. Exit code 0, 1 or 2."""
+"""The command line: ``firstlight check``, ``calibrate``, ``replay``, ``device``. Exit 0, 1 or 2."""
 
 from __future__ import annotations
 
@@ -96,9 +96,31 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "phone set and on the L40S builds. Give the broken builds that each signal misses and "
         "the correct builds that it flags on the held-out phones and on the A100.",
     )
-    for cmd in (check, calibrate):
+    device = commands.add_parser(
+        "device",
+        help="Run a build on a device through Qualcomm AI Hub and write its states.",
+        description="Compile BUILD for the device on Qualcomm AI Hub, run 2 iterations there on "
+        "the inputs, and write the file that check --states reads. Give the time of each "
+        "iteration. The job ids go to OUT.jobs.json: run the same command again after an "
+        "interruption, and it uses the jobs that finished. Set QAIHUB_CLIENT_INI to select an "
+        "AI Hub account file.",
+    )
+    for cmd in (check, calibrate, device):
         cmd.add_argument("spec", help="The spec file of the looped model.")
         cmd.add_argument("-i", "--inputs", required=True, help="An .npz file: one array per input.")
+    device.add_argument("build", help="The ONNX graph of one iteration to compile.")
+    device.add_argument(
+        "--device", required=True, help='The device name on AI Hub, e.g. "Samsung Galaxy S25".'
+    )
+    device.add_argument(
+        "-o", "--output", required=True, help="The .npz file of states to write for check."
+    )
+    device.add_argument(
+        "--runtime",
+        choices=["qnn", "tflite"],
+        default="qnn",
+        help="The toolchain that compiles the build (default: qnn).",
+    )
     check.add_argument("build", nargs="?", help="The ONNX graph of the build.")
     check.add_argument(
         "-t",
@@ -129,7 +151,12 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
             "Also run to the limit of the spec and give the accuracy. calibrate then uses only "
             "the builds that are correct by their accuracy.",
         )
-    return parser, {"check": check, "calibrate": calibrate, "replay": commands.choices["replay"]}
+    return parser, {
+        "check": check,
+        "calibrate": calibrate,
+        "replay": commands.choices["replay"],
+        "device": device,
+    }
 
 
 def _read_states(
@@ -210,6 +237,27 @@ def _print_replay() -> None:
     )
 
 
+def _device(args: argparse.Namespace) -> int:
+    """Run the build on the device, print the time of each iteration, and return the exit code."""
+    from . import Spec
+    from .aihub import device_run
+
+    try:
+        spec = Spec.load(args.spec)
+        with np.load(args.inputs) as z:
+            inputs = {k: z[k] for k in z.files}
+        run = device_run(spec, args.build, args.device, inputs, args.output, args.runtime)
+    except Exception as error:
+        print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
+        return 2
+    print(f"compile job {run.job_ids[0]}  {args.runtime} for {args.device}")
+    for it, (ms, job) in enumerate(zip(run.ms_per_iteration, run.job_ids[1:]), start=1):
+        print(f"iteration {it}: {ms:.3f} ms on the device  (inference job {job})")
+    print(f"wrote {run.states} and {run.jobs}")
+    print(f"check with: firstlight check {args.spec} -i {args.inputs} --states {run.states} -t T")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command.
 
@@ -221,8 +269,8 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        0 when the build passes the check or after a calibration; 1 when the build fails; 2 on
-        an error, or when check has no threshold.
+        0 when the build passes the check, after a calibration or after a device run; 1 when
+        the build fails; 2 on an error, or when check has no threshold.
     """
     argv = sys.argv[1:] if argv is None else argv
     parser, commands = _parsers()
@@ -235,6 +283,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     # parse_args on Python 3.10 drops an optional BUILD that comes after -i; this does not.
     args = cmd.parse_intermixed_args(argv[1:])
+    if name == "device":
+        return _device(args)
     answer_file = getattr(args, "answers", None)
     if name == "check" and (args.build is None) == (args.states is None):
         cmd.error("give one BUILD or --states, not both")

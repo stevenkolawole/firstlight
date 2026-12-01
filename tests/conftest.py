@@ -1,4 +1,4 @@
-"""Register the slow marker and keep the record of which slow tests passed.
+"""Register the slow and aihub markers and keep the record of which slow tests passed.
 
 The record, plan/slow_passed.json, is committed on purpose: plan/progress.py counts a slow
 target from it without rerunning the slow tests. Each entry holds the digest of the sources it
@@ -22,6 +22,9 @@ _failed: set[str] = set()
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "slow: runs for minutes; left out unless -m slow is given")
+    config.addinivalue_line(
+        "markers", "aihub: uses Qualcomm AI Hub; skipped unless FIRSTLIGHT_AIHUB=1 is set"
+    )
 
 
 def pytest_runtest_logreport(report):

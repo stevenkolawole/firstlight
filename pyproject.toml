@@ -11,6 +11,7 @@ firstlight = "firstlight.__main__:main"
 
 [project.optional-dependencies]
 test = ["pytest", "pyyaml"]
+aihub = ["qai-hub>=0.59"]
 
 [build-system]
 requires = ["setuptools>=77"]

@@ -105,7 +105,7 @@ def host_run(
             out = dict(zip(names, session.run(names, {**state, **feed})))
             state = {s: out[f"{s}_out"] for s in spec.states}
             if logits:
-                p.append(out["logits"].argmax(spec.classes_axis)[0])
+                p.append(_answer(out["logits"], spec.classes_axis))
             if spec.halt:
                 h.append(float(out[spec.halt].reshape(-1)[0]))
             if it < 2:
@@ -124,6 +124,11 @@ def host_run(
         halt=np.array(halt).T if spec.halt else None,
         states=np.array(states).swapaxes(0, 1),
     )
+
+
+def _answer(logits: np.ndarray, classes_axis: int) -> np.ndarray:
+    """Return the answer of one input from its ``logits``, which have a batch axis of 1."""
+    return logits.argmax(classes_axis)[0]
 
 
 def _start_session(spec: Spec) -> Callable[[dict[str, np.ndarray]], dict[str, np.ndarray]]:
