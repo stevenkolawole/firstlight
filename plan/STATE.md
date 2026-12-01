@@ -179,6 +179,11 @@ the source text. They are simulations; none speaks for the person.
   code against remote jobs).
 
 ## Waiting on Steven
+- Decided (Steven, 2026-12-01, "do your recs"): the six README changes from the PI reviews (new opening; the lever in
+  the opening; the S25 w8a8_t case as the first run; the shipped records presented as the benchmark with how to score a
+  detector; the check placed inside the cost idea, pricing and repair named as outside this release; cut "The arXiv link
+  follows."). No default threshold stays; the headline says labels are needed once per model and toolchain, not per
+  build.
 - Device backend persona reviews (2026-12-01): both NOT YET. Shared fixes are in progress on branch device-review.
   Steven's call: the S25 Maze demo cannot run for an outsider while the HRM graph is private (its checkpoint states no
   license). Options: ask Sapient and publish; or ship a broken build of a model whose license allows release.
