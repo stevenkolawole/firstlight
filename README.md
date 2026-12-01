@@ -25,8 +25,8 @@ paper).*
 
 Each threshold was set on other builds: the phone threshold on a first set of phone builds, the A100's on the
 builds of an L40S. The numbers are those of the paper (its check table and its section on silent faults).
-`tests/test_check.py` replays the two thresholds and, after iteration 2, the misses of the hidden state and of the
-output agreement.
+`firstlight replay` prints the table above from the paper's records, which ship with the package, and
+`tests/test_check.py` and `tests/test_replay.py` replay the thresholds and the misses.
 
 A looped model runs the same operations at every iteration and passes its hidden state to the next, so a faulty
 operation errs at every iteration and each error carries forward. A broken build therefore leaves the fp32 model's

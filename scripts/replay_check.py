@@ -1,6 +1,6 @@
 """Recompute each build's iteration-2 cosine from the extracted states; compare with the record.
 
-Reads the states that extract_states.py wrote under RAW and the scored records in tests/data.
+Reads the states that extract_states.py wrote under RAW and the scored records in firstlight/data.
 Prints one line per set: builds matched, the largest difference from the recorded cosine, the
 builds with no state file, and the check's misses at the recorded thresholds.
 """
@@ -34,7 +34,7 @@ def iteration_two(path: Path, keys: list[str]) -> np.ndarray:
 
 def phones(raw: Path) -> list[tuple[float, float | None, str]]:
     """Return (recorded, recomputed, label) for each held-out phone build."""
-    rows = json.loads((REPO / "tests/data/phone_held_out.json").read_text())["rows"]
+    rows = json.loads((REPO / "firstlight/data/phone_held_out.json").read_text())["rows"]
     out = []
     for r in rows:
         dev = raw / "aihub_faults" / r["task"] / f"dev_{r['tag']}.npz"
@@ -51,7 +51,7 @@ def gpus(raw: Path, gpu: str, source: str) -> list[tuple[float, float | None, st
 
     The builds of `trt_gate` keep their states in one folder per model, with no GPU in the path.
     """
-    rows = json.loads((REPO / "tests/data/gpu_builds.json").read_text())["rows"]
+    rows = json.loads((REPO / "firstlight/data/gpu_builds.json").read_text())["rows"]
     out = []
     for r in rows:
         if r["gpu"] != gpu or not r.get("verdict") or r["source"] != source:

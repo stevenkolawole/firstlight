@@ -1,4 +1,4 @@
-"""The command line: ``firstlight check`` and ``firstlight calibrate``. Exit code 0, 1 or 2."""
+"""The command line: ``firstlight check``, ``calibrate`` and ``replay``. Exit code 0, 1 or 2."""
 
 from __future__ import annotations
 
@@ -89,6 +89,13 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         help="Set a threshold from builds that you know are correct.",
         description="Give the cosine of each correct build and the lowest cosine as the threshold.",
     )
+    commands.add_parser(
+        "replay",
+        help="Give the misses of each signal on the paper's held-out builds.",
+        description="Read the paper's records in the package. Set each threshold on the first "
+        "phone set and on the L40S builds. Give the broken builds that each signal misses and "
+        "the correct builds that it flags on the held-out phones and on the A100.",
+    )
     for cmd in (check, calibrate):
         cmd.add_argument("spec", help="The spec file of the looped model.")
         cmd.add_argument("-i", "--inputs", required=True, help="An .npz file: one array per input.")
@@ -116,7 +123,7 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
             "Also run to the limit of the spec and give the accuracy. calibrate then uses only "
             "the builds that are correct by their accuracy.",
         )
-    return parser, {"check": check, "calibrate": calibrate}
+    return parser, {"check": check, "calibrate": calibrate, "replay": commands.choices["replay"]}
 
 
 def _read_states(path: str, reference: np.ndarray) -> np.ndarray:
@@ -147,6 +154,39 @@ def _scores(states: np.ndarray, reference: np.ndarray) -> tuple[float, str]:
     return score, line
 
 
+def _print_replay() -> None:
+    """Print the misses of each signal as a table, with one line for the check at the end."""
+    from .replay import replay
+
+    def cell(m, count):
+        return "-" if m is None else f"{count(m)[0]} of {count(m)[1]}"
+
+    rows = replay()
+    head = ("signal", "broken missed, phones", "broken missed, A100", "correct flagged")
+    lines = [head]
+    for signal, sets in rows.items():
+        phones, a100 = sets.get("phones"), sets.get("a100")
+        tested = [m for m in (phones, a100) if m is not None and m.correct]
+        flagged = (
+            f"{sum(m.flagged for m in tested)} of {sum(m.correct for m in tested)}"
+            if tested
+            else "-"
+        )
+        missed = cell(phones, lambda m: (m.missed, m.broken))
+        if signal == "host simulation":
+            missed += " simulated"
+        lines.append((signal, missed, cell(a100, lambda m: (m.missed, m.broken)), flagged))
+    widths = [max(len(line[k]) for line in lines) for k in range(len(head))]
+    for line in lines:
+        print("  ".join(v.ljust(w) for v, w in zip(line, widths)).rstrip())
+    sets = rows["hidden state, iteration 2"].values()
+    broken, missed = sum(m.broken for m in sets), sum(m.missed for m in sets)
+    print(
+        f"the check caught {broken - missed} of {broken} broken builds and flagged "
+        f"{sum(m.flagged for m in sets)} of {sum(m.correct for m in sets)} correct builds"
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command.
 
@@ -166,6 +206,10 @@ def main(argv: list[str] | None = None) -> int:
     if not argv or argv[0] not in commands:
         parser.parse_args(argv)
     name, cmd = argv[0], commands[argv[0]]
+    if name == "replay":
+        cmd.parse_args(argv[1:])
+        _print_replay()
+        return 0
     # parse_args on Python 3.10 drops an optional BUILD that comes after -i; this does not.
     args = cmd.parse_intermixed_args(argv[1:])
     answer_file = getattr(args, "answers", None)

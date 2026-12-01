@@ -11,7 +11,7 @@ import yaml
 
 from firstlight import Verdict, calibrate, check, cosine
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parents[1] / "firstlight" / "data"
 TARGETS = {
     t["id"]: t
     for t in yaml.safe_load((Path(__file__).parents[1] / "plan" / "targets.yaml").read_text())[
