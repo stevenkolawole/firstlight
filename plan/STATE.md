@@ -152,6 +152,13 @@ the source text. They are simulations; none speaks for the person.
   takes hidden states made on a device.
 - Licence Apache-2.0, with a BibTeX block for the paper.
 
+## Decisions Steven has made (2026-11-30)
+- Approved all four: `firstlight replay` (each signal's misses on the held-out records); a real device demo from a
+  slice of the S25 Maze w8a8 build's states, run with `--states`; output agreement on by default, its threshold
+  set by `calibrate`; no default threshold for a user's own model (calibrate first).
+- No edge device until Wednesday 2026-12-02; work that needs no device continues (simpler user path, AI Hub backend
+  code against remote jobs).
+
 ## Waiting on Steven
 - Resolved (Steven, 2026-11-29): the paper's phone output-agreement baseline mixed agreement and disagreement. The check
   table, its script and the sentence in silent_faults.tex are corrected (EdgeTTC_MLSys 0ee45d9: 5 of 47 at iteration 2;
