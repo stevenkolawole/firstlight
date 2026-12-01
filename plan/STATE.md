@@ -175,10 +175,10 @@ the source text. They are simulations; none speaks for the person.
   code against remote jobs).
 
 ## Waiting on Steven
-- Open for Steven (2026-12-01): merge or drop fa1fe83 on branch four-approved (calibrate writes its thresholds into
-  spec.json; check reads inputs.npz next to the spec); where the 37 MB fp32 Maze graph is hosted for the S25 demo
-  (recommended: a public Hugging Face file fetched on first use); the S25 Maze check needs 8-bit inputs, which the
-  AI Hub backend does not send (recommended: add them) or a new float-input Maze compile.
+- Decided (Steven, 2026-12-01, "do your recommendations for all 3"): merge fa1fe83 (thresholds stored in the spec,
+  inputs.npz default); host the fp32 Maze graph on Hugging Face; add integer inputs to the AI Hub backend for the S25
+  Maze check. The graph comes from sapientinc/HRM-checkpoint-maze-30x30-hard, which states no license, so it sits in
+  the PRIVATE repo stevenkolawole/firstlight-examples (hrm_maze/step.onnx). Making it public is Steven's call at release.
 - Resolved (Steven, 2026-11-29): the paper's phone output-agreement baseline mixed agreement and disagreement. The check
   table, its script and the sentence in silent_faults.tex are corrected (EdgeTTC_MLSys 0ee45d9: 5 of 47 at iteration 2;
   26 of 47 and 4 correct flagged at iteration 1), and so are the target and the README (ed6b516).
