@@ -254,6 +254,17 @@ def test_device_uses_a_recorded_compile_job_in_place_of_a_compile(hub, tmp_path)
     assert json.loads(result.jobs.read_text())["compile_job"] == "jdone"
 
 
+def test_device_with_compile_job_runs_that_compiled_model(hub, tmp_path, capsys):
+    hub.graph = str(TINY / "step.onnx")
+    hub.jobs["jdone"] = FakeJob(hub, "jdone")
+    out = tmp_path / "s25.npz"
+    args = ["device", str(SPEC), str(TINY / "step.onnx"), "-i", str(INPUTS), "-o", str(out)]
+    assert main([*args, "--device", "Samsung Galaxy S25", "--compile-job", "jdone"]) == 0
+    assert hub.submits == ["inference", "inference"]
+    assert "compile job jdone  qnn" in capsys.readouterr().out
+    assert json.loads(jobs_path(out).read_text())["compile_job"] == "jdone"
+
+
 def test_a_run_without_a_given_compile_job_records_none(hub, tmp_path):
     assert run(tmp_path) == 0
     assert json.loads(jobs_path(tmp_path / "s25.npz").read_text())["compile_job"] is None
