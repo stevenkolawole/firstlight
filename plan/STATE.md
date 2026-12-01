@@ -182,8 +182,10 @@ the source text. They are simulations; none speaks for the person.
 - Decided (Steven, 2026-12-01, "do your recs"): the six README changes from the PI reviews (new opening; the lever in
   the opening; the S25 w8a8_t case as the first run; the shipped records presented as the benchmark with how to score a
   detector; the check placed inside the cost idea, pricing and repair named as outside this release; cut "The arXiv link
-  follows."). No default threshold stays; the headline says labels are needed once per model and toolchain, not per
-  build.
+  follows."). No default threshold was kept at first, but that rested on my wrong statement that carrying the paper's
+  thresholds to a new model was unmeasured; silent_faults.tex lines 47-48 measure it (a fourth model, three new
+  precisions, new devices; no miss, no false alarm). Reopened for Steven: defaults per toolchain version (recommended:
+  QNN 0.8207 at QAIRT 2.45, TensorRT 0.8557 at 10.13.3.9) or no default. Branch readme-pitch waits on it.
 - Device backend persona reviews (2026-12-01): both NOT YET. Shared fixes are in progress on branch device-review.
   Steven's call: the S25 Maze demo cannot run for an outsider while the HRM graph is private (its checkpoint states no
   license). Options: ask Sapient and publish; or ship a broken build of a model whose license allows release.
