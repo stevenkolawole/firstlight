@@ -78,7 +78,7 @@ The final quickstart review round (see In short).
   fixes, accepted after them; the review's causes are rules in `plan/STANDARDS.md`.
 - `scripts/extract_states.py`: tested on synthetic files only.
 
-## Laptop quickstart (branch `quickstart`, not merged)
+## Laptop quickstart (on main)
 - `firstlight check SPEC BUILD -i INPUTS.npz -t THRESHOLD` (`firstlight/__main__.py`) runs the host run and the build
   under ONNX Runtime CPU for 2 iterations on the same inputs and prints the verdict, cosine, threshold and margin;
   exit 0 on pass, 1 on fail. The threshold has no default. Tests: `tests/test_cli.py`.
