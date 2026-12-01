@@ -9,6 +9,7 @@ import subprocess
 import sys
 import types
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import pytest
@@ -21,6 +22,15 @@ from firstlight.aihub import device_run, jobs_path
 TINY = Path(__file__).parents[1] / "examples/tiny_looped"
 SPEC, INPUTS = TINY / "spec.json", TINY / "inputs.npz"
 SHAPES = {"h": ((1, 16), "float32"), "x": ((1, 8), "float32")}
+
+
+class Tensor(NamedTuple):
+    """The fields of qai_hub's TensorSpec that the device run reads."""
+
+    name: str
+    dtype: str
+    scale: float | None = None
+    zero_point: float | None = None
 
 
 class FakeStatus:
@@ -42,7 +52,12 @@ class FakeJob:
         return self.hub.shapes
 
     def get_target_model(self) -> types.SimpleNamespace:
-        return types.SimpleNamespace(metadata=self.hub.metadata)
+        hub = self.hub
+        specs = {k: [Tensor(k, *v) for k, v in m.items()] for k, m in (("in", hub.in_spec),)}
+        outs = {"graph": [Tensor(k, *v) for k, v in hub.out_spec.items()]}
+        return types.SimpleNamespace(
+            metadata=hub.metadata, input_spec={"graph": specs["in"]}, output_spec=outs
+        )
 
     def download_output_data(self):
         return self.outputs
@@ -64,6 +79,9 @@ class FakeHub(types.ModuleType):
         self.shapes = dict(SHAPES)
         self.names, self.interrupt, self.fail = names, set(), set()
         self.graph = None
+        # name: (dtype, scale, zero point) of each tensor that the compiled model quantizes.
+        self.in_spec: dict[str, tuple] = {}
+        self.out_spec: dict[str, tuple] = {}
         self.metadata = {"ModelMetadataKey.QAIRT_SDK_VERSION": "2.51.0.260929181845"}
 
     def Device(self, name: str) -> str:
@@ -91,9 +109,23 @@ class FakeHub(types.ModuleType):
         session = ort.InferenceSession(self.graph, providers=["CPUExecutionProvider"])
         names = [o.name for o in session.get_outputs()]
         n = len(next(iter(inputs.values())))
-        runs = [session.run(names, {k: v[i] for k, v in inputs.items()}) for i in range(n)]
+
+        def real(k, a):  # the device dequantizes an integer input with its spec
+            if k not in self.in_spec:
+                return a
+            _, scale, zero = self.in_spec[k]
+            return ((a.astype(np.float32) - zero) * scale).astype(np.float32)
+
+        runs = [session.run(names, {k: real(k, v[i]) for k, v in inputs.items()}) for i in range(n)]
         keys = names if self.names == "onnx" else [f"output_{k}" for k in range(len(names))]
-        return self._add("inference", outputs={k: [r[j] for r in runs] for j, k in enumerate(keys)})
+        outputs = {k: [r[j] for r in runs] for j, k in enumerate(keys)}
+        for k, (dtype, scale, zero) in self.out_spec.items():
+            info = np.iinfo(dtype)
+            outputs[k] = [
+                np.clip(np.round(a / scale) + zero, info.min, info.max).astype(dtype)
+                for a in outputs[k]
+            ]
+        return self._add("inference", outputs=outputs)
 
 
 @pytest.fixture
@@ -172,6 +204,52 @@ def test_device_names_a_compiled_input_that_the_spec_does_not_give(hub, tmp_path
     err = capsys.readouterr().err
     assert "takes the input 'mask', which is not a state or a task input" in err
     assert "step.onnx" in err and "['h', 'x']" in err
+
+
+# The grid of the Maze build's z_H on the S25 (compile jp1nk97kg): uint8, scale 0.0305, zero 127.
+STEP = 0.03053959086537361
+
+
+def test_device_quantizes_integer_inputs_and_dequantizes_integer_outputs(hub, tmp_path):
+    from firstlight import host_run
+
+    hub.shapes = {"h": ((1, 16), "uint8"), "x": ((1, 8), "float32")}
+    hub.in_spec = {"h": ("uint8", STEP, 127.0)}
+    hub.out_spec = {"output_0": ("uint8", STEP, 127.0)}
+    assert run(tmp_path) == 0
+    assert all(a.dtype == np.uint8 for feed in hub.feeds for a in feed["h"])
+    # The start state is zero, so iteration 1 is fed the zero point.
+    assert all((a == 127).all() for a in hub.feeds[0]["h"])
+    with np.load(INPUTS) as z:
+        reference = host_run(Spec.load(SPEC), dict(z)).states
+    with np.load(tmp_path / "s25.npz") as z:
+        assert z["iteration_1"].dtype == np.float32
+        # Iteration 1: one rounding of the output. Iteration 2 adds the rounding of its input.
+        np.testing.assert_allclose(z["iteration_1"], reference[0], atol=STEP / 2 + 1e-6)
+        np.testing.assert_allclose(z["iteration_2"], reference[1], atol=2 * STEP)
+
+
+def test_device_names_an_integer_input_with_no_scale(hub, tmp_path, capsys):
+    hub.shapes = {"h": ((1, 16), "uint8"), "x": ((1, 8), "float32")}
+    assert run(tmp_path) == 2
+    assert "takes 'h' as uint8, but gives no scale and zero point" in capsys.readouterr().err
+
+
+def test_device_uses_a_recorded_compile_job_in_place_of_a_compile(hub, tmp_path):
+    hub.graph = str(TINY / "step.onnx")
+    hub.jobs["jdone"] = FakeJob(hub, "jdone")
+    with np.load(INPUTS) as z:
+        result = device_run(
+            Spec.load(SPEC),
+            TINY / "step.onnx",
+            "Samsung Galaxy S25",
+            dict(z),
+            tmp_path / "s.npz",
+            compile_job="jdone",
+        )
+    assert hub.submits == ["inference", "inference"]
+    assert result.job_ids[0] == "jdone"
+    assert json.loads(result.jobs.read_text())["compile_job"] == "jdone"
 
 
 def test_device_says_when_ai_hub_gives_no_toolchain_version(hub, tmp_path, capsys):

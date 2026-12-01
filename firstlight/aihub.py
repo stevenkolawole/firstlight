@@ -65,6 +65,7 @@ def device_run(
     inputs: dict[str, np.ndarray],
     out: str | Path,
     toolchain: str = "qnn",
+    compile_job: str | None = None,
 ) -> DeviceRun:
     """Compile ``build`` on AI Hub, run 2 iterations on ``device``, and write the states.
 
@@ -72,6 +73,10 @@ def device_run(
     the device returned after iteration 1 to the job of iteration 2. The job ids go to
     ``<out stem>.jobs.json`` when each job starts, so a second call with the same arguments
     uses the jobs that finished and starts only the others. A job that failed starts again.
+
+    When the compiled build takes an input as an integer type with a scale and a zero point, the
+    float feed is quantized with them. An integer output with a scale is dequantized, so the
+    states are float32 in the units of the host run.
 
     Parameters
     ----------
@@ -89,6 +94,9 @@ def device_run(
         ``logits``.
     toolchain : str
         A key of ``TOOLCHAINS``.
+    compile_job : str | None
+        The id of a finished compile job to use in place of a compile of ``build``. Then
+        ``build`` gives only the names and the order of the outputs.
 
     Returns
     -------
@@ -138,7 +146,11 @@ def device_run(
         "build_sha256": _build_digest(build, graph),
         "feed_sha256": _digest(feed),
     }
+    if compile_job is not None:
+        key["compile_job"] = compile_job
     record = _load(path, key, str(hub.__version__))
+    if compile_job is not None and "compile" not in record:
+        record["compile"] = compile_job
     target = TOOLCHAINS[toolchain]
     target_device = hub.Device(device)
     compiled = _finished(
@@ -166,6 +178,8 @@ def device_run(
         record["toolchain_version"] = version
         _save(path, record)
     shapes = compiled.get_target_shapes()
+    model = compiled.get_target_model()
+    in_specs, out_specs = _tensor_specs(model.input_spec), _tensor_specs(model.output_spec)
     kept, answers, ms = [], [], []
     for it in range(1, ITERATIONS + 1):
         ordered = {}
@@ -175,26 +189,34 @@ def device_run(
                     f"The compiled build {build} takes the input {name!r}, which is not a state "
                     f"or a task input of the spec: {sorted(feed)}."
                 )
-            got = {a.dtype for a in feed[name]}
+            given = feed[name]
+            want = np.dtype(dtype)
+            if want.kind in "iu" and all(a.dtype.kind == "f" for a in given):
+                given = [_quantize(a, in_specs.get(name), name, want) for a in given]
+            got = {a.dtype for a in given}
             if got != {np.dtype(dtype)}:
                 raise ValueError(
                     f"The compiled build takes {name!r} as {dtype}, but the feed of iteration "
                     f"{it} gives {sorted(map(str, got))}."
                 )
-            ordered[name] = feed[name]
+            ordered[name] = given
         job = _finished(
             hub,
             record,
             path,
             f"iteration_{it}",
             lambda ordered=ordered, it=it: hub.submit_inference_job(
-                model=compiled.get_target_model(),
+                model=model,
                 device=target_device,
                 inputs=ordered,
                 name=f"firstlight_{build.stem}_{target}_iteration_{it}",
             ),
         )
-        given = _named(job.download_output_data(), names, n)
+        data = {
+            k: [_dequantize(x, out_specs.get(k)) for x in v]
+            for k, v in job.download_output_data().items()
+        }
+        given = _named(data, names, n)
         state = {s: [x.astype(np.float32) for x in given[f"{s}_out"]] for s in spec.states}
         kept.append(np.stack([x[0] for x in state[spec.check_state]]))
         if "logits" in given:
@@ -215,6 +237,36 @@ def device_run(
         job_ids=ids,
         toolchain_version=record["toolchain_version"],
     )
+
+
+def _tensor_specs(spec: dict[Any, list[Any]]) -> dict[str, Any]:
+    """Return the tensor specs of a compiled model by tensor name, from all of its graphs."""
+    return {t.name: t for tensors in spec.values() for t in tensors}
+
+
+def _quantize(x: np.ndarray, tensor: Any, name: str, dtype: np.dtype) -> np.ndarray:
+    """Return ``x`` on the integer grid of ``tensor``: round(x / scale) + zero point, clipped.
+
+    Raises
+    ------
+    ValueError
+        If the compiled model gives no scale for the input ``name``.
+    """
+    if tensor is None or tensor.scale is None or tensor.zero_point is None:
+        raise ValueError(
+            f"The compiled build takes {name!r} as {dtype}, but gives no scale and zero point "
+            "for it, so the float feed cannot be quantized."
+        )
+    info = np.iinfo(dtype)
+    q = np.round(x / tensor.scale) + tensor.zero_point
+    return np.clip(q, info.min, info.max).astype(dtype)
+
+
+def _dequantize(x: np.ndarray, tensor: Any) -> np.ndarray:
+    """Return an integer output with a scale as (x - zero point) * scale, else ``x`` unchanged."""
+    if x.dtype.kind not in "iu" or tensor is None or tensor.scale is None:
+        return x
+    return ((x.astype(np.float32) - tensor.zero_point) * tensor.scale).astype(np.float32)
 
 
 def _build_digest(build: Path, graph: Any) -> str:
