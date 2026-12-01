@@ -137,8 +137,9 @@ h_out = tanh(W h + U x), with a correct build, a broken build and the script tha
    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...] --answers ANSWERS.npz
    ```
 
-3. Give the value on the `threshold` line to `check -t`. Give the value on the `agreement threshold` line to
-   `check --agreement`.
+3. Use the command on the `check with:` line to do the check on a build. Replace `BUILD` with the build. The
+   command gives the threshold with `-t` and, when the graph gives `logits`, the output agreement threshold
+   with `--agreement`.
 4. Do the check on correct builds that you kept out of the calibration. Make sure that each of them passes.
 <!-- ste: end -->
 
@@ -168,6 +169,7 @@ cosine 0.0558  agreement 0.1749  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
 left out  builds/w8a8_sym.onnx  (broken: accuracy 0 of 10, below 95% of the reference's 10 of 10)
 agreement threshold 0.9897  (builds: 1; lowest 0.989738, highest 0.989738; iteration 2, 10 inputs)
 threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)
+check with: firstlight check spec.json BUILD -i inputs.npz --agreement 0.9897 -t 0.9984
 warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
 warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
 ```

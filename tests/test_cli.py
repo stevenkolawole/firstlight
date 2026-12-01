@@ -254,7 +254,7 @@ def test_calibrate_gives_each_cosine_and_the_lowest_as_the_threshold(tmp_path, c
         ["calibrate", str(spec), "-i", str(inputs), *builds, "--states", str(states)], capsys
     )
     lines = out.splitlines()
-    assert code == 0 and len(lines) == 4
+    assert code == 0 and len(lines) == 5
     scores = [float(line.split()[1]) for line in lines[:3]]
     assert scores[0] == pytest.approx(1.0, abs=1e-6) and scores[1] == scores[2] < 0.9
     assert lines[3].startswith(f"threshold {min(scores):.4f}")
@@ -273,7 +273,7 @@ def test_calibrate_on_the_two_correct_deepthinking_builds(capsys):
     builds = [str(EXAMPLE / "step.onnx"), str(EXAMPLE / "builds/w8a8_ort.onnx")]
     argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
     code, out, _ = run(argv, capsys)
-    assert code == 0 and out.splitlines()[-1].startswith("threshold 0.9984")
+    assert code == 0 and out.splitlines()[-2].startswith("threshold 0.9984")
 
 
 def test_calibrate_does_not_warn_when_correct_builds_agree_on_every_position(capsys):
@@ -352,7 +352,7 @@ def test_calibrate_does_not_warn_on_ten_builds_that_spread(tmp_path, capsys):
 
 def test_calibrate_warns_when_a_build_is_far_from_fp32(tmp_path, capsys):
     code, out, err = calibrate_run(tmp_path, capsys, [0.05 * k for k in range(9)] + [5.0])
-    low = out.splitlines()[-1].split("lowest ")[1].split(",")[0]
+    low = out.splitlines()[-2].split("lowest ")[1].split(",")[0]
     assert code == 0 and f"lowest cosine, {low}, is below 0.5" in err and "--answers" in err
     assert "fewer than" not in err and "lie within" not in err
 
@@ -361,7 +361,7 @@ def test_the_threshold_that_calibrate_prints_passes_the_builds_it_came_from(caps
     build = str(TINY / "builds/fp16_weights.onnx")
     argv = [str(TINY / "spec.json"), build, "-i", str(TINY / "inputs.npz")]
     _, out, _ = run(["calibrate", *argv], capsys)
-    threshold = out.splitlines()[-1].split()[1]
+    threshold = out.splitlines()[-2].split()[1]
     assert main(["check", *argv, "-t", threshold]) == 0
 
 
@@ -443,7 +443,7 @@ def test_calibrate_with_answers_sets_the_threshold_from_correct_builds_only(tmp_
     assert code == 0
     assert "accuracy 3 of 3  correct" in out and "accuracy 0 of 3  broken" in out
     assert f"left out  {builds[1]}  (broken: accuracy 0 of 3" in out
-    assert out.splitlines()[-1].startswith("threshold ") and "builds: 1;" in out
+    assert out.splitlines()[-2].startswith("threshold ") and "builds: 1;" in out
 
 
 def test_calibrate_with_answers_gives_exit_code_2_when_no_build_is_correct(tmp_path, capsys):
@@ -471,7 +471,7 @@ def test_calibrate_with_answers_on_the_deepthinking_example(capsys):
     argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
     code, out, _ = run([*argv, "--answers", str(EXAMPLE / "answers.npz")], capsys)
     assert code == 0 and f"left out  {builds[2]}  (broken: accuracy 0 of 10" in out
-    assert out.splitlines()[-1].startswith("threshold 0.9984")
+    assert out.splitlines()[-2].startswith("threshold 0.9984")
 
 
 def head_case(tmp_path: Path, scale: list[float]) -> tuple[Path, Path, Path, str]:
@@ -548,7 +548,7 @@ def test_calibrate_gives_the_output_agreement_threshold(tmp_path, capsys):
     code, out, err = run(argv, capsys)
     lines = out.splitlines()
     assert code == 0 and "agreement 0.7500" in lines[1]
-    assert lines[-2].startswith("agreement threshold 0.7500")
+    assert lines[-3].startswith("agreement threshold 0.7500")
     assert "output agreements lie within" not in err
 
 
@@ -561,3 +561,13 @@ def test_output_agreement_counts_the_same_positions_with_and_without_answers(tmp
     _, without, _ = run(base, capsys)
     line = next(x for x in without.splitlines() if x.startswith("output agreement"))
     assert line.split("(")[0] in with_answers
+
+
+def test_calibrate_gives_the_check_command_with_both_thresholds(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    argv = ["calibrate", str(spec), "-i", str(inputs), str(tmp_path / "step.onnx"), str(build)]
+    code, out, _ = run(argv, capsys)
+    command = out.splitlines()[-1].removeprefix("check with: ").split()
+    assert code == 0 and command[:2] == ["firstlight", "check"]
+    assert command[command.index("--agreement") + 1] == "0.7500"
+    assert main(["check", command[2], str(build), *command[4:]]) == 0

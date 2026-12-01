@@ -306,10 +306,14 @@ def main(argv: list[str] | None = None) -> int:
         low = calibrate((score, "correct") for score in kept)
         high, count = max(kept), len(kept)
         warnings = []
+        command = f"firstlight check {args.spec} BUILD -i {args.inputs}"
         if None not in agreed:
             a_low, a_high = min(agreed), max(agreed)
+            # Rounded down, as the threshold below.
+            a_threshold = math.floor(a_low * 1e4) / 1e4
+            command += f" --agreement {a_threshold:.4f}"
             print(
-                f"agreement threshold {math.floor(a_low * 1e4) / 1e4:.4f}  (builds: {count}; "
+                f"agreement threshold {a_threshold:.4f}  (builds: {count}; "
                 f"lowest {a_low:.6f}, highest {a_high:.6f}; iteration 2, {n} inputs)"
             )
             # No spread warning for agreement: correct builds often agree on every position, so a
@@ -325,6 +329,7 @@ def main(argv: list[str] | None = None) -> int:
             f"threshold {threshold:.4f}  (builds: {count}; lowest {low:.6f}, "
             f"highest {high:.6f}; iteration 2, {n} inputs)"
         )
+        print(f"check with: {command} -t {threshold:.4f}")
         risk = (
             "The threshold is only as wide as these builds: a correct build that differs more "
             "from fp32 than any of them can fail. See the threshold section of README.md."
