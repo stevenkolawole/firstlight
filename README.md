@@ -51,12 +51,17 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
 
    The quickstart does not need torch.
 
-2. Do the check on the broken build:
+2. Copy the example folder to a working folder. `calibrate` writes into the spec file, and the copy keeps the
+   example in the repository unchanged:
 
    ```
-   .venv/bin/firstlight check examples/deepthinking_maze/spec.json \
-       examples/deepthinking_maze/builds/w8a8_sym.onnx \
-       -i examples/deepthinking_maze/inputs.npz -t 0.8557
+   cp -r examples/deepthinking_maze maze
+   ```
+
+3. Do the check on the broken build:
+
+   ```
+   .venv/bin/firstlight check maze/spec.json maze/builds/w8a8_sym.onnx -t 0.8557
    ```
 
    The build fails the check (exit code 1):
@@ -67,7 +72,7 @@ is broken: it solves no mazes, and ONNX Runtime runs it without an error.
    output agreement 0.1749 (iteration 2, all positions)
    ```
 
-3. Do the check on the build from ONNX Runtime's own quantizer. Replace `builds/w8a8_sym.onnx` with
+4. Do the check on the build from ONNX Runtime's own quantizer. Replace `builds/w8a8_sym.onnx` with
    `builds/w8a8_ort.onnx`. This build passes the check (exit code 0):
 
    ```
@@ -100,6 +105,7 @@ only if you measure the accuracy with `--answers`. The check needs the first fiv
 | `halt` | Optional. The output that halts an input when it is more than 0, or `null`. |
 | `limit` | Optional. The maximum number of iterations, at least 2. `--answers` needs it. |
 | `classes_axis` | Optional. The axis of `logits` that holds the classes (default -1; 1 for DeepThinking). |
+| `thresholds` | Written by `calibrate`: `cosine`, `agreement` when the graph gives `logits`, and `set_on`, the builds that set them. |
 
 <!-- ste: descriptive -->
 The build is a second ONNX graph with the same tensor names. FirstLight gives the inputs to each graph one at a
@@ -137,9 +143,15 @@ h_out = tanh(W h + U x), with a correct build, a broken build and the script tha
    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...] --answers ANSWERS.npz
    ```
 
-3. Use the command on the `check with:` line to do the check on a build. Replace `BUILD` with the build. The
-   command gives the threshold with `-t` and, when the graph gives `logits`, the output agreement threshold
-   with `--agreement`.
+3. Do the check on a build:
+
+   ```
+   firstlight check SPEC BUILD
+   ```
+
+   `calibrate` writes the thresholds into the spec file, and `check` reads them from it. The `check with:` line
+   of `calibrate` gives the same check with the thresholds as flags. Each `calibrate` replaces the thresholds
+   that the spec holds, so the spec holds the thresholds of the last calibration only.
 4. Do the check on correct builds that you kept out of the calibration. Make sure that each of them passes.
 <!-- ste: end -->
 
@@ -157,18 +169,18 @@ exit code 2. Without `--answers`, `calibrate` uses each build that you give as a
 - The lowest cosine is below 0.5.
 <!-- ste: end -->
 
-On the two builds of the quickstart, run from `examples/deepthinking_maze/`, `calibrate --answers` leaves the
+On the two builds of the quickstart, run from the working folder `maze/`, `calibrate --answers` leaves the
 broken build out, and warns that one correct build is too few. It runs both builds to iteration 300, which
 takes 2 to 3 minutes on a laptop CPU:
 
 ```
-../../.venv/bin/firstlight calibrate spec.json builds/w8a8_ort.onnx builds/w8a8_sym.onnx \
+../.venv/bin/firstlight calibrate spec.json builds/w8a8_ort.onnx builds/w8a8_sym.onnx \
     -i inputs.npz --answers answers.npz
 cosine 0.9984  agreement 0.9897  accuracy 10 of 10  correct  builds/w8a8_ort.onnx
 cosine 0.0558  agreement 0.1749  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
 left out  builds/w8a8_sym.onnx  (broken: accuracy 0 of 10, below 95% of the reference's 10 of 10)
 agreement threshold 0.9897  (builds: 1; lowest 0.989738, highest 0.989738; iteration 2, 10 inputs)
-threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)
+threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)  written to spec.json
 check with: firstlight check spec.json BUILD -i inputs.npz --agreement 0.9897 -t 0.9984
 warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
 warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
@@ -181,9 +193,13 @@ versions, and they are not thresholds for another model.
 ### The check
 
 <!-- ste: descriptive -->
-`firstlight check` needs a threshold. Without `-t`, it stops with exit code 2 and gives the `calibrate` command
-that sets the threshold. FirstLight has no default threshold for your model. A build fails the check when its
-cosine is below the threshold. It also fails when you give `--agreement A` and its output agreement is below A.
+`firstlight check` needs a threshold. It uses `-t` if you give it, and the `thresholds` of the spec if not. With
+`-t`, it uses no threshold of the spec: the agreement threshold then comes only from `--agreement`. With the
+thresholds of the spec, the last line of `check` gives the builds that set them.
+Without both, it stops with exit code 2 and gives the `calibrate` command that sets the threshold. FirstLight has
+no default threshold for your model. A build fails the check when its cosine is below the threshold. It also
+fails when its output agreement is below the agreement threshold: `--agreement A`, or the one in the spec when
+both runs give answers. Without `-i`, `check`, `calibrate` and `device` read `inputs.npz` next to the spec.
 
 To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
 `iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch
@@ -273,6 +289,39 @@ That folder also holds a TFLite run on the same device, at 0.044 ms and 0.046 ms
 are the same as the states of QNN, because both toolchains ran each operation on the NPU. TFLite has no
 threshold yet. AI Hub gives the QAIRT version of a QNN compile job, but no version for a TFLite compile job.
 <!-- ste: end -->
+
+### A broken build on a phone
+
+`examples/hrm_maze_s25/` holds the hidden states and the answers of a broken build that a Galaxy S25 returned
+after iterations 1 and 2: the w8a8 Maze HRM build under QNN, on 5 mazes. The fp32 graph (37 MB) is not in git.
+On all 50 mazes the build solves none.
+
+<!-- ste: procedural -->
+1. Download the fp32 graph from Hugging Face into the example folder:
+
+   ```
+   .venv/bin/pip install huggingface_hub
+   .venv/bin/python examples/hrm_maze_s25/fetch_graph.py
+   ```
+
+2. Do the check on the states of the phone at the QNN threshold:
+
+   ```
+   .venv/bin/firstlight check examples/hrm_maze_s25/spec.json \
+       --states examples/hrm_maze_s25/s25_states.npz -t 0.8207
+   ```
+
+   The build fails the check (exit code 1):
+
+   ```
+   fail  cosine 0.7753  threshold 0.8207  margin -0.0454  (iteration 2, 5 inputs)  fails on: cosine
+   iteration 1 cosine 0.8128  lowest input cosine 0.7420 (iteration 2)
+   output agreement 0.8998 (iteration 2, all positions)
+   ```
+<!-- ste: end -->
+
+On all 50 mazes the cosine is 0.7677 and the output agreement 0.8865. The graph's Hugging Face repository is
+private, because the HRM checkpoint states no licence.
 
 ## In CI
 

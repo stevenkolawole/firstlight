@@ -1,0 +1,15 @@
+{
+ "graph": "step.onnx",
+ "states": [
+  "z_H",
+  "z_L"
+ ],
+ "inputs": [
+  "inputs",
+  "puzzle_embedding"
+ ],
+ "check_state": "z_H",
+ "start": "start.npz",
+ "halt": "q_halt",
+ "limit": 8
+}

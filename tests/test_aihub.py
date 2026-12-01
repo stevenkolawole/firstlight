@@ -302,3 +302,10 @@ def test_device_run_of_the_tiny_example_on_ai_hub(toolchain, name, tmp_path):
     with np.load(kept) as want, np.load(result.states) as got:
         for k in want.files:
             np.testing.assert_array_equal(got[k], want[k])
+
+
+def test_device_reads_the_inputs_next_to_the_spec_without_i(hub, tmp_path, capsys):
+    out = tmp_path / "s25.npz"
+    argv = ["device", str(SPEC), str(TINY / "step.onnx"), "-o", str(out)]
+    assert main([*argv, "--device", "Samsung Galaxy S25"]) == 0
+    assert f"-i {INPUTS} --states" in capsys.readouterr().out

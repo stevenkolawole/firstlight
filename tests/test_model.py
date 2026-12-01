@@ -251,3 +251,23 @@ def test_the_paper_hrm_graph_meets_the_contract(tmp_path):
     }
     (tmp_path / "spec.json").write_text(json.dumps(spec))
     Spec.load(tmp_path / "spec.json").validate()
+
+
+# Thresholds that the spec must refuse, each with the bad value that its message names.
+BAD_THRESHOLDS = [
+    ({"cosine": 1.5}, "1.5"),
+    ({"agreement": 0.9}, "'agreement'"),
+    ({"cosine": 0.9, "agreement": -0.1}, "-0.1"),
+    ({"cosine": 0.9, "margin": 0.1}, "'margin'"),
+]
+
+
+@pytest.mark.parametrize(("thresholds", "word"), BAD_THRESHOLDS)
+def test_spec_rejects_thresholds_out_of_range(thresholds, word, tmp_path):
+    with pytest.raises(ValueError, match=word):
+        Spec.load(tiny_spec(tmp_path, thresholds=thresholds))
+
+
+def test_spec_loads_the_thresholds_of_calibrate(tmp_path):
+    spec = Spec.load(tiny_spec(tmp_path, thresholds={"cosine": 0.9, "agreement": 0.8}))
+    assert spec.thresholds == {"cosine": 0.9, "agreement": 0.8}

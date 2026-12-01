@@ -35,6 +35,10 @@ class Spec:
         The maximum number of iterations, at least 1, or None. The check does not need it.
     classes_axis : int
         The axis of ``logits`` that holds the classes.
+    thresholds : dict | None
+        The thresholds that the last ``firstlight calibrate`` wrote: ``cosine``, ``agreement``
+        when the graph gives ``logits``, and ``set_on``, the files of the correct builds and
+        whether each was run or read from ``--states``. None before a calibration.
     """
 
     graph: Path
@@ -45,6 +49,7 @@ class Spec:
     halt: str | None = None
     limit: int | None = None
     classes_axis: int = -1
+    thresholds: dict | None = None
 
     @classmethod
     def load(cls, path: str | Path) -> Spec:
@@ -70,6 +75,30 @@ class Spec:
             raise ValueError(
                 f"The limit in {path} must be a whole number of at least 1, not {limit!r}."
             )
+        thresholds = raw.get("thresholds")
+        if thresholds is not None:
+            ranges = {"cosine": (-1, 1), "agreement": (0, 1)}
+            values = (
+                {k: v for k, v in thresholds.items() if k != "set_on"}
+                if isinstance(thresholds, dict)
+                else {}
+            )
+            if (
+                not isinstance(thresholds, dict)
+                or "cosine" not in thresholds
+                or set(values) - set(ranges)
+                or not isinstance(thresholds.get("set_on", []), list)
+                or any(
+                    not isinstance(v, (int, float))
+                    or isinstance(v, bool)
+                    or not ranges[k][0] <= v <= ranges[k][1]
+                    for k, v in values.items()
+                )
+            ):
+                raise ValueError(
+                    f"The thresholds in {path} must hold 'cosine' from -1 to 1 and optionally "
+                    f"'agreement' from 0 to 1 and a list 'set_on', not {thresholds!r}."
+                )
         return cls(
             graph=path.parent / raw["graph"],
             states=tuple(raw["states"]),
@@ -79,6 +108,7 @@ class Spec:
             halt=raw.get("halt"),
             limit=limit,
             classes_axis=raw.get("classes_axis", -1),
+            thresholds=thresholds,
         )
 
     def validate(self) -> None:
