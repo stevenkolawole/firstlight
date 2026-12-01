@@ -104,7 +104,7 @@ The final quickstart review round (see In short).
 - `ruff` over the whole repo fails on `plan/experiments/non_looped_check.py` and the example scripts; CI checks only
   `firstlight tests`, as the local gate does.
 
-## AI Hub backend (branch `aihub-backend`, not merged; 2026-12-01)
+## AI Hub backend (on main since 4ed0f5a; integer inputs since e270bdb)
 - `firstlight device SPEC BUILD --device NAME -i INPUTS -o STATES.npz [--toolchain qnn|tflite]`
   (`firstlight/aihub.py`): one compile job, one inference job per iteration on all inputs, the hidden state passed
   back through the host; writes the `--states` file and `<out>.jobs.json` (schema 1). The account comes from
@@ -179,6 +179,9 @@ the source text. They are simulations; none speaks for the person.
   code against remote jobs).
 
 ## Waiting on Steven
+- Device backend persona reviews (2026-12-01): both NOT YET. Shared fixes are in progress on branch device-review.
+  Steven's call: the S25 Maze demo cannot run for an outsider while the HRM graph is private (its checkpoint states no
+  license). Options: ask Sapient and publish; or ship a broken build of a model whose license allows release.
 - Decided (Steven, 2026-12-01, "do your recommendations for all 3"): merge fa1fe83 (thresholds stored in the spec,
   inputs.npz default); host the fp32 Maze graph on Hugging Face; add integer inputs to the AI Hub backend for the S25
   Maze check. The graph comes from sapientinc/HRM-checkpoint-maze-30x30-hard, which states no license, so it sits in
