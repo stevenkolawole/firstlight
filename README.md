@@ -282,6 +282,39 @@ are the same as the states of QNN, because both toolchains ran each operation on
 threshold yet. AI Hub gives the QAIRT version of a QNN compile job, but no version for a TFLite compile job.
 <!-- ste: end -->
 
+### A broken build on a phone
+
+`examples/hrm_maze_s25/` holds the hidden states and the answers of a broken build that a Galaxy S25 returned
+after iterations 1 and 2: the w8a8 Maze HRM build under QNN, on 5 mazes. The fp32 graph (37 MB) is not in git.
+On all 50 mazes the build solves none.
+
+<!-- ste: procedural -->
+1. Download the fp32 graph from Hugging Face into the example folder:
+
+   ```
+   .venv/bin/pip install huggingface_hub
+   .venv/bin/python examples/hrm_maze_s25/fetch_graph.py
+   ```
+
+2. Do the check on the states of the phone at the QNN threshold:
+
+   ```
+   .venv/bin/firstlight check examples/hrm_maze_s25/spec.json \
+       --states examples/hrm_maze_s25/s25_states.npz -t 0.8207
+   ```
+
+   The build fails the check (exit code 1):
+
+   ```
+   fail  cosine 0.7753  threshold 0.8207  margin -0.0454  (iteration 2, 5 inputs)  fails on: cosine
+   iteration 1 cosine 0.8128  lowest input cosine 0.7420 (iteration 2)
+   output agreement 0.8998 (iteration 2, all positions)
+   ```
+<!-- ste: end -->
+
+On all 50 mazes the cosine is 0.7677 and the output agreement 0.8865. The graph's Hugging Face repository is
+private, because the HRM checkpoint states no licence.
+
 ## In CI
 
 `action.yml` runs the same check in a GitHub workflow and fails the job when the build fails.

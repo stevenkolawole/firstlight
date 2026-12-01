@@ -643,3 +643,33 @@ def test_flags_override_the_thresholds_in_the_spec(tmp_path, capsys):
     run(["calibrate", str(spec), str(tmp_path / "step.onnx")], capsys)
     code, out, _ = run(["check", str(spec), str(build), "-t", "0.5", "--agreement", "0.5"], capsys)
     assert code == 0 and "threshold 0.5000" in out.splitlines()[0]
+
+
+HRM = Path(__file__).parents[1] / "examples/hrm_maze_s25"
+
+
+def hrm_graph_or_skip() -> None:
+    """Get the graph of the S25 example: here, from the Hugging Face cache, or by an opt-in."""
+    import importlib.util
+    import os
+
+    if (HRM / "step.onnx").exists():
+        return
+    hub = pytest.importorskip("huggingface_hub")
+    spec = importlib.util.spec_from_file_location("fetch_graph", HRM / "fetch_graph.py")
+    fetch = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fetch)
+    cached = isinstance(hub.try_to_load_from_cache(fetch.REPO, fetch.FILE), str)
+    if not cached and not os.environ.get("FIRSTLIGHT_DOWNLOAD_EXAMPLES"):
+        pytest.skip("the S25 example graph is not here; set FIRSTLIGHT_DOWNLOAD_EXAMPLES=1")
+    fetch.fetch()
+
+
+def test_check_on_the_s25_maze_states_fails_at_the_phone_threshold(capsys):
+    hrm_graph_or_skip()
+    argv = ["check", str(HRM / "spec.json"), "--states", str(HRM / "s25_states.npz")]
+    code, out, _ = run([*argv, "-t", "0.8207"], capsys)
+    lines = out.splitlines()
+    assert code == 1 and lines[0].endswith("fails on: cosine")
+    assert lines[0].startswith("fail  cosine 0.7753")
+    assert lines[2].startswith("output agreement 0.8998")
