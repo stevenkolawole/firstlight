@@ -1,0 +1,14 @@
+{
+ "schema": 1,
+ "qai_hub_version": "0.59.0",
+ "device": "Samsung Galaxy S25",
+ "toolchain": "qnn",
+ "build_sha256": "2306805a1015ff449e1e7e1904ecd0bd95bfaec5a74b311769678c7810494eb5",
+ "feed_sha256": "6b7305932fe1c68c7fc9e6c766e626f7d7c5806fc7410b7f498f96ae860b7d1d",
+ "compile_job": "jp1nk97kg",
+ "failed": [],
+ "compile": "jp1nk97kg",
+ "toolchain_version": "2.45.0.260326154327",
+ "iteration_1": "j571164v5",
+ "iteration_2": "jprmm977g"
+}
