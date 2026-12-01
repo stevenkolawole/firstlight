@@ -633,9 +633,32 @@ def test_calibrate_says_why_it_gives_no_agreement_threshold(tmp_path, capsys):
 def test_calibrate_writes_both_thresholds_and_check_applies_them_with_no_flags(tmp_path, capsys):
     spec, build, _, _ = head_case(tmp_path, [1, 1, 1, -1])
     code, _, _ = run(["calibrate", str(spec), str(tmp_path / "step.onnx")], capsys)
-    assert code == 0 and set(Spec.load(spec).thresholds) == {"cosine", "agreement"}
+    assert code == 0 and set(Spec.load(spec).thresholds) == {"cosine", "agreement", "set_on"}
     code, out, _ = run(["check", str(spec), str(build)], capsys)
     assert code == 1 and out.splitlines()[0].endswith("fails on: output agreement")
+
+
+def test_with_t_check_does_not_take_the_agreement_threshold_of_the_spec(tmp_path, capsys):
+    spec, build, _, _ = head_case(tmp_path, [1, 1, 1, -1])
+    run(["calibrate", str(spec), str(tmp_path / "step.onnx")], capsys)
+    code, out, _ = run(["check", str(spec), str(build), "-t", "0.5"], capsys)
+    assert code == 0 and "output agreement 0.7500 (iteration 2, all positions)\n" in out
+    assert "thresholds from" not in out
+
+
+def test_calibrate_records_what_set_the_thresholds_and_check_names_it(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    states = device_file(tmp_path, spec, tmp_path / "step.onnx", inputs, 2)
+    step = str(tmp_path / "step.onnx")
+    run(["calibrate", str(spec), step, "--states", states], capsys)
+    assert Spec.load(spec).thresholds["set_on"] == [
+        {"file": step, "how": "run"},
+        {"file": states, "how": "states"},
+    ]
+    _, out, _ = run(["check", str(spec), str(build)], capsys)
+    assert (
+        out.splitlines()[-1] == f"thresholds from {spec}, set on: {step} (run), {states} (states)"
+    )
 
 
 def test_flags_override_the_thresholds_in_the_spec(tmp_path, capsys):

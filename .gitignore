@@ -5,3 +5,4 @@ plan/experiments/non_looped_check_work/
 *.egg-info/
 build/
 examples/hrm_maze_s25/step.onnx
+/maze/

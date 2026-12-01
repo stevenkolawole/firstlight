@@ -316,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
         spec = Spec.load(args.spec)
         if name == "check":
             stored = spec.thresholds or {}
+            # With -t, the spec's thresholds do not apply: they can be from another toolchain.
+            from_spec = args.threshold is None and "cosine" in stored
             if args.threshold is None:
                 args.threshold = stored.get("cosine")
             if args.threshold is None:
@@ -326,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
                     "--answers ANSWERS.npz"
                 )
             # The stored agreement threshold applies only when both runs give answers.
-            stored_agreement = None if args.agreement is not None else stored.get("agreement")
+            stored_agreement = stored.get("agreement") if from_spec else None
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
         answers = None
@@ -417,6 +419,10 @@ def main(argv: list[str] | None = None) -> int:
         raw["thresholds"] = {"cosine": threshold}
         if None not in agreed:
             raw["thresholds"]["agreement"] = a_threshold
+        how = ["run"] * len(builds) + ["states"] * len(files)
+        raw["thresholds"]["set_on"] = [
+            {"file": f, "how": h} for f, h, lab in zip(sources, how, labels) if lab == "correct"
+        ]
         try:
             Path(args.spec).write_text(json.dumps(raw, indent=1) + "\n")
         except OSError as error:
@@ -483,6 +489,9 @@ def main(argv: list[str] | None = None) -> int:
             f"accuracy at iteration {spec.limit}: reference {solved[0]} of {n}, "
             f"build {solved[1]} of {n} ({label})"
         )
+    if from_spec:
+        on = ", ".join(f"{b['file']} ({b['how']})" for b in stored.get("set_on", []))
+        print(f"thresholds from {args.spec}, set on: {on or 'not recorded'}")
     return 1 if fails else 0
 
 
