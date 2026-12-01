@@ -134,14 +134,13 @@ def run(argv: list[str], capsys) -> tuple[int, str, str]:
     return code, captured.out, captured.err
 
 
-def test_check_with_no_threshold_gives_the_cosine_and_no_verdict(tmp_path, capsys):
+def test_check_with_no_threshold_gives_exit_code_2_and_the_calibrate_command(tmp_path, capsys):
     spec, inputs = tiny_case(tmp_path)
-    code, out, _ = run(
+    code, out, err = run(
         ["check", str(spec), str(tmp_path / "build.onnx"), "-i", str(inputs)], capsys
     )
-    assert code == 0
-    assert out.startswith("cosine ") and "no threshold given" in out
-    assert "pass" not in out and "fail" not in out
+    assert code == 2 and out == ""
+    assert f"firstlight calibrate {spec} -i {inputs} BUILD" in err
 
 
 def test_check_gives_iteration_one_and_the_lowest_input(tmp_path, capsys):
@@ -187,7 +186,7 @@ def test_check_with_answers_names_the_missing_limit(tmp_path, capsys):
     spec, inputs = tiny_case(tmp_path)
     spec.write_text(spec.read_text().replace('"limit": 8', '"classes_axis": -1'))
     np.savez(tmp_path / "answers.npz", answers=np.zeros(3, np.int64))
-    argv = ["check", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)]
+    argv = ["check", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs), "-t", "0.9"]
     code, _, err = run([*argv, "--answers", str(tmp_path / "answers.npz")], capsys)
     assert code == 2 and "'limit'" in err
 
@@ -219,7 +218,7 @@ def test_check_names_a_states_array_of_another_shape(tmp_path, capsys):
     spec, inputs = tiny_case(tmp_path)
     np.savez(tmp_path / "states.npz", iteration_1=np.ones((3, 4)), iteration_2=np.ones((3, 5)))
     argv = ["check", str(spec), "--states", str(tmp_path / "states.npz"), "-i", str(inputs)]
-    code, _, err = run(argv, capsys)
+    code, _, err = run([*argv, "-t", "0.9"], capsys)
     assert code == 2 and "'iteration_2'" in err and "(3, 5)" in err and "(3, 4)" in err
 
 
@@ -307,7 +306,7 @@ def test_check_with_answers_on_the_deepthinking_example(build, solved, capsys):
         "-i",
         str(EXAMPLE / "inputs.npz"),
     ]
-    main([*argv, "--answers", str(EXAMPLE / "answers.npz")])
+    main([*argv, "-t", "0.8557", "--answers", str(EXAMPLE / "answers.npz")])
     out = capsys.readouterr().out
     assert f"accuracy at iteration 300: reference 10 of 10, build {solved} of 10" in out
 
@@ -421,7 +420,7 @@ def test_check_gives_exit_code_2_for_states_that_are_not_finite(tmp_path, capsys
     states = np.full((3, 4), np.inf)
     np.savez(tmp_path / "bad_states.npz", iteration_1=states, iteration_2=states)
     argv = ["check", str(spec), "--states", str(tmp_path / "bad_states.npz"), "-i", str(inputs)]
-    code, _, err = run(argv, capsys)
+    code, _, err = run([*argv, "-t", "0.9"], capsys)
     assert code == 2 and "bad_states.npz" in err
     assert not [w for w in recwarn if issubclass(w.category, RuntimeWarning)]
 

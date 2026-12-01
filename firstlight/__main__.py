@@ -100,7 +100,12 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         cmd.add_argument("spec", help="The spec file of the looped model.")
         cmd.add_argument("-i", "--inputs", required=True, help="An .npz file: one array per input.")
     check.add_argument("build", nargs="?", help="The ONNX graph of the build.")
-    check.add_argument("-t", "--threshold", type=_cosine_value, help="The threshold.")
+    check.add_argument(
+        "-t",
+        "--threshold",
+        type=_cosine_value,
+        help="The threshold. Get it from calibrate. Without it, check stops with exit code 2.",
+    )
     check.add_argument(
         "--agreement",
         type=_share,
@@ -198,8 +203,8 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        0 when the build passes the check, when no threshold is given, or after a calibration;
-        1 when the build fails; 2 on an error.
+        0 when the build passes the check or after a calibration; 1 when the build fails; 2 on
+        an error, or when check has no threshold.
     """
     argv = sys.argv[1:] if argv is None else argv
     parser, commands = _parsers()
@@ -219,6 +224,14 @@ def main(argv: list[str] | None = None) -> int:
         cmd.error("--answers needs a build to run; --states gives no answers")
     if name == "calibrate" and not (args.build or args.states):
         cmd.error("give at least one BUILD or --states file")
+    if name == "check" and args.threshold is None:
+        print(
+            "error: no threshold. Set the threshold with calibrate on builds that you know are "
+            f"correct:\n  firstlight calibrate {args.spec} -i {args.inputs} BUILD [BUILD ...] "
+            "--answers ANSWERS.npz\nThen give the value on its 'threshold' line to check -t.",
+            file=sys.stderr,
+        )
+        return 2
     builds = args.build if name == "calibrate" else [args.build] if args.build else []
     files = args.states if name == "calibrate" else [args.states] if args.states else []
 
@@ -336,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     score, line = scores[0]
     agreement, agree_at = agreements[0], args.agreement
     fails, label = [], None
-    if args.threshold is not None and not check(score, args.threshold).passed:
+    if not check(score, args.threshold).passed:
         fails.append("cosine")
     if agree_at is not None and agreement < agree_at:
         fails.append("output agreement")
@@ -345,16 +358,11 @@ def main(argv: list[str] | None = None) -> int:
         label = _label(solved[1], solved[0])
         if label == "broken":
             fails.append("accuracy")
-    first = f"cosine {score:.4f}"
-    if args.threshold is not None:
-        first += f"  threshold {args.threshold:.4f}  margin {score - args.threshold:+.4f}"
-    first += f"  (iteration 2, {n} inputs)"
-    if args.threshold is None and agree_at is None and answers is None:
-        print(f"{first}; no threshold given, so no verdict")
-    else:
-        why = f"  fails on: {', '.join(fails)}" if fails else ""
-        why = why or ("  accuracy: degraded" if label == "degraded" else "")
-        print(f"{'fail' if fails else 'pass'}  {first}{why}")
+    first = f"cosine {score:.4f}  threshold {args.threshold:.4f}  margin "
+    first += f"{score - args.threshold:+.4f}  (iteration 2, {n} inputs)"
+    why = f"  fails on: {', '.join(fails)}" if fails else ""
+    why = why or ("  accuracy: degraded" if label == "degraded" else "")
+    print(f"{'fail' if fails else 'pass'}  {first}{why}")
     print(line)
     if agreement is None:
         print("output agreement not available (no answers from a run of the build: no 'logits')")

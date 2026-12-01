@@ -179,7 +179,8 @@ versions, and they are not thresholds for another model.
 ### The check
 
 <!-- ste: descriptive -->
-Without `-t`, `firstlight check` gives the cosine and no verdict (exit code 0). A build fails the check when its
+`firstlight check` needs a threshold. Without `-t`, it stops with exit code 2 and gives the `calibrate` command
+that sets the threshold. FirstLight has no default threshold for your model. A build fails the check when its
 cosine is below the threshold. It also fails when you give `--agreement A` and its output agreement is below A.
 
 To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
