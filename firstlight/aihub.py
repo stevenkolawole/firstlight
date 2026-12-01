@@ -207,13 +207,13 @@ def _load(path: Path, key: dict[str, str], version: str) -> dict[str, Any]:
     record = json.loads(path.read_text())
     if record.get("schema") != SCHEMA:
         raise ValueError(
-            f"{path} has the schema {record.get('schema')!r}, not {SCHEMA}. Move the file away."
+            f"{path} has the schema {record.get('schema')!r}, not {SCHEMA}. Remove the file."
         )
     for k, v in key.items():
         if record.get(k) != v:
             raise ValueError(
                 f"{path} holds the jobs of another run: its {k} is {record.get(k)!r}, this "
-                f"run has {v!r}. Give another output file, or move {path} away."
+                f"run has {v!r}. Give another output file, or remove {path}."
             )
     return record
 

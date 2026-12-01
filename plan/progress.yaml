@@ -50,7 +50,7 @@ parts:
   - name: "AI Hub backends (QNN, TFLite)"
     weight: 10
     subparts:
-      - {kind: number, what: "s25_maze_check (cosine 0.77, 17.8 ms)", done: false, evidence: "not run: the 0.77 chain (acct2) has no recorded compile id; the acct3 compile jp1nk97kg takes uint8 inputs and the device run has no input quantization"}
+      - {kind: number, what: "s25_maze_check (cosine 0.77, 17.8 ms)", done: false, evidence: "not run: the compile id of the 0.77 chain (acct2) is not in the records on the laptop; the acct3 compile jp1nk97kg takes uint8 inputs and the device run has no input quantization"}
       - {kind: task, what: "a two-iteration device run returns states and time per iteration", done: true, evidence: "firstlight device, tiny_looped on the Galaxy S25 (2026-12-01): QNN compile jgl9qn8eg, inference jpvyn3m7p and jp8dkokz5, 0.040 and 0.043 ms; TFLite compile j5w0rorjp, inference jg97qvqv5 and jp08xy8e5, 0.044 and 0.046 ms; cosine 0.999972 against the host run, check pass at 0.8207"}
       - {kind: task, what: "job ids are kept so an interrupted run continues", done: true, evidence: "tests/test_aihub.py (interrupted run, failed job, changed build); FIRSTLIGHT_AIHUB=1 test reran both recorded S25 runs with no new job and the same states"}
       - {kind: number, what: "a held-out phone build's verdict reproduces live", done: false, evidence: ""}

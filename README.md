@@ -219,12 +219,15 @@ If a build fails the check, do these steps:
 reads. The toolchain is QNN (`--runtime qnn`, the default) or TFLite (`--runtime tflite`).
 
 <!-- ste: procedural -->
-1. Install the AI Hub client and set your AI Hub account file:
+1. Install the AI Hub client and write your AI Hub account file. Get the API token from the settings page of AI
+   Hub:
 
    ```
    .venv/bin/pip install -e '.[aihub]'
-   export QAIHUB_CLIENT_INI=~/.qai_hub/client.ini
+   .venv/bin/qai-hub configure --api_token API_TOKEN
    ```
+
+   To use a different account file, set `QAIHUB_CLIENT_INI` to its path.
 
 2. Run 2 iterations of the build on the device:
 
@@ -264,9 +267,11 @@ reads. The toolchain is QNN (`--runtime qnn`, the default) or TFLite (`--runtime
 <!-- ste: descriptive -->
 The host gives the hidden state that the device returned after iteration 1 to the job of iteration 2. The time of
 an iteration is the `estimated_inference_time` of the profile of its inference job. The threshold 0.8207 is the
-QNN threshold of the paper. The files of the run above are in `examples/tiny_looped/device/`, with those of
-a TFLite run on the same device: 0.044 ms and 0.046 ms for each iteration, and the same states as QNN. Both
-toolchains ran each operation of this graph on the NPU of the device.
+QNN threshold of the paper, set with QAIRT 2.45. The files of the run above are in
+`examples/tiny_looped/device/`.
+That folder also holds a TFLite run on the same device, at 0.044 ms and 0.046 ms for each iteration. Its states
+are the same as the states of QNN, because both toolchains ran each operation on the NPU. TFLite has no
+threshold yet.
 <!-- ste: end -->
 
 ## In CI

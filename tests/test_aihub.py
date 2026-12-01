@@ -206,6 +206,18 @@ def test_firstlight_imports_without_qai_hub():
     subprocess.run([sys.executable, "-c", code], check=True)
 
 
+def test_check_on_the_recorded_s25_states_of_the_tiny_example(capsys):
+    states = TINY / "device/s25_qnn.npz"
+    code = main(["check", str(SPEC), "-i", str(INPUTS), "--states", str(states), "-t", "0.8207"])
+    out = capsys.readouterr().out.splitlines()
+    assert code == 0
+    assert out == [
+        "pass  cosine 1.0000  threshold 0.8207  margin +0.1793  (iteration 2, 10 inputs)",
+        "iteration 1 cosine 1.0000  lowest input cosine 0.9999 (iteration 2)",
+        "output agreement 1.0000 (iteration 2, all positions)",
+    ]
+
+
 # The device run of the tiny example on AI Hub. Its job ids are in the repository, so the test
 # downloads the outputs of finished jobs and starts no job.
 DEVICE_RUNS = [("qnn", "s25_qnn"), ("tflite", "s25_tflite")]

@@ -99,11 +99,10 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
     device = commands.add_parser(
         "device",
         help="Run a build on a device through Qualcomm AI Hub and write its states.",
-        description="Compile BUILD for the device on Qualcomm AI Hub, run 2 iterations there on "
-        "the inputs, and write the file that check --states reads. Give the time of each "
-        "iteration. The job ids go to OUT.jobs.json: run the same command again after an "
-        "interruption, and it uses the jobs that finished. Set QAIHUB_CLIENT_INI to select an "
-        "AI Hub account file.",
+        description="Compile BUILD for the device on Qualcomm AI Hub. Run 2 iterations on the "
+        "device. Write the file that check --states reads, and give the time of each iteration. "
+        "The job ids go to OUT.jobs.json. If the command stops, run it again: it uses the jobs "
+        "that finished. To use a different AI Hub account file, set QAIHUB_CLIENT_INI.",
     )
     for cmd in (check, calibrate, device):
         cmd.add_argument("spec", help="The spec file of the looped model.")
