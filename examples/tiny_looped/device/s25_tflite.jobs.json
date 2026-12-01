@@ -1,0 +1,12 @@
+{
+ "schema": 1,
+ "qai_hub_version": "0.59.0",
+ "device": "Samsung Galaxy S25",
+ "toolchain": "tflite",
+ "build_sha256": "3d1108845beb1857a4255071a0306b30a97b078c29d589e9e734cc7be9613c03",
+ "feed_sha256": "c0c54a7a0e0ae4da4c10e4d2d5759b81f98d1df52cd871f0899bd76587fa1fd5",
+ "failed": [],
+ "compile": "j5w0rorjp",
+ "iteration_1": "jg97qvqv5",
+ "iteration_2": "jp08xy8e5"
+}

@@ -104,6 +104,20 @@ The final quickstart review round (see In short).
 - `ruff` over the whole repo fails on `plan/experiments/non_looped_check.py` and the example scripts; CI checks only
   `firstlight tests`, as the local gate does.
 
+## AI Hub backend (branch `aihub-backend`, not merged; 2026-12-01)
+- `firstlight device SPEC BUILD --device NAME -i INPUTS -o STATES.npz [--runtime qnn|tflite]`
+  (`firstlight/aihub.py`): one compile job, one inference job per iteration on all inputs, the hidden state passed
+  back through the host; writes the `--states` file and `<out>.jobs.json` (schema 1). The account comes from
+  `QAIHUB_CLIENT_INI`. Time per iteration is `estimated_inference_time` (microseconds) of the inference job's profile.
+- Measured on the Galaxy S25, account acct3, tiny_looped: QNN and TFLite give identical states (every operation on
+  the NPU), cosine 0.999972 after iteration 2, 0.040 to 0.046 ms per iteration against 0.0070 ms on the laptop CPU.
+- Jobs used: 3 compile (jgkwkz0yg lost its id to a JSON bug, since fixed; jgl9qn8eg; j5w0rorjp), 4 inference.
+- Maze (s25_maze_check) not run. The 0.77 is the acct2 fixed-8 chain (`e3_gate_phi_step2.json`, s2_fp32_H 0.769),
+  whose compile id is not in the local records. The acct3 compile `jp1nk97kg` (QAIRT 2.45) still gives a target
+  model, but takes uint8 `z_H`, `z_L`, `puzzle_embedding`; the device run would need input quantization from
+  `io_enc_w8a8rope16.json` and a way to start from a compile id with no local graph. Decision for Steven.
+- The glossary bans "runtime" for the compiler; the flag is `--runtime` as briefed, its help says toolchain.
+
 ## Non-looped experiment: done (results in `plan/experiments/non_looped_check.md`)
 - Outcome 1 by the fixed rule, with four limits: two broken graphs, all faults in the quantized graph (host
   simulation reproduces them), a label rule that misses a chance-level binary classifier, a shrinking margin with depth.

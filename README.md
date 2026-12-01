@@ -213,6 +213,62 @@ If a build fails the check, do these steps:
 3. Make a new build with a different quantizer or a different precision, and do the check again.
 <!-- ste: end -->
 
+## Check on a device
+
+`firstlight device` runs a build on a phone through Qualcomm AI Hub and writes the file that `check --states`
+reads. The toolchain is QNN (`--runtime qnn`, the default) or TFLite (`--runtime tflite`).
+
+<!-- ste: procedural -->
+1. Install the AI Hub client and set your AI Hub account file:
+
+   ```
+   .venv/bin/pip install -e '.[aihub]'
+   export QAIHUB_CLIENT_INI=~/.qai_hub/client.ini
+   ```
+
+2. Run 2 iterations of the build on the device:
+
+   ```
+   .venv/bin/firstlight device examples/tiny_looped/spec.json examples/tiny_looped/step.onnx \
+       -i examples/tiny_looped/inputs.npz -o s25_qnn.npz --device "Samsung Galaxy S25"
+   ```
+
+   The command compiles the build in one AI Hub job. Then it runs one inference job for each iteration. It gives
+   the time of each iteration on the device:
+
+   ```
+   compile job jgl9qn8eg  qnn for Samsung Galaxy S25
+   iteration 1: 0.040 ms on the device  (inference job jpvyn3m7p)
+   iteration 2: 0.043 ms on the device  (inference job jp8dkokz5)
+   ```
+
+3. Do the check on the states of the device:
+
+   ```
+   .venv/bin/firstlight check examples/tiny_looped/spec.json -i examples/tiny_looped/inputs.npz \
+       --states s25_qnn.npz -t 0.8207
+   ```
+
+   The build passes the check (exit code 0):
+
+   ```
+   pass  cosine 1.0000  threshold 0.8207  margin +0.1793  (iteration 2, 10 inputs)
+   iteration 1 cosine 1.0000  lowest input cosine 0.9999 (iteration 2)
+   output agreement 1.0000 (iteration 2, all positions)
+   ```
+
+4. If the command stops before the end, run the same command again. The file `s25_qnn.jobs.json` keeps the
+   id of each AI Hub job. The second run uses the jobs that finished. It starts a job again only if the job failed.
+<!-- ste: end -->
+
+<!-- ste: descriptive -->
+The host gives the hidden state that the device returned after iteration 1 to the job of iteration 2. The time of
+an iteration is the `estimated_inference_time` of the profile of its inference job. The threshold 0.8207 is the
+QNN threshold of the paper. The files of the run above are in `examples/tiny_looped/device/`, with those of
+a TFLite run on the same device: 0.044 ms and 0.046 ms for each iteration, and the same states as QNN. Both
+toolchains ran each operation of this graph on the NPU of the device.
+<!-- ste: end -->
+
 ## In CI
 
 `action.yml` runs the same check in a GitHub workflow and fails the job when the build fails.
