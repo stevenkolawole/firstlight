@@ -135,7 +135,7 @@ def device_run(
     key = {
         "device": device,
         "toolchain": toolchain,
-        "build_sha256": hashlib.sha256(build.read_bytes()).hexdigest(),
+        "build_sha256": _build_digest(build, graph),
         "feed_sha256": _digest(feed),
     }
     record = _load(path, key, str(hub.__version__))
@@ -157,13 +157,24 @@ def device_run(
         metadata = compiled.get_target_model().metadata
         # The keys are members of qai_hub's ModelMetadataKey; their names end the text.
         by_name = {str(k).split(".")[-1]: v for k, v in metadata.items()}
-        record["toolchain_version"] = by_name.get("QAIRT_SDK_VERSION")
+        version = by_name.get("QAIRT_SDK_VERSION")
+        if version is None and toolchain == "qnn":
+            raise RuntimeError(
+                f"The QNN compile job {record['compile']} gives no QAIRT_SDK_VERSION in the "
+                f"metadata of its model: {sorted(by_name)}."
+            )
+        record["toolchain_version"] = version
         _save(path, record)
     shapes = compiled.get_target_shapes()
     kept, answers, ms = [], [], []
     for it in range(1, ITERATIONS + 1):
         ordered = {}
         for name, (_, dtype) in shapes.items():
+            if name not in feed:
+                raise ValueError(
+                    f"The compiled build {build} takes the input {name!r}, which is not a state "
+                    f"or a task input of the spec: {sorted(feed)}."
+                )
             got = {a.dtype for a in feed[name]}
             if got != {np.dtype(dtype)}:
                 raise ValueError(
@@ -204,6 +215,22 @@ def device_run(
         job_ids=ids,
         toolchain_version=record["toolchain_version"],
     )
+
+
+def _build_digest(build: Path, graph: Any) -> str:
+    """Return the sha256 of the graph file and of each external data file that it names."""
+    h = hashlib.sha256(build.read_bytes())
+    locations = {
+        entry.value
+        for t in graph.initializer
+        if t.data_location == t.EXTERNAL
+        for entry in t.external_data
+        if entry.key == "location"
+    }
+    for location in sorted(locations):
+        h.update(location.encode())
+        h.update((build.parent / location).read_bytes())
+    return h.hexdigest()
 
 
 def _digest(feed: dict[str, list[np.ndarray]]) -> str:

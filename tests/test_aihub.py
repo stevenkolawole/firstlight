@@ -137,6 +137,43 @@ def test_device_records_and_prints_the_qairt_version_of_the_compile_job(hub, tmp
     assert record["toolchain_version"] == "2.51.0.260929181845"
 
 
+def test_a_rerun_with_changed_external_weights_does_not_use_the_jobs(hub, tmp_path, capsys):
+    import onnx
+
+    for name, source in (("a", "step.onnx"), ("b", "builds/negated_weights.onnx")):
+        (tmp_path / name).mkdir()
+        model = onnx.load(TINY / source)
+        onnx.save(
+            model,
+            tmp_path / name / "step.onnx",
+            save_as_external_data=True,
+            location="step.onnx.data",
+            size_threshold=0,
+        )
+    build = tmp_path / "a/step.onnx"
+    assert run(tmp_path, build) == 0
+    # Same graph file, other weights: only the external data file changes.
+    assert build.read_bytes() == (tmp_path / "b/step.onnx").read_bytes()
+    shutil.copy(tmp_path / "b/step.onnx.data", tmp_path / "a/step.onnx.data")
+    assert run(tmp_path, build) == 2
+    assert "build_sha256" in capsys.readouterr().err
+    assert len(hub.submits) == 3
+
+
+def test_a_qnn_compile_job_with_no_qairt_version_stops_with_its_id(hub, tmp_path, capsys):
+    hub.metadata = {}
+    assert run(tmp_path) == 2
+    assert "QNN compile job j0 gives no QAIRT_SDK_VERSION" in capsys.readouterr().err
+
+
+def test_device_names_a_compiled_input_that_the_spec_does_not_give(hub, tmp_path, capsys):
+    hub.shapes = {**SHAPES, "mask": ((1, 4), "float32")}
+    assert run(tmp_path) == 2
+    err = capsys.readouterr().err
+    assert "takes the input 'mask', which is not a state or a task input" in err
+    assert "step.onnx" in err and "['h', 'x']" in err
+
+
 def test_device_says_when_ai_hub_gives_no_toolchain_version(hub, tmp_path, capsys):
     hub.metadata = {}  # a TFLite compile job gives no metadata
     assert run(tmp_path, toolchain="tflite") == 0
