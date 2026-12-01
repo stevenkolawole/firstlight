@@ -54,7 +54,8 @@ class FakeJob:
     def get_target_model(self) -> types.SimpleNamespace:
         hub = self.hub
         specs = {k: [Tensor(k, *v) for k, v in m.items()] for k, m in (("in", hub.in_spec),)}
-        outs = {"graph": [Tensor(k, *v) for k, v in hub.out_spec.items()]}
+        reported = hub.out_spec if hub.report_out_spec else {}
+        outs = {"graph": [Tensor(k, *v) for k, v in reported.items()]}
         return types.SimpleNamespace(
             metadata=hub.metadata, input_spec={"graph": specs["in"]}, output_spec=outs
         )
@@ -82,6 +83,7 @@ class FakeHub(types.ModuleType):
         # name: (dtype, scale, zero point) of each tensor that the compiled model quantizes.
         self.in_spec: dict[str, tuple] = {}
         self.out_spec: dict[str, tuple] = {}
+        self.report_out_spec = True
         self.metadata = {"ModelMetadataKey.QAIRT_SDK_VERSION": "2.51.0.260929181845"}
 
     def Device(self, name: str) -> str:
@@ -250,6 +252,62 @@ def test_device_uses_a_recorded_compile_job_in_place_of_a_compile(hub, tmp_path)
     assert hub.submits == ["inference", "inference"]
     assert result.job_ids[0] == "jdone"
     assert json.loads(result.jobs.read_text())["compile_job"] == "jdone"
+
+
+def test_a_run_without_a_given_compile_job_records_none(hub, tmp_path):
+    assert run(tmp_path) == 0
+    assert json.loads(jobs_path(tmp_path / "s25.npz").read_text())["compile_job"] is None
+
+
+def test_a_given_compile_job_that_failed_stops_the_run_and_compiles_nothing(hub, tmp_path):
+    hub.jobs["jbad"] = FakeJob(hub, "jbad", fails=True)
+    with np.load(INPUTS) as z, pytest.raises(RuntimeError, match="compile job jbad did not"):
+        device_run(
+            Spec.load(SPEC),
+            TINY / "step.onnx",
+            "Samsung Galaxy S25",
+            dict(z),
+            tmp_path / "s.npz",
+            compile_job="jbad",
+        )
+    assert hub.submits == []
+
+
+def test_an_integer_state_output_with_no_scale_is_named(hub, tmp_path, capsys):
+    hub.out_spec = {"output_0": ("uint8", STEP, 127.0)}
+    hub.report_out_spec = False  # the device gives uint8 codes, the model reports no scale
+    assert run(tmp_path) == 2
+    assert "state output 'h_out' as uint8, but the compiled model gives no scale" in (
+        capsys.readouterr().err
+    )
+
+
+# Hand-computed: q = clip(round(x / scale) + zero point), and back x = (q - zero point) * scale.
+QUANT_CASES = [
+    # x, scale, zero point, dtype, q, x from q
+    (
+        [0.0, 0.1, -0.1, 10.0, -10.0],
+        0.05,
+        128.0,
+        "uint8",
+        [128, 130, 126, 255, 0],
+        [0.0, 0.1, -0.1, 6.35, -6.4],
+    ),
+    ([0.1, -10.0, 0.26], 0.05, 0.0, "int8", [2, -128, 5], [0.1, -6.4, 0.25]),
+    ([0.1, -10.0, 0.26], 0.05, None, "int8", [2, -128, 5], [0.1, -6.4, 0.25]),
+]
+
+
+@pytest.mark.parametrize("x,scale,zero,dtype,q,back", QUANT_CASES)
+def test_quantize_and_dequantize_give_hand_computed_values(x, scale, zero, dtype, q, back):
+    from firstlight.aihub import _dequantize, _quantize
+
+    tensor = Tensor("t", dtype, scale, zero)
+    got = _quantize(np.array(x, np.float32), tensor, "t", np.dtype(dtype))
+    assert got.dtype == np.dtype(dtype) and got.tolist() == q
+    again = _dequantize(got, tensor, "t", True)
+    assert again.dtype == np.float32
+    np.testing.assert_allclose(again, back, atol=1e-6)
 
 
 def test_device_says_when_ai_hub_gives_no_toolchain_version(hub, tmp_path, capsys):
