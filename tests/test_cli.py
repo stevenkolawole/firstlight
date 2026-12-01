@@ -571,3 +571,38 @@ def test_calibrate_gives_the_check_command_with_both_thresholds(tmp_path, capsys
     assert code == 0 and command[:2] == ["firstlight", "check"]
     assert command[command.index("--agreement") + 1] == "0.7500"
     assert main(["check", command[2], str(build), *command[4:]]) == 0
+
+
+def device_file(tmp_path: Path, spec: Path, build: Path, inputs: Path, iterations: int) -> str:
+    """Write the states and the answers of a run of ``build`` as a device would give them."""
+    import dataclasses
+
+    from firstlight import Spec, host_run
+
+    s = dataclasses.replace(Spec.load(spec), graph=build, limit=2)
+    run_ = host_run(s, {"x": np.load(inputs)["x"]})
+    path = tmp_path / "device.npz"
+    np.savez(
+        path,
+        iteration_1=run_.states[0],
+        iteration_2=run_.states[1],
+        predictions=run_.predictions[:iterations],
+    )
+    return str(path)
+
+
+def test_check_with_states_and_predictions_gives_and_applies_the_output_agreement(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    states = device_file(tmp_path, spec, build, inputs, 2)
+    argv = ["check", str(spec), "--states", states, "-i", str(inputs), "-t", "0.9"]
+    code, out, _ = run([*argv, "--agreement", "0.9"], capsys)
+    assert code == 1 and out.splitlines()[0].endswith("fails on: output agreement")
+    assert "output agreement 0.7500 (iteration 2, all positions)" in out
+
+
+def test_check_names_a_predictions_array_of_another_shape(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    states = device_file(tmp_path, spec, build, inputs, 1)
+    argv = ["check", str(spec), "--states", states, "-i", str(inputs), "-t", "0.9"]
+    code, _, err = run(argv, capsys)
+    assert code == 2 and "'predictions'" in err and "(1, 4)" in err

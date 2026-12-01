@@ -188,7 +188,9 @@ cosine is below the threshold. It also fails when you give `--agreement A` and i
 To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
 `iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch
 axis. For the DeepThinking example, each array has the shape (10, 128, 72, 72). With `--states`, FirstLight does
-not run the build. `calibrate` also takes `--states` with one file for each build.
+not run the build. `calibrate` also takes `--states` with one file for each build. To get the output agreement
+of states from a device, also put the array `predictions` in the file: the answers of the build after iterations
+1 and 2, with the shape (2, N, ...) of the answers of the reference.
 
 With `--answers FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
 The file holds one array: the correct answer of each input, with the inputs on axis 0. For a model that gives one

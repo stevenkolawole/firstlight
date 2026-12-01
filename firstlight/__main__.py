@@ -115,7 +115,8 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
     check.add_argument(
         "--states",
         help="An .npz file with the check state of the build after iterations 1 and 2, made on a "
-        "device: arrays iteration_1 and iteration_2. With it, the build is not run.",
+        "device: arrays iteration_1 and iteration_2, and optionally predictions, the answers "
+        "after iterations 1 and 2 for the output agreement. With it, the build is not run.",
     )
     calibrate.add_argument("build", nargs="*", help="The ONNX graph of a correct build.")
     calibrate.add_argument(
@@ -131,8 +132,14 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
     return parser, {"check": check, "calibrate": calibrate, "replay": commands.choices["replay"]}
 
 
-def _read_states(path: str, reference: np.ndarray) -> np.ndarray:
-    """Return the states of a build from a file, in the shape of the reference's (2, N, ...)."""
+def _read_states(
+    path: str, reference: np.ndarray, answers: np.ndarray | None
+) -> tuple[np.ndarray, np.ndarray | None]:
+    """Return the states of a build from a file, in the shape of the reference's (2, N, ...).
+
+    Also return the build's answers after iterations 1 and 2 from the optional array
+    ``predictions``, in the shape of the reference's first two, or None when the file has none.
+    """
     with np.load(path) as z:
         out = []
         for k, want in (("iteration_1", reference[0]), ("iteration_2", reference[1])):
@@ -142,7 +149,18 @@ def _read_states(path: str, reference: np.ndarray) -> np.ndarray:
                     f"has {want.shape}: N inputs and the check state with no batch axis."
                 )
             out.append(z[k])
-    return np.array(out)
+        if "predictions" not in z.files:
+            return np.array(out), None
+        if answers is None:
+            raise ValueError(
+                f"{path} has the array 'predictions', but the graph gives no output 'logits'."
+            )
+        if z["predictions"].shape != answers[:2].shape:
+            raise ValueError(
+                f"The array 'predictions' in {path} has the shape {z['predictions'].shape}, but "
+                f"the reference's answers after iterations 1 and 2 have {answers[:2].shape}."
+            )
+        return np.array(out), z["predictions"]
 
 
 def _scores(states: np.ndarray, reference: np.ndarray) -> tuple[float, str]:
@@ -257,7 +275,8 @@ def main(argv: list[str] | None = None) -> int:
             spec = dataclasses.replace(spec, limit=2)
         reference = host_run(spec, inputs, answers)
         runs = [host_run(dataclasses.replace(spec, graph=Path(b)), inputs, answers) for b in builds]
-        states = [r.states for r in runs] + [_read_states(f, reference.states) for f in files]
+        read = [_read_states(f, reference.states, reference.predictions) for f in files]
+        states = [r.states for r in runs] + [r[0] for r in read]
         scores = [_scores(s, reference.states) for s in states]
         for (score, _), source in zip(scores, [*builds, *files]):
             if not math.isfinite(score):
@@ -265,12 +284,12 @@ def main(argv: list[str] | None = None) -> int:
                     f"The cosine of {source} is {score}: its hidden state holds a value that is "
                     "not finite (nan or inf)."
                 )
-        predictions = [r.predictions for r in runs] + [None] * len(files)
+        predictions = [r.predictions for r in runs] + [r[1] for r in read]
         agreements = [_agreement(reference.predictions, p) for p in predictions]
         if getattr(args, "agreement", None) is not None and agreements[0] is None:
             raise ValueError(
-                "--agreement needs the answers of the build: run the build (not --states) with "
-                "a graph that gives the output 'logits'."
+                "--agreement needs the answers of the build: run the build with a graph that "
+                "gives the output 'logits', or give the array 'predictions' in --states."
             )
     except Exception as error:
         print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
@@ -370,7 +389,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{'fail' if fails else 'pass'}  {first}{why}")
     print(line)
     if agreement is None:
-        print("output agreement not available (no answers from a run of the build: no 'logits')")
+        print(
+            "output agreement not available (no answers of the build: no 'logits', or no "
+            "'predictions' in --states)"
+        )
     else:
         agree = f"output agreement {agreement:.4f} (iteration 2, all positions)"
         if agree_at is not None:
