@@ -606,3 +606,14 @@ def test_check_names_a_predictions_array_of_another_shape(tmp_path, capsys):
     argv = ["check", str(spec), "--states", states, "-i", str(inputs), "-t", "0.9"]
     code, _, err = run(argv, capsys)
     assert code == 2 and "'predictions'" in err and "(1, 4)" in err
+
+
+def test_calibrate_says_why_it_gives_no_agreement_threshold(tmp_path, capsys):
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    device = np.load(device_file(tmp_path, spec, build, inputs, 2))
+    bare = tmp_path / "bare.npz"
+    np.savez(bare, iteration_1=device["iteration_1"], iteration_2=device["iteration_2"])
+    argv = ["calibrate", str(spec), str(build), "--states", str(bare), "-i", str(inputs)]
+    code, out, err = run(argv, capsys)
+    assert code == 0 and "--agreement" not in out
+    assert "1 of the 2 correct builds give no answers" in err

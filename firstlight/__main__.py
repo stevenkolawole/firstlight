@@ -326,6 +326,11 @@ def main(argv: list[str] | None = None) -> int:
         high, count = max(kept), len(kept)
         warnings = []
         command = f"firstlight check {args.spec} BUILD -i {args.inputs}"
+        if None in agreed and any(a is not None for a in agreed):
+            warnings.append(
+                f"no output agreement threshold: {agreed.count(None)} of the {count} correct "
+                "builds give no answers (a --states file without the array predictions)."
+            )
         if None not in agreed:
             a_low, a_high = min(agreed), max(agreed)
             # Rounded down, as the threshold below.

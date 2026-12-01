@@ -43,3 +43,12 @@ def test_replay_prints_the_misses_of_the_targets(capsys):
     # tables/check.tex (2 of 16 at iteration 1).
     assert rows["host simulation"][0] == (30, 46)
     assert rows["hidden state, iteration 1"][1] == (2, 16)
+
+
+def test_the_thresholds_come_from_the_builds_that_the_readme_counts():
+    from firstlight.replay import LABEL, _read
+
+    first = _read("phone_first_set.json")["builds"]
+    l40s = [r for r in _read("gpu_builds.json")["rows"] if r.get("verdict") and r["gpu"] == "l40s"]
+    assert sum(LABEL[b["label"]] == "correct" for b in first) == 65
+    assert sum(LABEL[r["verdict"]] == "correct" for r in l40s) == 29
