@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from packaging.version import Version
 
 from firstlight import Spec
 from firstlight.__main__ import main
@@ -55,7 +56,8 @@ class FakeHub(types.ModuleType):
 
     def __init__(self, names: str = "numbered") -> None:
         super().__init__("qai_hub")
-        self.__version__ = "0.59.0"
+        # qai_hub 0.59.0 gives its version as a packaging Version, which json cannot write.
+        self.__version__ = Version("0.59.0")
         self.jobs: dict[str, FakeJob] = {}
         self.submits: list[str] = []
         self.feeds: list[dict] = []

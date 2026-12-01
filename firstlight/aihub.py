@@ -134,7 +134,7 @@ def device_run(
         "build_sha256": hashlib.sha256(build.read_bytes()).hexdigest(),
         "feed_sha256": _digest(feed),
     }
-    record = _load(path, key, hub.__version__)
+    record = _load(path, key, str(hub.__version__))
     target = TOOLCHAINS[toolchain]
     target_device = hub.Device(device)
     compiled = _finished(
