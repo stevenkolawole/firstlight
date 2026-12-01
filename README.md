@@ -100,6 +100,7 @@ only if you measure the accuracy with `--answers`. The check needs the first fiv
 | `halt` | Optional. The output that halts an input when it is more than 0, or `null`. |
 | `limit` | Optional. The maximum number of iterations, at least 2. `--answers` needs it. |
 | `classes_axis` | Optional. The axis of `logits` that holds the classes (default -1; 1 for DeepThinking). |
+| `thresholds` | Written by `calibrate`: `cosine` and, when the graph gives `logits`, `agreement`. |
 
 <!-- ste: descriptive -->
 The build is a second ONNX graph with the same tensor names. FirstLight gives the inputs to each graph one at a
@@ -137,9 +138,14 @@ h_out = tanh(W h + U x), with a correct build, a broken build and the script tha
    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...] --answers ANSWERS.npz
    ```
 
-3. Use the command on the `check with:` line to do the check on a build. Replace `BUILD` with the build. The
-   command gives the threshold with `-t` and, when the graph gives `logits`, the output agreement threshold
-   with `--agreement`.
+3. Do the check on a build:
+
+   ```
+   firstlight check SPEC BUILD
+   ```
+
+   `calibrate` writes the thresholds into the spec file, and `check` reads them from it. The `check with:` line
+   of `calibrate` gives the same check with the thresholds as flags.
 4. Do the check on correct builds that you kept out of the calibration. Make sure that each of them passes.
 <!-- ste: end -->
 
@@ -168,7 +174,7 @@ cosine 0.9984  agreement 0.9897  accuracy 10 of 10  correct  builds/w8a8_ort.onn
 cosine 0.0558  agreement 0.1749  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
 left out  builds/w8a8_sym.onnx  (broken: accuracy 0 of 10, below 95% of the reference's 10 of 10)
 agreement threshold 0.9897  (builds: 1; lowest 0.989738, highest 0.989738; iteration 2, 10 inputs)
-threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)
+threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)  written to spec.json
 check with: firstlight check spec.json BUILD -i inputs.npz --agreement 0.9897 -t 0.9984
 warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
 warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
@@ -181,9 +187,11 @@ versions, and they are not thresholds for another model.
 ### The check
 
 <!-- ste: descriptive -->
-`firstlight check` needs a threshold. Without `-t`, it stops with exit code 2 and gives the `calibrate` command
-that sets the threshold. FirstLight has no default threshold for your model. A build fails the check when its
-cosine is below the threshold. It also fails when you give `--agreement A` and its output agreement is below A.
+`firstlight check` needs a threshold. It uses `-t` if you give it, and the `thresholds` of the spec if not.
+Without both, it stops with exit code 2 and gives the `calibrate` command that sets the threshold. FirstLight has
+no default threshold for your model. A build fails the check when its cosine is below the threshold. It also
+fails when its output agreement is below the agreement threshold: `--agreement A`, or the one in the spec when
+both runs give answers. Without `-i`, `check`, `calibrate` and `device` read `inputs.npz` next to the spec.
 
 To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
 `iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch

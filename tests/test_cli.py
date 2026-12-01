@@ -8,6 +8,7 @@ import numpy as np
 import onnx
 import pytest
 
+from firstlight import Spec
 from firstlight.__main__ import main
 
 EXAMPLE = Path(__file__).parents[1] / "examples/deepthinking_maze"
@@ -126,6 +127,16 @@ def test_the_deepthinking_example_holds_a_solution_for_each_input():
     with np.load(EXAMPLE / "inputs.npz") as x, np.load(EXAMPLE / "answers.npz") as y:
         assert y["answers"].shape == (len(x["x"]), 72, 72)
         assert set(np.unique(y["answers"])) == {-1, 0, 1}
+
+
+def spec_copy(folder: Path, tmp_path: Path) -> str:
+    """Copy the spec of an example to tmp_path with absolute paths, as calibrate writes to it."""
+    import json
+
+    raw = json.loads((folder / "spec.json").read_text())
+    raw["graph"], raw["start"] = str(folder / raw["graph"]), str(folder / raw["start"])
+    (tmp_path / "spec.json").write_text(json.dumps(raw))
+    return str(tmp_path / "spec.json")
 
 
 def run(argv: list[str], capsys) -> tuple[int, str, str]:
@@ -269,24 +280,24 @@ def test_calibrate_gives_exit_code_2_on_a_missing_build(tmp_path, capsys):
 
 
 @pytest.mark.skipif(not EXAMPLE.exists(), reason="the DeepThinking example is not on this machine")
-def test_calibrate_on_the_two_correct_deepthinking_builds(capsys):
+def test_calibrate_on_the_two_correct_deepthinking_builds(tmp_path, capsys):
     builds = [str(EXAMPLE / "step.onnx"), str(EXAMPLE / "builds/w8a8_ort.onnx")]
-    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    argv = ["calibrate", spec_copy(EXAMPLE, tmp_path), "-i", str(EXAMPLE / "inputs.npz"), *builds]
     code, out, _ = run(argv, capsys)
     assert code == 0 and out.splitlines()[-2].startswith("threshold 0.9984")
 
 
-def test_calibrate_does_not_warn_when_correct_builds_agree_on_every_position(capsys):
+def test_calibrate_does_not_warn_when_correct_builds_agree_on_every_position(tmp_path, capsys):
     builds = [str(EXAMPLE / "step.onnx")] * 2
-    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    argv = ["calibrate", spec_copy(EXAMPLE, tmp_path), "-i", str(EXAMPLE / "inputs.npz"), *builds]
     code, out, err = run(argv, capsys)
     assert code == 0 and "agreement threshold 1.0000" in out
     assert "output agreements lie within" not in err
 
 
-def test_calibrate_warns_when_the_lowest_output_agreement_is_low(capsys):
+def test_calibrate_warns_when_the_lowest_output_agreement_is_low(tmp_path, capsys):
     builds = [str(EXAMPLE / "step.onnx"), str(EXAMPLE / "builds/w8a8_sym.onnx")]
-    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    argv = ["calibrate", spec_copy(EXAMPLE, tmp_path), "-i", str(EXAMPLE / "inputs.npz"), *builds]
     code, _, err = run(argv, capsys)
     assert code == 0 and "the lowest output agreement, 0.17" in err
 
@@ -357,9 +368,9 @@ def test_calibrate_warns_when_a_build_is_far_from_fp32(tmp_path, capsys):
     assert "fewer than" not in err and "lie within" not in err
 
 
-def test_the_threshold_that_calibrate_prints_passes_the_builds_it_came_from(capsys):
+def test_the_threshold_that_calibrate_prints_passes_the_builds_it_came_from(tmp_path, capsys):
     build = str(TINY / "builds/fp16_weights.onnx")
-    argv = [str(TINY / "spec.json"), build, "-i", str(TINY / "inputs.npz")]
+    argv = [spec_copy(TINY, tmp_path), build, "-i", str(TINY / "inputs.npz")]
     _, out, _ = run(["calibrate", *argv], capsys)
     threshold = out.splitlines()[-2].split()[1]
     assert main(["check", *argv, "-t", threshold]) == 0
@@ -464,11 +475,11 @@ def test_calibrate_refuses_answers_with_states(tmp_path):
 
 @pytest.mark.slow
 @pytest.mark.skipif(not EXAMPLE.exists(), reason="the DeepThinking example is not on this machine")
-def test_calibrate_with_answers_on_the_deepthinking_example(capsys):
+def test_calibrate_with_answers_on_the_deepthinking_example(tmp_path, capsys):
     builds = [
         str(EXAMPLE / b) for b in ("step.onnx", "builds/w8a8_ort.onnx", "builds/w8a8_sym.onnx")
     ]
-    argv = ["calibrate", str(EXAMPLE / "spec.json"), "-i", str(EXAMPLE / "inputs.npz"), *builds]
+    argv = ["calibrate", spec_copy(EXAMPLE, tmp_path), "-i", str(EXAMPLE / "inputs.npz"), *builds]
     code, out, _ = run([*argv, "--answers", str(EXAMPLE / "answers.npz")], capsys)
     assert code == 0 and f"left out  {builds[2]}  (broken: accuracy 0 of 10" in out
     assert out.splitlines()[-2].startswith("threshold 0.9984")
@@ -617,3 +628,18 @@ def test_calibrate_says_why_it_gives_no_agreement_threshold(tmp_path, capsys):
     code, out, err = run(argv, capsys)
     assert code == 0 and "--agreement" not in out
     assert "1 of the 2 correct builds give no answers" in err
+
+
+def test_calibrate_writes_both_thresholds_and_check_applies_them_with_no_flags(tmp_path, capsys):
+    spec, build, _, _ = head_case(tmp_path, [1, 1, 1, -1])
+    code, _, _ = run(["calibrate", str(spec), str(tmp_path / "step.onnx")], capsys)
+    assert code == 0 and set(Spec.load(spec).thresholds) == {"cosine", "agreement"}
+    code, out, _ = run(["check", str(spec), str(build)], capsys)
+    assert code == 1 and out.splitlines()[0].endswith("fails on: output agreement")
+
+
+def test_flags_override_the_thresholds_in_the_spec(tmp_path, capsys):
+    spec, build, _, _ = head_case(tmp_path, [1, 1, 1, -1])
+    run(["calibrate", str(spec), str(tmp_path / "step.onnx")], capsys)
+    code, out, _ = run(["check", str(spec), str(build), "-t", "0.5", "--agreement", "0.5"], capsys)
+    assert code == 0 and "threshold 0.5000" in out.splitlines()[0]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import json
 import math
 import sys
 from pathlib import Path
@@ -106,7 +107,11 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
     )
     for cmd in (check, calibrate, device):
         cmd.add_argument("spec", help="The spec file of the looped model.")
-        cmd.add_argument("-i", "--inputs", required=True, help="An .npz file: one array per input.")
+        cmd.add_argument(
+            "-i",
+            "--inputs",
+            help="An .npz file: one array per input. The default is inputs.npz next to SPEC.",
+        )
     device.add_argument("build", help="The ONNX graph of one iteration to compile.")
     device.add_argument(
         "--device", required=True, help='The device name on AI Hub, e.g. "Samsung Galaxy S25".'
@@ -255,7 +260,8 @@ def _device(args: argparse.Namespace) -> int:
         tool = f"{args.toolchain} {version}"
         print(f"iteration {it}: {ms:.3f} ms on the device, {tool}  (inference job {job})")
     print(f"wrote {run.states} and {run.jobs}")
-    print(f"check with: firstlight check {args.spec} -i {args.inputs} --states {run.states} -t T")
+    flag = "" if spec.thresholds else " -t T"
+    print(f"check with: firstlight check {args.spec} -i {args.inputs} --states {run.states}{flag}")
     return 0
 
 
@@ -284,6 +290,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     # parse_args on Python 3.10 drops an optional BUILD that comes after -i; this does not.
     args = cmd.parse_intermixed_args(argv[1:])
+    if args.inputs is None:
+        args.inputs = str(Path(args.spec).parent / "inputs.npz")
     if name == "device":
         return _device(args)
     answer_file = getattr(args, "answers", None)
@@ -293,14 +301,6 @@ def main(argv: list[str] | None = None) -> int:
         cmd.error("--answers needs a build to run; --states gives no answers")
     if name == "calibrate" and not (args.build or args.states):
         cmd.error("give at least one BUILD or --states file")
-    if name == "check" and args.threshold is None:
-        print(
-            "error: no threshold. Set the threshold with calibrate on builds that you know are "
-            f"correct:\n  firstlight calibrate {args.spec} -i {args.inputs} BUILD [BUILD ...] "
-            "--answers ANSWERS.npz\nThen give the value on its 'threshold' line to check -t.",
-            file=sys.stderr,
-        )
-        return 2
     builds = args.build if name == "calibrate" else [args.build] if args.build else []
     files = args.states if name == "calibrate" else [args.states] if args.states else []
 
@@ -314,6 +314,19 @@ def main(argv: list[str] | None = None) -> int:
     # ONNX Runtime 1.23.2's load errors are not subclasses of RuntimeError, so the catch is wide.
     try:
         spec = Spec.load(args.spec)
+        if name == "check":
+            stored = spec.thresholds or {}
+            if args.threshold is None:
+                args.threshold = stored.get("cosine")
+            if args.threshold is None:
+                raise ValueError(
+                    f"The spec {args.spec} has no threshold and no -t is given. Set the "
+                    "threshold with calibrate on builds that you know are correct:\n  "
+                    f"firstlight calibrate {args.spec} -i {args.inputs} BUILD [BUILD ...] "
+                    "--answers ANSWERS.npz"
+                )
+            # The stored agreement threshold applies only when both runs give answers.
+            stored_agreement = None if args.agreement is not None else stored.get("agreement")
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
         answers = None
@@ -400,9 +413,18 @@ def main(argv: list[str] | None = None) -> int:
                 )
         # Rounded down, so that the printed threshold passes every build it came from.
         threshold = math.floor(low * 1e4) / 1e4
+        raw = json.loads(Path(args.spec).read_text())
+        raw["thresholds"] = {"cosine": threshold}
+        if None not in agreed:
+            raw["thresholds"]["agreement"] = a_threshold
+        try:
+            Path(args.spec).write_text(json.dumps(raw, indent=1) + "\n")
+        except OSError as error:
+            print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
+            return 2
         print(
             f"threshold {threshold:.4f}  (builds: {count}; lowest {low:.6f}, "
-            f"highest {high:.6f}; iteration 2, {n} inputs)"
+            f"highest {high:.6f}; iteration 2, {n} inputs)  written to {args.spec}"
         )
         print(f"check with: {command} -t {threshold:.4f}")
         risk = (
@@ -428,6 +450,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     score, line = scores[0]
     agreement, agree_at = agreements[0], args.agreement
+    if agree_at is None and agreement is not None:
+        agree_at = stored_agreement
     fails, label = [], None
     if not check(score, args.threshold).passed:
         fails.append("cosine")
