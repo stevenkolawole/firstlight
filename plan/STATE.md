@@ -112,10 +112,14 @@ The final quickstart review round (see In short).
 - Measured on the Galaxy S25, account acct3, tiny_looped: QNN and TFLite give identical states (every operation on
   the NPU), cosine 0.999972 after iteration 2, 0.040 to 0.046 ms per iteration against 0.0070 ms on the laptop CPU.
 - Jobs used: 3 compile (jgkwkz0yg lost its id to a JSON bug, since fixed; jgl9qn8eg; j5w0rorjp), 4 inference.
-- Maze (s25_maze_check) not run. The 0.77 is the acct2 fixed-8 chain (`e3_gate_phi_step2.json`, s2_fp32_H 0.769),
-  whose compile id is not in the local records. The acct3 compile `jp1nk97kg` (QAIRT 2.45) still gives a target
-  model, but takes uint8 `z_H`, `z_L`, `puzzle_embedding`; the device run would need input quantization from
-  `io_enc_w8a8rope16.json` and a way to start from a compile id with no local graph. Decision for Steven.
+- s25_maze_check reproduced (branch `aihub-int-inputs`, 2026-12-01). The device run now quantizes a float feed for
+  an integer input with the scale and zero point of the compiled model's `input_spec`, and dequantizes integer
+  outputs with `output_spec`; for jp1nk97kg these equal the research `io_enc_w8a8rope16.json`. `device_run` takes
+  `compile_job=` to use a finished compile (library only, no flag). Run: `plan/experiments/s25_maze_check.py`
+  (host, device, check), acct3, Galaxy S25, 50 mazes, `stepc_H1.onnx` as the fp32 host graph (host run 46 s).
+  Inference j571164v5 and jprmm977g on compile jp1nk97kg (QAIRT 2.45.0.260326154327): cosine 0.8204 after
+  iteration 1 and 0.7685 after iteration 2 (recorded on the acct2 chain: 0.820 and 0.769); fail at 0.8207; output
+  agreement 0.8864. Time per iteration 17.595 and 18.145 ms (recorded profile job: 17.753 ms).
 - The flag is `--toolchain qnn|tflite` (glossary term). The job file records the QAIRT version from the compiled
   model's metadata (jgl9qn8eg: 2.51.0.260929181845); AI Hub gives no version for a TFLite compile (null).
 

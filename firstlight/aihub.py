@@ -65,6 +65,7 @@ def device_run(
     inputs: dict[str, np.ndarray],
     out: str | Path,
     toolchain: str = "qnn",
+    compile_job: str | None = None,
 ) -> DeviceRun:
     """Compile ``build`` on AI Hub, run 2 iterations on ``device``, and write the states.
 
@@ -72,6 +73,10 @@ def device_run(
     the device returned after iteration 1 to the job of iteration 2. The job ids go to
     ``<out stem>.jobs.json`` when each job starts, so a second call with the same arguments
     uses the jobs that finished and starts only the others. A job that failed starts again.
+
+    When the compiled build takes an input as an integer type with a scale and a zero point, the
+    float feed is quantized with them. An integer output with a scale is dequantized, so the
+    states are float32 in the units of the host run.
 
     Parameters
     ----------
@@ -89,6 +94,9 @@ def device_run(
         ``logits``.
     toolchain : str
         A key of ``TOOLCHAINS``.
+    compile_job : str | None
+        The id of a finished compile job to use in place of a compile of ``build``. Then
+        ``build`` gives only the names and the order of the outputs.
 
     Returns
     -------
@@ -137,8 +145,11 @@ def device_run(
         "toolchain": toolchain,
         "build_sha256": _build_digest(build, graph),
         "feed_sha256": _digest(feed),
+        "compile_job": compile_job,
     }
     record = _load(path, key, str(hub.__version__))
+    if compile_job is not None and "compile" not in record:
+        record["compile"] = compile_job
     target = TOOLCHAINS[toolchain]
     target_device = hub.Device(device)
     compiled = _finished(
@@ -146,11 +157,15 @@ def device_run(
         record,
         path,
         "compile",
-        lambda: hub.submit_compile_job(
-            model=str(build),
-            device=target_device,
-            options=f"--target_runtime {target}",
-            name=f"firstlight_{build.stem}_{target}",
+        lambda: (
+            _given_failed(compile_job)
+            if compile_job is not None
+            else hub.submit_compile_job(
+                model=str(build),
+                device=target_device,
+                options=f"--target_runtime {target}",
+                name=f"firstlight_{build.stem}_{target}",
+            )
         ),
     )
     if "toolchain_version" not in record:
@@ -166,6 +181,8 @@ def device_run(
         record["toolchain_version"] = version
         _save(path, record)
     shapes = compiled.get_target_shapes()
+    model = compiled.get_target_model()
+    in_specs, out_specs = _tensor_specs(model.input_spec), _tensor_specs(model.output_spec)
     kept, answers, ms = [], [], []
     for it in range(1, ITERATIONS + 1):
         ordered = {}
@@ -175,26 +192,40 @@ def device_run(
                     f"The compiled build {build} takes the input {name!r}, which is not a state "
                     f"or a task input of the spec: {sorted(feed)}."
                 )
-            got = {a.dtype for a in feed[name]}
+            given = feed[name]
+            want = np.dtype(dtype)
+            if want.kind in "iu" and all(a.dtype.kind == "f" for a in given):
+                given = [_quantize(a, in_specs.get(name), name, want) for a in given]
+            got = {a.dtype for a in given}
             if got != {np.dtype(dtype)}:
                 raise ValueError(
                     f"The compiled build takes {name!r} as {dtype}, but the feed of iteration "
                     f"{it} gives {sorted(map(str, got))}."
                 )
-            ordered[name] = feed[name]
+            ordered[name] = given
         job = _finished(
             hub,
             record,
             path,
             f"iteration_{it}",
             lambda ordered=ordered, it=it: hub.submit_inference_job(
-                model=compiled.get_target_model(),
+                model=model,
                 device=target_device,
                 inputs=ordered,
                 name=f"firstlight_{build.stem}_{target}_iteration_{it}",
             ),
         )
         given = _named(job.download_output_data(), names, n)
+        states_out = {f"{s}_out" for s in spec.states}
+        given = {
+            name: [
+                _dequantize(
+                    x, out_specs.get(name, out_specs.get(f"output_{k}")), name, name in states_out
+                )
+                for x in given[name]
+            ]
+            for k, name in enumerate(names)
+        }
         state = {s: [x.astype(np.float32) for x in given[f"{s}_out"]] for s in spec.states}
         kept.append(np.stack([x[0] for x in state[spec.check_state]]))
         if "logits" in given:
@@ -214,6 +245,69 @@ def device_run(
         ms_per_iteration=tuple(ms),
         job_ids=ids,
         toolchain_version=record["toolchain_version"],
+    )
+
+
+def _tensor_specs(spec: dict[Any, list[Any]]) -> dict[str, Any]:
+    """Return the tensor specs of a compiled model by tensor name, from all of its graphs."""
+    return {t.name: t for tensors in spec.values() for t in tensors}
+
+
+def _quantize(x: np.ndarray, tensor: Any, name: str, dtype: np.dtype) -> np.ndarray:
+    """Return ``x`` on the integer grid of ``tensor``: round(x / scale) + zero point, clipped.
+
+    A zero point that the compiled model does not give is 0.
+
+    Raises
+    ------
+    ValueError
+        If the compiled model gives no scale for the input ``name``.
+    """
+    if tensor is None or tensor.scale is None:
+        raise ValueError(
+            f"The compiled build takes {name!r} as {dtype}, but gives no scale and zero point "
+            "for it, so the float feed cannot be quantized."
+        )
+    info = np.iinfo(dtype)
+    q = np.round(x / tensor.scale) + (tensor.zero_point or 0)
+    return np.clip(q, info.min, info.max).astype(dtype)
+
+
+def _dequantize(x: np.ndarray, tensor: Any, name: str, state: bool) -> np.ndarray:
+    """Return an integer output with a scale as (x - zero point) * scale, else ``x`` unchanged.
+
+    A zero point that the compiled model does not give is 0.
+
+    Raises
+    ------
+    ValueError
+        If ``name`` is an output of the hidden state, is an integer type, and has no scale: its
+        raw integers are not in the units of the host run.
+    """
+    if x.dtype.kind not in "iu":
+        return x
+    if tensor is None or tensor.scale is None:
+        if state:
+            raise ValueError(
+                f"The device gave the state output {name!r} as {x.dtype}, but the compiled "
+                "model gives no scale for it, so it cannot be dequantized."
+            )
+        return x
+    zero = tensor.zero_point or 0
+    return ((x.astype(np.float32) - zero) * tensor.scale).astype(np.float32)
+
+
+def _given_failed(job_id: str) -> Any:
+    """Stop the run: the compile job that the caller gave did not succeed.
+
+    Raises
+    ------
+    RuntimeError
+        Always, with the id of the job.
+    """
+    raise RuntimeError(
+        f"The compile job {job_id} did not succeed. The device run does not compile the build "
+        "in its place."
     )
 
 
