@@ -1,12 +1,19 @@
 # FirstLight
 
-A quantized or compiled build can run without an error and compute wrong answers. Of 280 builds of looped models
-(models that apply one block again and again to a hidden state, such as TRM and DeepThinking), 94 did, under every
-toolchain checked: QNN, TensorRT and ONNX Runtime. FirstLight finds such a build in two iterations and without
-correct answers, from the cosine between its hidden state and the fp32 model's. With one threshold per toolchain,
-the check caught all 63 broken held-out builds (47 on phones, 16 on an A100) and flagged none of the 52 correct
-ones, on models, precisions and devices the thresholds never saw. Output agreement, with a threshold carried the
-same way, missed 13 of the 63, and host simulation of the quantized graph passed 30 of 46 broken phone builds.
+A compiled build of a looped model (one block applied again and again to a hidden state, as in TRM and
+DeepThinking) can run without an error and answer nothing correctly. 94 of our 280 builds did, under QNN, TensorRT
+and ONNX Runtime. Every iteration repeats the same operations on the state it is handed, so a faulty operation errs
+at every iteration, and a broken build leaves the fp32 model's path within two iterations. FirstLight measures that
+departure with one number, the cosine between the build's hidden state and the fp32 model's after two iterations
+on the device. A toolchain's threshold is set once per model and toolchain, from builds whose accuracy is known; after
+that, the check needs no labels for a new build. With one threshold per toolchain, the check caught all 63 broken
+held-out builds (47 on phones, 16 on an A100) and flagged none of the 52 correct ones, on models, precisions and
+devices the thresholds never saw. Output agreement, with a threshold set the same way, missed 13 of the 63, and host
+simulation of the quantized graph passed 30 of 46 broken phone builds.
+
+The check costs two iterations and no labels for the build, ~2 s on a laptop CPU for the 10-maze DeepThinking
+example. A run to the iteration limit, scored against correct answers, takes 24× the iterations for 48-iteration
+Sudoku models and 150× for DeepThinking's 300.
 
 | Signal, compared with the fp32 model | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
 |---|---|---|
@@ -25,66 +32,68 @@ paper).*
 
 `firstlight replay` prints the table above from the paper's records ([how it is replayed](docs/reference.md#replay)).
 
-A looped model runs the same operations at every iteration and passes its hidden state to the next, so a faulty
-operation errs at every iteration and each error carries forward. A broken build therefore leaves the fp32 model's
-path within two iterations and does not return, while a correct build stays near it: after iteration 2 on the
-datacenter GPUs, the median cosine is 0.15 for broken builds against 1.00 for correct ones. The reference must be
-the fp32 run, because a host simulation of the quantized graph shares the graph's faults and misses the device's.
-One iteration is too early, because the hidden state after iteration 1 separates most broken builds from correct
-ones but misses 2 of the 16 on the A100.
+After iteration 2 on the datacenter GPUs, the median cosine is 0.15 for broken builds against 1.00 for correct ones,
+and a broken build does not come back. The reference must be the fp32 run, because a host simulation of the
+quantized graph shares the graph's faults and misses the device's. One iteration is too early, because the hidden
+state after iteration 1 separates most broken builds from correct ones but misses 2 of the 16 on the A100.
 
-## Quickstart (on a laptop, no device needed)
+## Where the check fits
 
-The example is a DeepThinking maze solver with two INT8 builds made by different quantizers. One of the two builds
-is broken: it solves no mazes, and ONNX Runtime runs it without an error.
+FirstLight comes from the paper *Intelligence per Iteration*, which measures looped models on edge devices with one
+iteration as the unit: the energy of an iteration gives the cost of a run, its time gives the accuracy within a
+latency budget, and the hidden state after two iterations gives correctness. This release ships correctness
+(`firstlight check`) and the time of an iteration on a phone (`firstlight device` prints it). Pricing a run from
+the energy of one iteration, and repairing a broken build with iterations at a higher precision, are not in this
+release.
+
+## First run: a broken phone build that output agreement passes
+
+`examples/hrm_maze_s25/` holds the hidden states and the answers that a Galaxy S25 returned after iterations 1 and 2
+for `w8a8_t`, a w8a8 build of the Maze HRM model under QNN (8-bit weights per tensor), on 5 of the 50 mazes. On all
+50 mazes the build solves none. The check of the recorded states needs no device and no AI Hub account.
 
 <!-- ste: procedural -->
-1. Clone the repository and install the package:
+1. Clone the repository and install the package. The quickstart does not need torch:
 
    ```
    git clone https://github.com/stevenkolawole/firstlight && cd firstlight
-   python -m venv .venv && .venv/bin/pip install -e .
+   python -m venv .venv && .venv/bin/pip install -e . huggingface_hub
    ```
 
-   The quickstart does not need torch.
-
-2. Copy the example folder to a working folder. `calibrate` writes into the spec file, and the copy keeps the
-   example in the repository unchanged:
+2. Download the fp32 graph (37 MB) from Hugging Face into the example folder:
 
    ```
-   cp -r examples/deepthinking_maze maze
+   .venv/bin/python examples/hrm_maze_s25/fetch_graph.py
    ```
 
-3. Do the check on the broken build:
+3. Do the check on the recorded states, at the paper's QNN thresholds:
 
    ```
-   .venv/bin/firstlight check maze/spec.json maze/builds/w8a8_sym.onnx -t 0.8557
+   .venv/bin/firstlight check examples/hrm_maze_s25/spec.json \
+       --states examples/hrm_maze_s25/s25_states.npz -t 0.8207 --agreement 0.7998
    ```
 
    The build fails the check (exit code 1):
 
    ```
-   fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
-   iteration 1 cosine 0.1420  lowest input cosine 0.0529 (iteration 2)
-   output agreement 0.1749 (iteration 2, all positions)
-   ```
-
-4. Do the check on the build from ONNX Runtime's own quantizer. Replace `builds/w8a8_sym.onnx` with
-   `builds/w8a8_ort.onnx`. This build passes the check (exit code 0):
-
-   ```
-   pass  cosine 0.9984  threshold 0.8557  margin +0.1427  (iteration 2, 10 inputs)
-   iteration 1 cosine 0.9999  lowest input cosine 0.9984 (iteration 2)
-   output agreement 0.9897 (iteration 2, all positions)
+   fail  cosine 0.7753  threshold 0.8207  margin -0.0454  (iteration 2, 5 inputs)  fails on: cosine
+   iteration 1 cosine 0.8128  lowest input cosine 0.7420 (iteration 2)
+   output agreement 0.8998 (iteration 2, all positions)  threshold 0.7998  margin +0.1000
    ```
 <!-- ste: end -->
 
-Each check takes ~2 s on a laptop CPU. A run to the iteration limit, scored against correct answers, takes 24× the
-iterations for 48-iteration Sudoku models and 150× for DeepThinking's 300. The threshold 0.8557 is the one the paper set on its TensorRT builds on an
-L40S (0.856 in the paper). `w8a8_sym` is an explicit INT8 graph of the kind TensorRT takes: the graph from ONNX
-Runtime's quantizer (`w8a8_ort`), rewritten so that each activation sits on a symmetric signed 8-bit grid over the
-same range. In the paper, every explicit INT8 build on the datacenter GPUs is broken (24 of 24), and ONNX Runtime
-fails on the same DeepThinking graph, so the fault lies in the graph's quantization steps.
+On these 5 mazes the cosine, 0.7753, is below the QNN threshold 0.8207, so the build fails. Its output agreement,
+0.8998, is above 0.7998, the lowest output agreement of the 65 correct phone builds that set the thresholds, so
+output agreement alone passes it. On all 50 mazes the cosine is 0.7677 and the output agreement 0.8865
+(`firstlight/data/phone_held_out.json`): the build is one of the 5 broken held-out phone builds that output
+agreement misses.
+
+## Second example: calibrate on two INT8 builds
+
+`examples/deepthinking_maze/` holds a DeepThinking maze solver with two INT8 builds made by different quantizers,
+one correct and one broken. Its steps, the check of each build at the TensorRT threshold 0.8557, and a
+`calibrate --answers` run that sets a threshold from the two builds are in
+[docs/reference.md](docs/reference.md#the-deepthinking-example).
 
 ## Check your own model
 
@@ -110,25 +119,15 @@ time. Thus each graph input and each tensor of the hidden state has a batch axis
 array holds N arrays of the shape that the graph takes, stacked on axis 0. A start `.npz` file holds each tensor of
 the hidden state with its batch axis of 1.
 
-In the DeepThinking example, the graph takes `x` with the shape (1, 3, 72, 72) and `thought` with the shape
-(1, 128, 72, 72). The file `inputs.npz` holds `x` with the shape (10, 1, 3, 72, 72).
-
 For `check_state`, select the tensor of the hidden state that carries the answer to the subsequent iteration. For
 TRM and HRM, this is the high-level state `z_H`. When `halt` is `null`, the run stops at `limit`. The check reads
 iteration 2 in each case.
 <!-- ste: end -->
 
-To get the graph from a PyTorch model, export one iteration with the names of the contract:
-
-```python
-torch.onnx.export(step, (h, x), "step.onnx", dynamo=False,
-                  input_names=["h", "x"], output_names=["h_out", "logits"])
-```
-
-Here `h` and `x` have the batch axis of 1. `examples/tiny_looped/` holds the smallest complete model,
-h_out = tanh(W h + U x): `spec.json`, `step.onnx`, `start.npz`, `inputs.npz`, and two builds made by
-`make_example.py` from PyTorch. `builds/fp16_weights.onnx` is correct and passes the check;
-`builds/negated_weights.onnx` is broken and fails it.
+[docs/reference.md](docs/reference.md#export-from-pytorch) gives the export of one iteration from PyTorch.
+`examples/tiny_looped/` holds the smallest complete model, h_out = tanh(W h + U x): `spec.json`, `step.onnx`,
+`start.npz`, `inputs.npz`, and two builds made by `make_example.py` from PyTorch. `builds/fp16_weights.onnx` is
+correct and passes the check; `builds/negated_weights.onnx` is broken and fails it.
 
 <!-- ste: descriptive -->
 A correct build is a real build of your model that your toolchain compiled and that gives correct answers. The
@@ -142,7 +141,8 @@ does not set the threshold.
 <!-- ste: procedural -->
 1. Make 10 or more builds of your model with your toolchain, at different precisions and with different
    quantizers.
-2. Give the builds and the correct answers of the inputs to `firstlight calibrate`:
+2. Give the builds and the correct answers of the inputs to `firstlight calibrate`. You do this step once for each
+   model and toolchain. After it, the check needs no labels for a new build:
 
    ```
    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...] --answers ANSWERS.npz
@@ -195,6 +195,28 @@ If a build fails the check, do these steps:
 
 `action.yml` runs the same check in a GitHub workflow and fails the job when the build fails.
 
+## Benchmark
+
+The records in `firstlight/data/` are the benchmark: each build's label and the scores of the paper's signals.
+`firstlight replay` reads them and prints the table above.
+
+| File | Builds | Labels: correct, degraded, broken | Fields of the signals |
+|---|---|---|---|
+| `phone_first_set.json` (`builds`) | 80 phone builds; set the phone thresholds | 65, 3, 12 | `scores`: `cosdist_fp32_s1`, `cosdist_fp32_s2` (1 - cosine), `pred_agree_s1` to `pred_agree_s8` (1 - agreement) |
+| `phone_held_out.json` (`rows`) | 72 held-out phone builds | 24, 1, 47 | `phi_s2_H` (cosine), `pred_agree_s1`, `pred_agree_s2`, `pred_agree_s8` (agreement) |
+| `gpu_builds.json` (`rows` with a `verdict`) | 50 L40S builds; set the GPU threshold | 29, 5, 16 | `cos_l1`, `cos_l2` (cosine), `agree_loop2` (agreement) |
+| `gpu_builds.json` (`rows` with a `verdict`) | 50 held-out A100 builds | 28, 6, 16 | as for the L40S |
+| `host_simulation.json` (`rows`) | 15 graphs of the held-out phone builds | | `sim_exact_s8`, the accuracy of the graph simulated on the host |
+
+The label (`label` or `verdict`: `PASS`, `WARN`, `FAIL`) is the paper's rule on the accuracy at the last
+iteration: correct at 95% or more of the fp32 model's, broken below 50%, degraded between. To score a detector,
+set its threshold at the worst score of a correct build on the set that sets thresholds, and count the broken
+held-out builds that pass and the correct ones that fail. [docs/reference.md](docs/reference.md#benchmark) holds a
+script of 12 lines that does this for output agreement on the phones and prints
+`threshold 0.7998  broken missed 5 of 47  correct flagged 0 of 24`. The records hold scores, not hidden states. A
+detector that reads the hidden states needs the raw states, which are in the private Hugging Face
+dataset `firstlight-raw` and are not released.
+
 ## Limits
 
 - The cosine sees only a fault that reaches `check_state`. A fault after it, for example in the output head that
@@ -209,12 +231,8 @@ If a build fails the check, do these steps:
 - The quickstart example's broken build is far enough from the fp32 model that its output agreement shows the
   fault too (0.1749 against 0.9897). For a miss of output agreement, see the Galaxy S25 Maze build `w8a8_t` in
   [docs/device.md](docs/device.md), one of the 5 broken held-out phone builds that output agreement misses.
-- When the start state is zero, a broken recurrent weight multiplies zero in iteration 1 and cannot show before
-  iteration 2. How much it shows then depends on the model.
 
 ## Citation, credit and licence
-
-The arXiv link follows.
 
 ```bibtex
 @misc{kolawole2026intelligence,
@@ -230,6 +248,6 @@ Synthesis with Recurrent Networks: Logical Extrapolation Without Overthinking" (
 (`examples/deepthinking_maze/LICENSE-deepthinking`). FirstLight is released under the Apache License 2.0
 ([LICENSE](LICENSE)).
 
-For developers: [plan/STATE.md](plan/STATE.md) (where the work stands), [plan/LOOP.md](plan/LOOP.md) (the rules
-each change obeys), [plan/targets.yaml](plan/targets.yaml) (the measured numbers the tool reproduces) and
-[docs/glossary.md](docs/glossary.md) (the approved terms).
+The Galaxy S25 example's graph is an ONNX export of the checkpoint `sapientinc/HRM-checkpoint-maze-30x30-hard` of
+the Hierarchical Reasoning Model by Sapient Intelligence ([sapientinc/HRM](https://github.com/sapientinc/HRM),
+Apache-2.0). The checkpoint repository states no license.

@@ -25,7 +25,7 @@ exit code 2. Without `--answers`, `calibrate` uses each build that you give as a
 - The lowest cosine is below 0.5.
 <!-- ste: end -->
 
-On the two builds of the quickstart, run from the working folder `maze/` of the README quickstart,
+On the two builds of the DeepThinking example below, run from its working folder `maze/`,
 `calibrate --answers` leaves the broken build out, and warns that one correct build is too few. It runs both
 builds to iteration 300, which takes 2 to 3 minutes on a laptop CPU:
 
@@ -67,3 +67,92 @@ whatever its cosine. A build between 50% and 95% keeps the verdict of the cosine
 `accuracy: degraded`. For the broken DeepThinking build, `--answers examples/deepthinking_maze/answers.npz` adds
 the line `accuracy at iteration 300: reference 10 of 10, build 0 of 10`.
 <!-- ste: end -->
+
+## The DeepThinking example
+
+The example is a DeepThinking maze solver with two INT8 builds made by different quantizers. One of the two builds
+is broken: it solves no mazes, and ONNX Runtime runs it without an error. The example also shows `calibrate`.
+
+<!-- ste: procedural -->
+1. Install the package as in the first run of the [README](../README.md). Copy the example folder to a working
+   folder. `calibrate` writes into the spec file, and the copy keeps the example in the repository unchanged:
+
+   ```
+   cp -r examples/deepthinking_maze maze
+   ```
+
+2. Do the check on the broken build:
+
+   ```
+   .venv/bin/firstlight check maze/spec.json maze/builds/w8a8_sym.onnx -t 0.8557
+   ```
+
+   The build fails the check (exit code 1):
+
+   ```
+   fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
+   iteration 1 cosine 0.1420  lowest input cosine 0.0529 (iteration 2)
+   output agreement 0.1749 (iteration 2, all positions)
+   ```
+
+3. Do the check on the build from ONNX Runtime's own quantizer. Replace `builds/w8a8_sym.onnx` with
+   `builds/w8a8_ort.onnx`. This build passes the check (exit code 0):
+
+   ```
+   pass  cosine 0.9984  threshold 0.8557  margin +0.1427  (iteration 2, 10 inputs)
+   iteration 1 cosine 0.9999  lowest input cosine 0.9984 (iteration 2)
+   output agreement 0.9897 (iteration 2, all positions)
+   ```
+<!-- ste: end -->
+
+The threshold 0.8557 is the one the paper set on its TensorRT builds on an L40S (0.856 in the paper).
+
+## The DeepThinking builds
+
+`w8a8_sym` is an explicit INT8 graph of the kind TensorRT takes: the graph from ONNX Runtime's quantizer
+(`w8a8_ort`), rewritten so that each activation sits on a symmetric signed 8-bit grid over the same range. In the
+paper, every explicit INT8 build on the datacenter GPUs is broken (24 of 24), and ONNX Runtime fails on the same
+DeepThinking graph, so the fault lies in the graph's quantization steps.
+
+## Export from PyTorch
+
+To get the graph from a PyTorch model, export one iteration with the names of the contract:
+
+```python
+torch.onnx.export(step, (h, x), "step.onnx", dynamo=False,
+                  input_names=["h", "x"], output_names=["h_out", "logits"])
+```
+
+Here `h` and `x` have the batch axis of 1.
+
+<!-- ste: descriptive -->
+In the DeepThinking example, the graph takes `x` with the shape (1, 3, 72, 72) and `thought` with the shape
+(1, 128, 72, 72). The file `inputs.npz` holds `x` with the shape (10, 1, 3, 72, 72).
+<!-- ste: end -->
+
+## Benchmark
+
+The script scores output agreement after iteration 2 on the held-out phones, with its threshold from the first
+phone set. Replace the two scores with the scores of your detector.
+
+```python
+import json
+from importlib.resources import files
+
+from firstlight import calibrate
+
+data = files("firstlight") / "data"
+first = json.loads((data / "phone_first_set.json").read_text())["builds"]
+held = json.loads((data / "phone_held_out.json").read_text())["rows"]
+label = {"PASS": "correct", "WARN": "degraded", "FAIL": "broken"}
+# The detector: output agreement after iteration 2 (the first set stores 1 - agreement).
+threshold = calibrate((1 - b["scores"]["pred_agree_s2"], label[b["label"]]) for b in first)
+missed = sum(r["pred_agree_s2"] >= threshold for r in held if r["label"] == "FAIL")
+flagged = sum(r["pred_agree_s2"] < threshold for r in held if r["label"] == "PASS")
+print(f"threshold {threshold:.4f}  broken missed {missed} of 47  correct flagged {flagged} of 24")
+```
+
+## Zero start state
+
+When the start state is zero, a broken recurrent weight multiplies zero in iteration 1 and cannot show before
+iteration 2. How much it shows then depends on the model.
