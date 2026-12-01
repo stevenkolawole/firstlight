@@ -23,10 +23,7 @@ same way, missed 13 of the 63, and host simulation of the quantized graph passed
 and it does not come back. Bands span all builds, lines are medians, dashed lines are the thresholds (from the
 paper).*
 
-Each threshold was set on other builds: the phone threshold on a first set of phone builds, the A100's on the
-builds of an L40S. The numbers are those of the paper (its check table and its section on silent faults).
-`firstlight replay` prints the table above from the paper's records, which ship with the package, and
-`tests/test_check.py` and `tests/test_replay.py` replay the thresholds and the misses.
+`firstlight replay` prints the table above from the paper's records ([how it is replayed](docs/reference.md#replay)).
 
 A looped model runs the same operations at every iteration and passes its hidden state to the next, so a faulty
 operation errs at every iteration and each error carries forward. A broken build therefore leaves the fp32 model's
@@ -129,8 +126,16 @@ torch.onnx.export(step, (h, x), "step.onnx", dynamo=False,
 ```
 
 Here `h` and `x` have the batch axis of 1. `examples/tiny_looped/` holds the smallest complete model,
-h_out = tanh(W h + U x), with a correct build, a broken build and the script that writes them from PyTorch
-(`make_example.py`).
+h_out = tanh(W h + U x): `spec.json`, `step.onnx`, `start.npz`, `inputs.npz`, and two builds made by
+`make_example.py` from PyTorch. `builds/fp16_weights.onnx` is correct and passes the check;
+`builds/negated_weights.onnx` is broken and fails it.
+
+<!-- ste: descriptive -->
+A correct build is a real build of your model that your toolchain compiled and that gives correct answers. The
+unmodified fp32 graph is not a build: its cosine is 1 by definition, so it sets no threshold. With `--answers`,
+`calibrate` runs each build to `limit` and labels it by its accuracy, so a broken build that you give by mistake
+does not set the threshold.
+<!-- ste: end -->
 
 ### The thresholds
 
@@ -155,40 +160,8 @@ h_out = tanh(W h + U x), with a correct build, a broken build and the script tha
 4. Do the check on correct builds that you kept out of the calibration. Make sure that each of them passes.
 <!-- ste: end -->
 
-<!-- ste: descriptive -->
-With `--answers`, `calibrate` runs the reference and each build to `limit` and gives the accuracy and the label of
-each build. A build is correct when its accuracy is 95% or more of the accuracy of the reference (the label rule
-of the paper). The threshold is the lowest cosine of the correct builds, rounded down to 4 decimals.
-`calibrate` gives the name and the label of each build that it does not use. If no build is correct, it stops with
-exit code 2. Without `--answers`, `calibrate` uses each build that you give as a correct build.
-
-`calibrate` gives a warning in each of these conditions:
-
-- It has fewer than 10 correct builds.
-- All the cosines are within 0.01 of each other.
-- The lowest cosine is below 0.5.
-<!-- ste: end -->
-
-On the two builds of the quickstart, run from the working folder `maze/`, `calibrate --answers` leaves the
-broken build out, and warns that one correct build is too few. It runs both builds to iteration 300, which
-takes 2 to 3 minutes on a laptop CPU:
-
-```
-../.venv/bin/firstlight calibrate spec.json builds/w8a8_ort.onnx builds/w8a8_sym.onnx \
-    -i inputs.npz --answers answers.npz
-cosine 0.9984  agreement 0.9897  accuracy 10 of 10  correct  builds/w8a8_ort.onnx
-cosine 0.0558  agreement 0.1749  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
-left out  builds/w8a8_sym.onnx  (broken: accuracy 0 of 10, below 95% of the reference's 10 of 10)
-agreement threshold 0.9897  (builds: 1; lowest 0.989738, highest 0.989738; iteration 2, 10 inputs)
-threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)  written to spec.json
-check with: firstlight check spec.json BUILD -i inputs.npz --agreement 0.9897 -t 0.9984
-warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
-warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
-```
-
-The paper's thresholds are 0.8207 for QNN through Qualcomm AI Hub with QAIRT 2.45, set on 65 correct phone builds,
-and 0.8557 for TensorRT 10.13.3.9, set on 29 correct L40S builds. They were set on the paper's builds and toolchain
-versions, and they are not thresholds for another model.
+`calibrate`'s labels, its warnings, an example run and the paper's thresholds are in
+[docs/reference.md](docs/reference.md#calibrate).
 
 ### The check
 
@@ -201,24 +174,7 @@ no default threshold for your model. A build fails the check when its cosine is 
 fails when its output agreement is below the agreement threshold: `--agreement A`, or the one in the spec when
 both runs give answers. Without `-i`, `check`, `calibrate` and `device` read `inputs.npz` next to the spec.
 
-To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
-`iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch
-axis. For the DeepThinking example, each array has the shape (10, 128, 72, 72). With `--states`, FirstLight does
-not run the build. `calibrate` also takes `--states` with one file for each build. To get the output agreement
-of states from a device, also put the array `predictions` in the file: the answers of the build after iterations
-1 and 2, with the shape (2, N, ...) of the answers of the reference.
-
-With `--answers FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
-The file holds one array: the correct answer of each input, with the inputs on axis 0. For a model that gives one
-class for each input, the array has the shape (N,). For DeepThinking, whose `logits` have the shape (1, 2, 72, 72)
-with the classes on axis 1, the array has the shape (N, 72, 72). A negative answer marks a position that is not
-scored, for example a wall of a maze.
-
-A build whose accuracy is less than 50% of the accuracy of the reference fails the check (`fails on: accuracy`),
-whatever its cosine. A build between 50% and 95% keeps the verdict of the cosine, and its first line says
-`accuracy: degraded`. For the broken DeepThinking build, `--answers examples/deepthinking_maze/answers.npz` adds
-the line `accuracy at iteration 300: reference 10 of 10, build 0 of 10`.
-<!-- ste: end -->
+The formats of the `--states` and `--answers` files are in [docs/reference.md](docs/reference.md#files).
 
 <!-- ste: procedural -->
 If a build fails the check, do these steps:
@@ -231,97 +187,9 @@ If a build fails the check, do these steps:
 
 ## Check on a device
 
-`firstlight device` runs a build on a phone through Qualcomm AI Hub and writes the file that `check --states`
-reads. The toolchain is QNN (`--toolchain qnn`, the default) or TFLite (`--toolchain tflite`).
-
-<!-- ste: procedural -->
-1. Install the AI Hub client and write your AI Hub account file. Get the API token from the settings page of AI
-   Hub:
-
-   ```
-   .venv/bin/pip install -e '.[aihub]'
-   .venv/bin/qai-hub configure --api_token API_TOKEN
-   ```
-
-   To use a different account file, set `QAIHUB_CLIENT_INI` to its path.
-
-2. Run 2 iterations of the build on the device:
-
-   ```
-   .venv/bin/firstlight device examples/tiny_looped/spec.json examples/tiny_looped/step.onnx \
-       -i examples/tiny_looped/inputs.npz -o s25_qnn.npz --device "Samsung Galaxy S25"
-   ```
-
-   The command compiles the build in one AI Hub job. Then it runs one inference job for each iteration. It gives
-   the time of each iteration on the device:
-
-   ```
-   compile job jgl9qn8eg  qnn 2.51.0.260929181845 for Samsung Galaxy S25
-   iteration 1: 0.040 ms on the device, qnn 2.51.0.260929181845  (inference job jpvyn3m7p)
-   iteration 2: 0.043 ms on the device, qnn 2.51.0.260929181845  (inference job jp8dkokz5)
-   ```
-
-3. Do the check on the states of the device:
-
-   ```
-   .venv/bin/firstlight check examples/tiny_looped/spec.json -i examples/tiny_looped/inputs.npz \
-       --states s25_qnn.npz -t 0.8207
-   ```
-
-   The build passes the check (exit code 0):
-
-   ```
-   pass  cosine 1.0000  threshold 0.8207  margin +0.1793  (iteration 2, 10 inputs)
-   iteration 1 cosine 1.0000  lowest input cosine 0.9999 (iteration 2)
-   output agreement 1.0000 (iteration 2, all positions)
-   ```
-
-4. If the command stops before the end, run the same command again. The file `s25_qnn.jobs.json` keeps the
-   id of each AI Hub job. The second run uses the jobs that finished. It starts a job again only if the job failed.
-<!-- ste: end -->
-
-<!-- ste: descriptive -->
-The host gives the hidden state that the device returned after iteration 1 to the job of iteration 2. The time of
-an iteration is the `estimated_inference_time` of the profile of its inference job. The threshold 0.8207 is the
-QNN threshold of the paper, set with QAIRT 2.45. The files of the run above are in
-`examples/tiny_looped/device/`.
-That folder also holds a TFLite run on the same device, at 0.044 ms and 0.046 ms for each iteration. Its states
-are the same as the states of QNN, because both toolchains ran each operation on the NPU. TFLite has no
-threshold yet. AI Hub gives the QAIRT version of a QNN compile job, but no version for a TFLite compile job.
-<!-- ste: end -->
-
-### A broken build on a phone
-
-`examples/hrm_maze_s25/` holds the hidden states and the answers of a broken build that a Galaxy S25 returned
-after iterations 1 and 2: the w8a8 Maze HRM build under QNN, on 5 mazes. The fp32 graph (37 MB) is not in git.
-On all 50 mazes the build solves none.
-
-<!-- ste: procedural -->
-1. Download the fp32 graph from Hugging Face into the example folder:
-
-   ```
-   .venv/bin/pip install huggingface_hub
-   .venv/bin/python examples/hrm_maze_s25/fetch_graph.py
-   ```
-
-2. Do the check on the states of the phone at the QNN threshold:
-
-   ```
-   .venv/bin/firstlight check examples/hrm_maze_s25/spec.json \
-       --states examples/hrm_maze_s25/s25_states.npz -t 0.8207
-   ```
-
-   The build fails the check (exit code 1):
-
-   ```
-   fail  cosine 0.7753  threshold 0.8207  margin -0.0454  (iteration 2, 5 inputs)  fails on: cosine
-   iteration 1 cosine 0.8128  lowest input cosine 0.7420 (iteration 2)
-   output agreement 0.8998 (iteration 2, all positions)
-   ```
-<!-- ste: end -->
-
-On all 50 mazes the cosine is 0.7677 and the output agreement 0.8865. The graph's Hugging Face repository is
-private, because the HRM checkpoint states no licence.
+`firstlight device` runs a build on a phone through Qualcomm AI Hub for 2 iterations and writes the file that
+`check --states` reads. The steps, the options and a broken Galaxy S25 build to check
+(`examples/hrm_maze_s25/`) are in [docs/device.md](docs/device.md).
 
 ## In CI
 
