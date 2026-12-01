@@ -111,6 +111,7 @@ def test_check_gives_exit_code_2_and_the_cause_on_an_error(case, word, tmp_path,
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err.startswith("error: ") and word in captured.err
+    assert "Error:" not in captured.err  # the message only, without the class of the exception
 
 
 TINY = Path(__file__).parents[1] / "examples/tiny_looped"

@@ -252,7 +252,7 @@ def _device(args: argparse.Namespace) -> int:
             inputs = {k: z[k] for k in z.files}
         run = device_run(spec, args.build, args.device, inputs, args.output, args.toolchain)
     except Exception as error:
-        print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
+        print(f"error: {error}", file=sys.stderr)
         return 2
     version = run.toolchain_version or "version not given by AI Hub"
     print(f"compile job {run.job_ids[0]}  {args.toolchain} {version} for {args.device}")
@@ -358,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
                 "gives the output 'logits', or give the array 'predictions' in --states."
             )
     except Exception as error:
-        print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
+        print(f"error: {error}", file=sys.stderr)
         return 2
     n = len(reference.states[1])
     if name == "calibrate":
@@ -426,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             Path(args.spec).write_text(json.dumps(raw, indent=1) + "\n")
         except OSError as error:
-            print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
+            print(f"error: {error}", file=sys.stderr)
             return 2
         print(
             f"threshold {threshold:.4f}  (builds: {count}; lowest {low:.6f}, "
