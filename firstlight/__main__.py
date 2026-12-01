@@ -125,6 +125,11 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         default="qnn",
         help="The toolchain that compiles the build (default: qnn).",
     )
+    device.add_argument(
+        "--compile-job",
+        help="The id of a finished AI Hub compile job of your account. The device runs its "
+        "compiled model, and BUILD gives only the names and the order of the outputs.",
+    )
     check.add_argument("build", nargs="?", help="The ONNX graph of the build.")
     check.add_argument(
         "-t",
@@ -250,7 +255,15 @@ def _device(args: argparse.Namespace) -> int:
         spec = Spec.load(args.spec)
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
-        run = device_run(spec, args.build, args.device, inputs, args.output, args.toolchain)
+        run = device_run(
+            spec,
+            args.build,
+            args.device,
+            inputs,
+            args.output,
+            args.toolchain,
+            compile_job=args.compile_job,
+        )
     except Exception as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

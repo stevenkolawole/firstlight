@@ -184,8 +184,13 @@ the source text. They are simulations; none speaks for the person.
   license). Options: ask Sapient and publish; or ship a broken build of a model whose license allows release.
 - Decided (Steven, 2026-12-01, "do your recommendations for all 3"): merge fa1fe83 (thresholds stored in the spec,
   inputs.npz default); host the fp32 Maze graph on Hugging Face; add integer inputs to the AI Hub backend for the S25
-  Maze check. The graph comes from sapientinc/HRM-checkpoint-maze-30x30-hard, which states no license, so it sits in
-  the PRIVATE repo stevenkolawole/firstlight-examples (hrm_maze/step.onnx). Making it public is Steven's call at release.
+  Maze check. The graph comes from sapientinc/HRM-checkpoint-maze-30x30-hard, which states no license.
+- Resolved (Steven, 2026-12-01): the repo stevenkolawole/firstlight-examples (hrm_maze/step.onnx) is public, with a
+  model card that credits Sapient (HRM code Apache-2.0; the checkpoint states no license). fetch_graph.py downloads it
+  with no token (md5 dfe3c026985242fa34919ad2504749df, checked 2026-12-01).
+- Correction (2026-12-01): the live S25 Maze build w8a8rope16 (jp1nk97kg) is in the first phone set, not the held-out
+  set, so "a held-out phone build's verdict reproduces live" is open again. The held-out S25 Maze build that output
+  agreement misses is w8a8_t (cosine 0.7677, agreement 0.8865), a different build.
 - Resolved (Steven, 2026-11-29): the paper's phone output-agreement baseline mixed agreement and disagreement. The check
   table, its script and the sentence in silent_faults.tex are corrected (EdgeTTC_MLSys 0ee45d9: 5 of 47 at iteration 2;
   26 of 47 and 4 correct flagged at iteration 1), and so are the target and the README (ed6b516).

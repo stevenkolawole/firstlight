@@ -6,3 +6,4 @@ plan/experiments/non_looped_check_work/
 build/
 examples/hrm_maze_s25/step.onnx
 /maze/
+examples/hrm_maze_s25/device/*.npz

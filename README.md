@@ -206,9 +206,9 @@ If a build fails the check, do these steps:
   of no miss covers broken builds. `--answers` names a degraded build.
 - The paper set thresholds for QNN and TensorRT, and none for ONNX Runtime. The quickstart applies the TensorRT
   threshold to two ONNX Runtime builds, whose cosines (0.0558 and 0.9984) lie far on either side of it.
-- The example has 10 mazes, one model and two INT8 builds. Its broken build is far enough from the fp32 model that
-  its output agreement shows the fault too (0.1749 against 0.9897), so the example does not reproduce the 13
-  misses of output agreement in the table above.
+- The quickstart example's broken build is far enough from the fp32 model that its output agreement shows the
+  fault too (0.1749 against 0.9897). For a miss of output agreement, see the Galaxy S25 Maze build `w8a8_t` in
+  [docs/device.md](docs/device.md), one of the 5 broken held-out phone builds that output agreement misses.
 - When the start state is zero, a broken recurrent weight multiplies zero in iteration 1 and cannot show before
   iteration 2. How much it shows then depends on the model.
 

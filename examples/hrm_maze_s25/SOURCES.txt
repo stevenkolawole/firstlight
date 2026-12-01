@@ -8,12 +8,18 @@ s25_states.npz  Hugging Face dataset stevenkolawole/firstlight-raw (private),
 inputs.npz      inputs: edge/assets/maze/puzzles_0_50.npz, inputs rows 0-4 (int32, md5 f3de80ee77dca1a5d5e2e8a21705e6f2);
                 puzzle_embedding: edge/assets/maze/init.npz emb, repeated for each maze.
 start.npz       edge/assets/maze/init.npz zH0 and zL0 (md5 0f45c1b20d6e9fda20d08e6ccca876ae), broadcast to (1, 916, 512).
-step.onnx       Not in git. fetch_graph.py downloads it from the Hugging Face model repo
-                stevenkolawole/firstlight-examples (private), hrm_maze/step.onnx, 36,957,869 bytes,
+step.onnx       Not in git. fetch_graph.py downloads it from the public Hugging Face model repo
+                stevenkolawole/firstlight-examples, hrm_maze/step.onnx, 36,957,869 bytes,
                 md5 dfe3c026985242fa34919ad2504749df: the one-iteration graph
                 h1_exports_unused/maze/stepc_H1.onnx.
-Weights         sapientinc/HRM-checkpoint-maze-30x30-hard. The checkpoint states no licence, so the graph
-                repo stays private until Steven decides.
+inputs_50.npz   The 50 mazes of the live run of docs/device.md: inputs rows 0-49 of puzzles_0_50.npz (int32) and
+                puzzle_embedding from init.npz emb, repeated (float32); rows 0-4 equal inputs.npz.
+device/s25_w8a8rope16.jobs.json
+                The job record of that run: compile jp1nk97kg (acct3, QAIRT 2.45.0), inference j571164v5 and
+                jprmm977g. Copy of plan/experiments/s25_maze_check.jobs.json.
+Source, credit  step.onnx is an ONNX export of the checkpoint sapientinc/HRM-checkpoint-maze-30x30-hard by Sapient
+                Intelligence, from the Hierarchical Reasoning Model (code: github.com/sapientinc/HRM, Apache-2.0).
+                The checkpoint repository states no license. All credit for the model goes to its authors.
 
 On all 50 mazes the same build gives cosine 0.7677 and output agreement 0.8865 after iteration 2 and solves
 0 of 50 (paper record: firstlight/data/phone_held_out.json, tag w8a8_t_Samsung_Galaxy_S25_acct3).

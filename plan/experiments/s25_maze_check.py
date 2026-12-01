@@ -1,5 +1,8 @@
 """s25_maze_check: the recorded S25 Maze w8a8rope16 build (acct3 compile jp1nk97kg), 2 iterations.
 
+A research record, not a user path: it reads the research tree (~/workspace/emnlp-26/EdgeTRM). The user
+path is `firstlight device ... --compile-job jp1nk97kg` in docs/device.md.
+
     python plan/experiments/s25_maze_check.py host     # fp32 host run of stepc_H1.onnx, 2 iterations, 50 mazes
     python plan/experiments/s25_maze_check.py device   # 2 inference jobs on the Galaxy S25 (QAIHUB_CLIENT_INI=acct3)
     python plan/experiments/s25_maze_check.py check    # cosine after iterations 1 and 2, verdict at 0.8207
