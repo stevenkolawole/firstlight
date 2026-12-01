@@ -41,8 +41,8 @@ class FakeJob:
     def get_target_shapes(self):
         return self.hub.shapes
 
-    def get_target_model(self) -> str:
-        return f"model of {self.job_id}"
+    def get_target_model(self) -> types.SimpleNamespace:
+        return types.SimpleNamespace(metadata=self.hub.metadata)
 
     def download_output_data(self):
         return self.outputs
@@ -64,6 +64,7 @@ class FakeHub(types.ModuleType):
         self.shapes = dict(SHAPES)
         self.names, self.interrupt, self.fail = names, set(), set()
         self.graph = None
+        self.metadata = {"ModelMetadataKey.QAIRT_SDK_VERSION": "2.51.0.260929181845"}
 
     def Device(self, name: str) -> str:
         return name
@@ -102,10 +103,10 @@ def hub(monkeypatch):
     return fake
 
 
-def run(tmp_path: Path, build: Path = TINY / "step.onnx") -> int:
+def run(tmp_path: Path, build: Path = TINY / "step.onnx", toolchain: str = "qnn") -> int:
     out = tmp_path / "s25.npz"
     args = ["device", str(SPEC), str(build), "-i", str(INPUTS), "-o", str(out)]
-    return main([*args, "--device", "Samsung Galaxy S25"])
+    return main([*args, "--device", "Samsung Galaxy S25", "--toolchain", toolchain])
 
 
 NAME_CASES = ["numbered", "onnx"]
@@ -125,6 +126,22 @@ def test_device_writes_the_states_that_check_reads(names, hub, tmp_path, capsys)
     out = capsys.readouterr().out
     assert code == 0
     assert "cosine 1.0000" in out and "output agreement 1.0000" in out
+
+
+def test_device_records_and_prints_the_qairt_version_of_the_compile_job(hub, tmp_path, capsys):
+    assert run(tmp_path) == 0
+    out = capsys.readouterr().out
+    assert "compile job j0  qnn 2.51.0.260929181845 for Samsung Galaxy S25" in out
+    assert "iteration 2: 1.234 ms on the device, qnn 2.51.0.260929181845" in out
+    record = json.loads(jobs_path(tmp_path / "s25.npz").read_text())
+    assert record["toolchain_version"] == "2.51.0.260929181845"
+
+
+def test_device_says_when_ai_hub_gives_no_toolchain_version(hub, tmp_path, capsys):
+    hub.metadata = {}  # a TFLite compile job gives no metadata
+    assert run(tmp_path, toolchain="tflite") == 0
+    assert "tflite version not given by AI Hub" in capsys.readouterr().out
+    assert json.loads(jobs_path(tmp_path / "s25.npz").read_text())["toolchain_version"] is None
 
 
 def test_device_gives_iteration_two_the_state_of_iteration_one(hub, tmp_path):

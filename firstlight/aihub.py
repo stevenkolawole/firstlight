@@ -40,12 +40,16 @@ class DeviceRun:
         profile of its inference job.
     job_ids : tuple[str, ...]
         The compile job and the inference job of each iteration.
+    toolchain_version : str | None
+        The toolchain version that the compile job used, from the compiled model, or None when
+        AI Hub does not give it (TFLite).
     """
 
     states: Path
     jobs: Path
     ms_per_iteration: tuple[float, ...]
     job_ids: tuple[str, ...]
+    toolchain_version: str | None
 
 
 def jobs_path(states: str | Path) -> Path:
@@ -149,6 +153,12 @@ def device_run(
             name=f"firstlight_{build.stem}_{target}",
         ),
     )
+    if "toolchain_version" not in record:
+        metadata = compiled.get_target_model().metadata
+        # The keys are members of qai_hub's ModelMetadataKey; their names end the text.
+        by_name = {str(k).split(".")[-1]: v for k, v in metadata.items()}
+        record["toolchain_version"] = by_name.get("QAIRT_SDK_VERSION")
+        _save(path, record)
     shapes = compiled.get_target_shapes()
     kept, answers, ms = [], [], []
     for it in range(1, ITERATIONS + 1):
@@ -187,7 +197,13 @@ def device_run(
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez(out, **arrays)
     ids = tuple(record[k] for k in ("compile", *(f"iteration_{i + 1}" for i in range(ITERATIONS))))
-    return DeviceRun(states=out, jobs=path, ms_per_iteration=tuple(ms), job_ids=ids)
+    return DeviceRun(
+        states=out,
+        jobs=path,
+        ms_per_iteration=tuple(ms),
+        job_ids=ids,
+        toolchain_version=record["toolchain_version"],
+    )
 
 
 def _digest(feed: dict[str, list[np.ndarray]]) -> str:

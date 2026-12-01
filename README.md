@@ -216,7 +216,7 @@ If a build fails the check, do these steps:
 ## Check on a device
 
 `firstlight device` runs a build on a phone through Qualcomm AI Hub and writes the file that `check --states`
-reads. The toolchain is QNN (`--runtime qnn`, the default) or TFLite (`--runtime tflite`).
+reads. The toolchain is QNN (`--toolchain qnn`, the default) or TFLite (`--toolchain tflite`).
 
 <!-- ste: procedural -->
 1. Install the AI Hub client and write your AI Hub account file. Get the API token from the settings page of AI
@@ -240,9 +240,9 @@ reads. The toolchain is QNN (`--runtime qnn`, the default) or TFLite (`--runtime
    the time of each iteration on the device:
 
    ```
-   compile job jgl9qn8eg  qnn for Samsung Galaxy S25
-   iteration 1: 0.040 ms on the device  (inference job jpvyn3m7p)
-   iteration 2: 0.043 ms on the device  (inference job jp8dkokz5)
+   compile job jgl9qn8eg  qnn 2.51.0.260929181845 for Samsung Galaxy S25
+   iteration 1: 0.040 ms on the device, qnn 2.51.0.260929181845  (inference job jpvyn3m7p)
+   iteration 2: 0.043 ms on the device, qnn 2.51.0.260929181845  (inference job jp8dkokz5)
    ```
 
 3. Do the check on the states of the device:
@@ -271,7 +271,7 @@ QNN threshold of the paper, set with QAIRT 2.45. The files of the run above are 
 `examples/tiny_looped/device/`.
 That folder also holds a TFLite run on the same device, at 0.044 ms and 0.046 ms for each iteration. Its states
 are the same as the states of QNN, because both toolchains ran each operation on the NPU. TFLite has no
-threshold yet.
+threshold yet. AI Hub gives the QAIRT version of a QNN compile job, but no version for a TFLite compile job.
 <!-- ste: end -->
 
 ## In CI

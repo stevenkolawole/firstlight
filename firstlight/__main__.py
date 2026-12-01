@@ -115,7 +115,7 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "-o", "--output", required=True, help="The .npz file of states to write for check."
     )
     device.add_argument(
-        "--runtime",
+        "--toolchain",
         choices=["qnn", "tflite"],
         default="qnn",
         help="The toolchain that compiles the build (default: qnn).",
@@ -245,13 +245,15 @@ def _device(args: argparse.Namespace) -> int:
         spec = Spec.load(args.spec)
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
-        run = device_run(spec, args.build, args.device, inputs, args.output, args.runtime)
+        run = device_run(spec, args.build, args.device, inputs, args.output, args.toolchain)
     except Exception as error:
         print(f"error: {type(error).__name__}: {error}", file=sys.stderr)
         return 2
-    print(f"compile job {run.job_ids[0]}  {args.runtime} for {args.device}")
+    version = run.toolchain_version or "version not given by AI Hub"
+    print(f"compile job {run.job_ids[0]}  {args.toolchain} {version} for {args.device}")
     for it, (ms, job) in enumerate(zip(run.ms_per_iteration, run.job_ids[1:]), start=1):
-        print(f"iteration {it}: {ms:.3f} ms on the device  (inference job {job})")
+        tool = f"{args.toolchain} {version}"
+        print(f"iteration {it}: {ms:.3f} ms on the device, {tool}  (inference job {job})")
     print(f"wrote {run.states} and {run.jobs}")
     print(f"check with: firstlight check {args.spec} -i {args.inputs} --states {run.states} -t T")
     return 0

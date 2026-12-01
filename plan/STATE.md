@@ -105,7 +105,7 @@ The final quickstart review round (see In short).
   `firstlight tests`, as the local gate does.
 
 ## AI Hub backend (branch `aihub-backend`, not merged; 2026-12-01)
-- `firstlight device SPEC BUILD --device NAME -i INPUTS -o STATES.npz [--runtime qnn|tflite]`
+- `firstlight device SPEC BUILD --device NAME -i INPUTS -o STATES.npz [--toolchain qnn|tflite]`
   (`firstlight/aihub.py`): one compile job, one inference job per iteration on all inputs, the hidden state passed
   back through the host; writes the `--states` file and `<out>.jobs.json` (schema 1). The account comes from
   `QAIHUB_CLIENT_INI`. Time per iteration is `estimated_inference_time` (microseconds) of the inference job's profile.
@@ -116,7 +116,8 @@ The final quickstart review round (see In short).
   whose compile id is not in the local records. The acct3 compile `jp1nk97kg` (QAIRT 2.45) still gives a target
   model, but takes uint8 `z_H`, `z_L`, `puzzle_embedding`; the device run would need input quantization from
   `io_enc_w8a8rope16.json` and a way to start from a compile id with no local graph. Decision for Steven.
-- The glossary bans "runtime" for the compiler; the flag is `--runtime` as briefed, its help says toolchain.
+- The flag is `--toolchain qnn|tflite` (glossary term). The job file records the QAIRT version from the compiled
+  model's metadata (jgl9qn8eg: 2.51.0.260929181845); AI Hub gives no version for a TFLite compile (null).
 
 ## Non-looped experiment: done (results in `plan/experiments/non_looped_check.md`)
 - Outcome 1 by the fixed rule, with four limits: two broken graphs, all faults in the quantized graph (host
