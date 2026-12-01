@@ -36,4 +36,4 @@ gaps:
   - id: simpler_user_path
     what: Make the user path simpler (Steven, at the quickstart sign-off). Candidates to weigh, fewest first; each removes a step or a flag rather than adding one.
     check: the next first-time user run reaches a verdict on their own model with fewer commands and flags than run 6, and the README is shorter
-    status: proposed
+    status: approved (Steven, 2026-12-01); spec storage and the inputs.npz default merged at f779954
