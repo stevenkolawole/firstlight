@@ -71,6 +71,18 @@ whatever its cosine. A build between 50% and 95% keeps the verdict of the cosine
 the line `accuracy at iteration 300: reference 10 of 10, build 0 of 10`.
 <!-- ste: end -->
 
+## Save the reference
+
+`firstlight check --save-reference FILE.npz` writes the reference of the host run to a file:
+the check state after iterations 1 and 2, and the answers, the accuracy and the halting output
+after each iteration when the run gives them. The file also holds `record`, one line of JSON
+with the schema version, the versions of FirstLight and ONNX Runtime, the sha256 of the graph,
+the limit and the number of inputs. Without `--answers`, `check` runs 2 iterations, so the limit
+in the record is 2. `firstlight.Reference.load(FILE, spec)` reads the file back. It stops with an
+error when the schema version is not the current one, or when the graph or the limit of the spec
+differ from those in the record. For a file from `check` without `--answers`, give the spec with
+the limit 2: `Reference.load(FILE, dataclasses.replace(spec, limit=2))`.
+
 ## The DeepThinking example
 
 The example is a DeepThinking maze solver with two INT8 builds made by different quantizers. One of the two builds
@@ -119,7 +131,48 @@ DeepThinking graph, so the fault lies in the graph's quantization steps.
 
 ## Export from PyTorch
 
-To get the graph from a PyTorch model, export one iteration with the names of the contract:
+`firstlight.export` writes the graph, the start and the spec from a PyTorch function of one
+iteration. It needs torch: `pip install -e .[export]`. The function takes two dicts of tensors,
+the hidden state and the task inputs, and returns a dict with each tensor of the hidden state by
+its name, and optionally `logits` and the halting output:
+
+```python
+import torch
+import firstlight
+
+W, U = torch.randn(16, 16) * 0.4, torch.randn(16, 8) * 0.4
+
+def iteration(state, inputs):
+    h = torch.tanh(state["h"] @ W.T + inputs["x"] @ U.T)
+    return {"h": h, "logits": h[:, :4]}
+
+spec = firstlight.export(iteration, {"h": torch.zeros(1, 16)}, {"x": torch.randn(1, 8)},
+                         "my_model", limit=10)
+```
+
+Each example tensor has the batch axis of 1. Give the task inputs real values, not zeros, so that
+the comparison below sees the computation. The example hidden state is the hidden state
+before iteration 1 and goes to `start.npz`. `export` writes `step.onnx`, `start.npz` and
+`spec.json` into the folder (the fourth argument, created if missing), validates them, and runs 2 iterations in PyTorch and in ONNX
+Runtime. It stops with an error that gives the largest difference when the two runs differ. A
+Python `if` on a tensor value or a random number in the iteration causes such a difference,
+because the graph keeps the value of the export.
+
+The keyword arguments:
+
+| Argument | Meaning |
+|---|---|
+| `check_state` | The tensor of the hidden state that the check compares. Needed when the hidden state has more than one tensor. |
+| `start` | A function from the task inputs to the hidden state before iteration 1, for a model whose start depends on its inputs (for example an embedding). `export` writes it to `start.onnx`. |
+| `halt` | The name of the halting output in the returned dict. |
+| `limit`, `classes_axis` | Written to the spec as they are. |
+
+A method of a `torch.nn.Module` is also an iteration, for example `model.iteration`; its weights
+go into the graph. A count of iterations that the model reads, such as the time step of a
+Universal Transformer, is a tensor of the hidden state that each iteration adds 1 to. A task
+input that only the start uses stays an input of `step.onnx`, because the contract needs it.
+
+`torch.onnx.export` also gives the graph without the helper. Give it the names of the contract:
 
 ```python
 torch.onnx.export(step, (h, x), "step.onnx", dynamo=False,

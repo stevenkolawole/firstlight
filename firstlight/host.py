@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
 from .model import Spec
+
+SCHEMA = 1
 
 
 @dataclass(frozen=True)
@@ -34,6 +39,64 @@ class Reference:
     accuracy: np.ndarray | None
     halt: np.ndarray | None
     states: np.ndarray
+
+    def save(self, path: str | Path, spec: Spec) -> None:
+        """Write the reference to an .npz file with a record of how it was made.
+
+        The record is one line of JSON in the array ``record``: the schema version, the
+        versions of FirstLight and ONNX Runtime, the sha256 of the graph, the limit, and the
+        number of inputs. The file holds no pickled object.
+        """
+        from importlib.metadata import version
+
+        record = {
+            "schema": SCHEMA,
+            "firstlight_version": version("firstlight"),
+            "onnxruntime_version": version("onnxruntime"),
+            "graph_sha256": _sha256(spec.graph),
+            "limit": spec.limit,
+            "inputs": len(self.states[0]),
+        }
+        arrays = {k: getattr(self, k) for k in ("predictions", "accuracy", "halt", "states")}
+        np.savez(
+            path,
+            record=np.array(json.dumps(record)),
+            **{k: v for k, v in arrays.items() if v is not None},
+        )
+
+    @classmethod
+    def load(cls, path: str | Path, spec: Spec) -> Reference:
+        """Read a reference that ``save`` wrote for the graph and the limit of ``spec``.
+
+        Raises
+        ------
+        ValueError
+            If the file has no record, a schema version other than the current one, or was made
+            from another graph or with another limit.
+        """
+        with np.load(path, allow_pickle=False) as z:
+            if "record" not in z.files:
+                raise ValueError(f"{path} holds no record; it was not written by Reference.save.")
+            record = json.loads(str(z["record"]))
+            arrays = {
+                k: z[k] if k in z.files else None for k in ("predictions", "accuracy", "halt")
+            }
+            states = z["states"]
+        if record.get("schema") != SCHEMA:
+            raise ValueError(
+                f"{path} has the schema {record.get('schema')!r}, not {SCHEMA}. Run the host again."
+            )
+        if record["graph_sha256"] != (sha := _sha256(spec.graph)):
+            raise ValueError(
+                f"{path} was made from a graph with sha256 {record['graph_sha256']}, but "
+                f"{spec.graph} has {sha}."
+            )
+        if record["limit"] != spec.limit:
+            raise ValueError(
+                f"{path} was made with the limit {record['limit']}, "
+                f"but the spec gives {spec.limit}."
+            )
+        return cls(states=states, **arrays)
 
 
 def host_run(
@@ -124,6 +187,11 @@ def host_run(
         halt=np.array(halt).T if spec.halt else None,
         states=np.array(states).swapaxes(0, 1),
     )
+
+
+def _sha256(path: Path) -> str:
+    """Return the sha256 of a file."""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def _answer(logits: np.ndarray, classes_axis: int) -> np.ndarray:

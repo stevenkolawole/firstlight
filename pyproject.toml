@@ -12,6 +12,7 @@ firstlight = "firstlight.__main__:main"
 [project.optional-dependencies]
 test = ["pytest", "pyyaml"]
 aihub = ["qai-hub>=0.59"]
+export = ["torch"]
 docs = ["sphinx>=7", "myst-parser>=3", "furo"]
 
 [build-system]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .check import DEFAULTS, DefaultThreshold, Verdict, calibrate, check, cosine, default_threshold
+from .contract import export
 from .host import Reference, host_run
 from .model import Spec
 
@@ -16,5 +17,6 @@ __all__ = [
     "check",
     "cosine",
     "default_threshold",
+    "export",
     "host_run",
 ]
