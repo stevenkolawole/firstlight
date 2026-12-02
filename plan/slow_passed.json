@@ -1,10 +1,10 @@
 {
- "tests/test_cli.py::test_calibrate_with_answers_on_the_deepthinking_example": "030b4117df0cfed8845db4ac92ece0d56ef3a3f12de2b8838a6f7d47c5c7686b",
- "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_ort.onnx-10]": "030b4117df0cfed8845db4ac92ece0d56ef3a3f12de2b8838a6f7d47c5c7686b",
- "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_sym.onnx-0]": "030b4117df0cfed8845db4ac92ece0d56ef3a3f12de2b8838a6f7d47c5c7686b",
+ "tests/test_cli.py::test_calibrate_with_answers_on_the_deepthinking_example": "ba3b4cd6fa6f07bd0479dfa38fb20ad488bee16487f97190092f2ebf2d5ea184",
+ "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_ort.onnx-10]": "ba3b4cd6fa6f07bd0479dfa38fb20ad488bee16487f97190092f2ebf2d5ea184",
+ "tests/test_cli.py::test_check_with_answers_on_the_deepthinking_example[builds/w8a8_sym.onnx-0]": "ba3b4cd6fa6f07bd0479dfa38fb20ad488bee16487f97190092f2ebf2d5ea184",
  "tests/test_cli.py::test_check_with_labels_on_the_deepthinking_example[builds/w8a8_ort.onnx-10]": "05c2ad8d587a877b1906a28a7b70fe054ba90ff1c73a69f8785e866511842df6",
  "tests/test_cli.py::test_check_with_labels_on_the_deepthinking_example[builds/w8a8_sym.onnx-0]": "05c2ad8d587a877b1906a28a7b70fe054ba90ff1c73a69f8785e866511842df6",
- "tests/test_host.py::test_host_run_keeps_the_check_state_after_iterations_one_and_two": "030b4117df0cfed8845db4ac92ece0d56ef3a3f12de2b8838a6f7d47c5c7686b",
- "tests/test_host.py::test_maze_host_accuracy": "030b4117df0cfed8845db4ac92ece0d56ef3a3f12de2b8838a6f7d47c5c7686b",
- "tests/test_host.py::test_maze_host_run_reproduces_the_research_reference_call_by_call": "030b4117df0cfed8845db4ac92ece0d56ef3a3f12de2b8838a6f7d47c5c7686b"
+ "tests/test_host.py::test_host_run_keeps_the_check_state_after_iterations_one_and_two": "ba3b4cd6fa6f07bd0479dfa38fb20ad488bee16487f97190092f2ebf2d5ea184",
+ "tests/test_host.py::test_maze_host_accuracy": "ba3b4cd6fa6f07bd0479dfa38fb20ad488bee16487f97190092f2ebf2d5ea184",
+ "tests/test_host.py::test_maze_host_run_reproduces_the_research_reference_call_by_call": "ba3b4cd6fa6f07bd0479dfa38fb20ad488bee16487f97190092f2ebf2d5ea184"
 }
