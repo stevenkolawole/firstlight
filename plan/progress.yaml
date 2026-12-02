@@ -58,7 +58,7 @@ parts:
   - name: TensorRT backend
     weight: 8
     subparts:
-      - {kind: number, what: "an L40S explicit-INT8 build fails live; its fp16 build passes", done: false, evidence: ""}
+      - {kind: number, what: "an L40S explicit-INT8 build fails live; its fp16 build passes", done: true, evidence: "plan/experiments/l40s_int8_check.md (2026-12-02): Babel job 11363675 on babel-o5-28, commit 88bad48, default thresholds of TensorRT 10.13.3.9 with no -t: fp16 cosine 1.0000 passes (exit 0), INT8 cosine 0.0465 and agreement 0.1840 fail (exit 1)"}
       - {kind: task, what: "the same backend runs on a Jetson AGX Xavier", done: false, evidence: "board not yet in hand"}
   - name: repair
     weight: 5
