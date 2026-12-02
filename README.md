@@ -210,6 +210,7 @@ The records in `firstlight/data/` are the benchmark: each build's label and the 
 | `gpu_builds.json` (`rows` with a `verdict`) | 50 L40S builds; set the GPU threshold | 29, 5, 16 | `cos_l1`, `cos_l2` (cosine), `agree_loop2` (agreement) |
 | `gpu_builds.json` (`rows` with a `verdict`) | 50 held-out A100 builds | 28, 6, 16 | as for the L40S |
 | `host_simulation.json` (`rows`) | 15 graphs of the held-out phone builds | | `sim_exact_s8`, the accuracy of the graph simulated on the host |
+| `pricing.json` (`cost`, `budget`) | 211 energy runs on the Jetson Nano, Jetson AGX and L40S; 36 devices timed on Sudoku-MLP | | `mean_steps`, `acc`, `J_per_correct` per run and the anchor's `mJ_per_step`; the host curve and `ms_per_iteration` per device. `firstlight replay pricing` reads it |
 
 The label (`label` or `verdict`: `PASS`, `WARN`, `FAIL`) is the paper's rule on the accuracy at the last
 iteration: correct at 95% or more of the fp32 model's, broken below 50%, degraded between. To score a detector,

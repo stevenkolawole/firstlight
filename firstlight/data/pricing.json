@@ -1,0 +1,2936 @@
+{
+ "description": "Per-run numbers behind the paper's cost rule (Figure cost_prediction) and budget read (Figure budget_devices). Paths are relative to the paper's folder (emnlp-26). Written by scripts/extract_pricing.py. A step is one call of a board's graph, three iterations (HRM: two) as paper_figures.py records; the rule n e / acc gives the same energy per correct answer in steps or iterations. The 3 Jetson AGX runs that end with higher-precision iterations (finish) are left out, as the figure leaves them out.",
+ "cost": {
+  "anchors": {
+   "agx/maxn/hrm_sudoku/fp16/B1/fp16 fixed16": {
+    "mJ_per_step": 214.18434657065617,
+    "source": "EdgeTRM/edge/results/agx/agx_hrm_sudoku_fp16_fixed16_maxn.json"
+   },
+   "agx/maxn/maze/fp16/B1/fp16 exit8": {
+    "mJ_per_step": 2911.107220094342,
+    "source": "EdgeTRM/edge/results/agx/agx_maze_fp16_exit8_maxn.json"
+   },
+   "agx/maxn/sudoku_attn/fp16/B1/fp16 fixed16": {
+    "mJ_per_step": 433.9385698472326,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_attn_fp16_fixed16_maxn.json"
+   },
+   "agx/maxn/sudoku_mlp/fp16/B1/fp16 fixed16": {
+    "mJ_per_step": 381.8032131105525,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_mlp_fp16_fixed16_maxn.json"
+   },
+   "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16": {
+    "mJ_per_step": 973.4845866673229,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16": {
+    "mJ_per_step": 225.92928944463316,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   "l40s/default/hrm_sudoku/eager_fp16/B1/eager_fp16_b1_fixed": {
+    "mJ_per_step": 1289.651591614907,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   "l40s/default/hrm_sudoku/eager_fp32/B1/eager_fp32_b1_fixed": {
+    "mJ_per_step": 1405.7391008174386,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   "l40s/default/hrm_sudoku/graph_fp16/B1/graph_fp16_b1_fixed": {
+    "mJ_per_step": 260.6427584006806,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   "l40s/default/hrm_sudoku/trt_fp16/B1/trt_fp16_b1_fixed": {
+    "mJ_per_step": 174.092453145917,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   "l40s/default/hrm_sudoku/trt_int8mm/B1/trt_int8mm_b1_fixed": {
+    "mJ_per_step": 546.2674141221374,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16": {
+    "mJ_per_step": 4059.185483870968,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16": {
+    "mJ_per_step": 4119.37109375,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   "l40s/default/maze/eager_fp16/B1/eager_fp16_b1_fixed": {
+    "mJ_per_step": 1741.8594585561498,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   "l40s/default/maze/eager_fp32/B1/eager_fp32_b1_fixed": {
+    "mJ_per_step": 4061.882097069597,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   "l40s/default/maze/graph_fp16/B1/graph_fp16_b1_fixed": {
+    "mJ_per_step": 1292.6433537263626,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   "l40s/default/maze/trt_fp16/B1/trt_fp16_b1_fixed": {
+    "mJ_per_step": 793.0205507105943,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16": {
+    "mJ_per_step": 1805.6366680194806,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16": {
+    "mJ_per_step": 489.68212890625,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   "l40s/default/sudoku_attn/eager_fp16/B1/eager_fp16_b1_fixed": {
+    "mJ_per_step": 1473.892152255639,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   "l40s/default/sudoku_attn/eager_fp32/B1/eager_fp32_b1_fixed": {
+    "mJ_per_step": 1751.916736577181,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   "l40s/default/sudoku_attn/graph_fp16/B1/graph_fp16_b1_fixed": {
+    "mJ_per_step": 426.6047115384615,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   "l40s/default/sudoku_attn/trt_fp16/B1/trt_fp16_b1_fixed": {
+    "mJ_per_step": 281.22076691290823,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   "l40s/default/sudoku_attn/trt_int8mm/B1/trt_int8mm_b1_fixed": {
+    "mJ_per_step": 951.6222363945578,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16": {
+    "mJ_per_step": 1212.5436529933481,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16": {
+    "mJ_per_step": 497.054296875,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   "l40s/default/sudoku_mlp/eager_fp16/B1/eager_fp16_b1_fixed": {
+    "mJ_per_step": 1611.0764150943396,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   "l40s/default/sudoku_mlp/eager_fp32/B1/eager_fp32_b1_fixed": {
+    "mJ_per_step": 1783.6686282467533,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   "l40s/default/sudoku_mlp/graph_fp16/B1/graph_fp16_b1_fixed": {
+    "mJ_per_step": 434.7996853898097,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   "l40s/default/sudoku_mlp/trt_fp16/B1/trt_fp16_b1_fixed": {
+    "mJ_per_step": 357.2636241970021,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   "l40s/default/sudoku_mlp/trt_int8mm/B1/trt_int8mm_b1_fixed": {
+    "mJ_per_step": 734.855711559433,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   "nano-a/maxn/sudoku_mlp/fixed (16)": {
+    "mJ_per_step": 1690.7828574578987,
+    "source": "EdgeTRM/edge/results/nano-a/nano-a_sudoku_mlp_H3_fp32_fixed16_maxn.json"
+   },
+   "nano-a/maxn/sudoku_attn/fixed (16)": {
+    "mJ_per_step": 1870.4858624399155,
+    "source": "EdgeTRM/edge/results/nano-a/nano-a_sudoku_attn_H3_fp32_fixed16_maxn.json"
+   },
+   "nano-a/maxn/hrm_sudoku/fixed (16)": {
+    "mJ_per_step": 1183.043103966704,
+    "source": "EdgeTRM/edge/results/nano-a/nano-a_hrm_sudoku_H3_fp32_fixed16_maxn.json"
+   },
+   "nano-a/maxn/maze/fixed (8)": {
+    "mJ_per_step": 17093.363157455336,
+    "source": "EdgeTRM/edge/results/nano-a/nano-a_maze_H3_fp32_fixed8_maxn.json"
+   },
+   "nano-b/5w/sudoku_mlp/fixed (16)": {
+    "mJ_per_step": 1302.597172386173,
+    "source": "EdgeTRM/edge/results/nano-b/nano-b_sudoku_mlp_H3_fp32_fixed16_5w.json"
+   },
+   "nano-b/5w/sudoku_attn/fixed (16)": {
+    "mJ_per_step": 1444.7901143965798,
+    "source": "EdgeTRM/edge/results/nano-b/nano-b_sudoku_attn_H3_fp32_fixed16_5w.json"
+   },
+   "nano-b/5w/hrm_sudoku/fixed (16)": {
+    "mJ_per_step": 894.4521478790674,
+    "source": "EdgeTRM/edge/results/nano-b/nano-b_hrm_sudoku_H2_fp32_fixed16_5w.json"
+   },
+   "nano-b/maxn/sudoku_mlp/fixed (16)": {
+    "mJ_per_step": 1648.355400203999,
+    "source": "EdgeTRM/edge/results/nano-b/nano-b_sudoku_mlp_H3_fp32_fixed16_maxn.json"
+   },
+   "nano-b/maxn/sudoku_attn/fixed (16)": {
+    "mJ_per_step": 1850.703217929832,
+    "source": "EdgeTRM/edge/results/nano-b/nano-b_sudoku_attn_H3_fp32_fixed16_maxn.json"
+   }
+  },
+  "runs": [
+   {
+    "device": "agx",
+    "config": "agx/maxn/hrm_sudoku/fp16/B1",
+    "run": "fp16 exit16",
+    "anchor": "agx/maxn/hrm_sudoku/fp16/B1/fp16 fixed16",
+    "mean_steps": 10.74,
+    "acc": 0.47,
+    "J_per_correct": 4.869461274506228,
+    "source": "EdgeTRM/edge/results/agx/agx_hrm_sudoku_fp16_exit16_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/hrm_sudoku/fp16/B1",
+    "run": "fp16 exit8",
+    "anchor": "agx/maxn/hrm_sudoku/fp16/B1/fp16 fixed16",
+    "mean_steps": 6.27,
+    "acc": 0.43,
+    "J_per_correct": 3.1127168782361303,
+    "source": "EdgeTRM/edge/results/agx/agx_hrm_sudoku_fp16_exit8_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/hrm_sudoku/fp16/B1",
+    "run": "fp16 fixed8",
+    "anchor": "agx/maxn/hrm_sudoku/fp16/B1/fp16 fixed16",
+    "mean_steps": 8.0,
+    "acc": 0.43,
+    "J_per_correct": 3.9785230686529003,
+    "source": "EdgeTRM/edge/results/agx/agx_hrm_sudoku_fp16_fixed8_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/maze/fp16/B1",
+    "run": "fp16 exit2",
+    "anchor": "agx/maxn/maze/fp16/B1/fp16 exit8",
+    "mean_steps": 2.0,
+    "acc": 0.88,
+    "J_per_correct": 6.590606399042516,
+    "source": "EdgeTRM/edge/results/agx/agx_maze_fp16_exit2_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/maze/fp16/B1",
+    "run": "fp16 exit4",
+    "anchor": "agx/maxn/maze/fp16/B1/fp16 exit8",
+    "mean_steps": 2.02,
+    "acc": 0.88,
+    "J_per_correct": 6.710024495133534,
+    "source": "EdgeTRM/edge/results/agx/agx_maze_fp16_exit4_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/maze/fp16/B1",
+    "run": "fp16 exit8 (req 10w)",
+    "anchor": "agx/maxn/maze/fp16/B1/fp16 exit8",
+    "mean_steps": 2.02,
+    "acc": 0.88,
+    "J_per_correct": 6.685854184577931,
+    "source": "EdgeTRM/edge/results/agx/agx_maze_fp16_exit8_10w.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_attn/fp16/B1",
+    "run": "fp16 exit16 (req 10w)",
+    "anchor": "agx/maxn/sudoku_attn/fp16/B1/fp16 fixed16",
+    "mean_steps": 6.25,
+    "acc": 0.77,
+    "J_per_correct": 3.2281784411707797,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_attn_fp16_exit16_10w.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_attn/fp16/B1",
+    "run": "fp16 exit16",
+    "anchor": "agx/maxn/sudoku_attn/fp16/B1/fp16 fixed16",
+    "mean_steps": 6.25,
+    "acc": 0.77,
+    "J_per_correct": 3.9277420666935643,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_attn_fp16_exit16_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_attn/fp16/B1",
+    "run": "fp16 exit4",
+    "anchor": "agx/maxn/sudoku_attn/fp16/B1/fp16 fixed16",
+    "mean_steps": 2.99,
+    "acc": 0.62,
+    "J_per_correct": 2.068110803996122,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_attn_fp16_exit4_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_attn/fp16/B1",
+    "run": "fp16 exit8",
+    "anchor": "agx/maxn/sudoku_attn/fp16/B1/fp16 fixed16",
+    "mean_steps": 4.23,
+    "acc": 0.72,
+    "J_per_correct": 2.6811226438342968,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_attn_fp16_exit8_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_attn/fp16/B1",
+    "run": "fp16 fixed4",
+    "anchor": "agx/maxn/sudoku_attn/fp16/B1/fp16 fixed16",
+    "mean_steps": 4.0,
+    "acc": 0.63,
+    "J_per_correct": 2.5332991922431427,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_attn_fp16_fixed4_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_attn/fp16/B1",
+    "run": "fp16 fixed8",
+    "anchor": "agx/maxn/sudoku_attn/fp16/B1/fp16 fixed16",
+    "mean_steps": 8.0,
+    "acc": 0.73,
+    "J_per_correct": 4.340552122945504,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_attn_fp16_fixed8_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_mlp/fp16/B1",
+    "run": "fp16 exit16 (req 10w)",
+    "anchor": "agx/maxn/sudoku_mlp/fp16/B1/fp16 fixed16",
+    "mean_steps": 6.58,
+    "acc": 0.79,
+    "J_per_correct": 3.188060435808618,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_mlp_fp16_exit16_10w.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_mlp/fp16/B1",
+    "run": "fp16 exit16",
+    "anchor": "agx/maxn/sudoku_mlp/fp16/B1/fp16 fixed16",
+    "mean_steps": 6.58,
+    "acc": 0.79,
+    "J_per_correct": 3.180183694651711,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_mlp_fp16_exit16_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_mlp/fp16/B1",
+    "run": "fp16 exit4",
+    "anchor": "agx/maxn/sudoku_mlp/fp16/B1/fp16 fixed16",
+    "mean_steps": 3.21,
+    "acc": 0.63,
+    "J_per_correct": 1.9634662789739847,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_mlp_fp16_exit4_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_mlp/fp16/B1",
+    "run": "fp16 exit8",
+    "anchor": "agx/maxn/sudoku_mlp/fp16/B1/fp16 fixed16",
+    "mean_steps": 4.68,
+    "acc": 0.73,
+    "J_per_correct": 2.460623577647477,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_mlp_fp16_exit8_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_mlp/fp16/B1",
+    "run": "fp16 fixed4",
+    "anchor": "agx/maxn/sudoku_mlp/fp16/B1/fp16 fixed16",
+    "mean_steps": 4.0,
+    "acc": 0.63,
+    "J_per_correct": 2.431266052736032,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_mlp_fp16_fixed4_maxn.json"
+   },
+   {
+    "device": "agx",
+    "config": "agx/maxn/sudoku_mlp/fp16/B1",
+    "run": "fp16 fixed8",
+    "anchor": "agx/maxn/sudoku_mlp/fp16/B1/fp16 fixed16",
+    "mean_steps": 8.0,
+    "acc": 0.73,
+    "J_per_correct": 4.176885284698728,
+    "source": "EdgeTRM/edge/results/agx/agx_sudoku_mlp_fp16_fixed8_maxn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c1",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.056,
+    "J_per_correct": 35.63141558696022,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c1",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.055,
+    "J_per_correct": 49.22104940154148,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c2",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.055,
+    "J_per_correct": 35.833211400606174,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c2",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.055,
+    "J_per_correct": 36.058347957795185,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c2",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.839,
+    "acc": 0.293,
+    "J_per_correct": 13.067155041948608,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c2",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.84,
+    "acc": 0.277,
+    "J_per_correct": 17.60225570340361,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c4",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.274,
+    "J_per_correct": 14.290716876860722,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c4",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.889,
+    "acc": 0.274,
+    "J_per_correct": 14.020985770237978,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c4",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 6.802,
+    "acc": 0.416,
+    "J_per_correct": 16.218165708930933,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c4",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 6.753,
+    "acc": 0.419,
+    "J_per_correct": 20.048264816299895,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c8",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.409,
+    "J_per_correct": 19.0470808952135,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c8",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 6.728,
+    "acc": 0.409,
+    "J_per_correct": 16.2079071847033,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c8",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 9.424,
+    "acc": 0.462,
+    "J_per_correct": 19.973656471757142,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c8",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 9.128,
+    "acc": 0.474,
+    "J_per_correct": 24.53002358398301,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c16",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 11.279,
+    "acc": 0.467,
+    "J_per_correct": 23.2392554495723,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c16",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 13.854,
+    "acc": 0.484,
+    "J_per_correct": 27.803634126794357,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c16",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 13.593,
+    "acc": 0.498,
+    "J_per_correct": 35.83335421034041,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c32",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 32.0,
+    "acc": 0.489,
+    "J_per_correct": 64.06088631541861,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c32",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 19.637,
+    "acc": 0.489,
+    "J_per_correct": 42.70209545056171,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c32",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 22.161,
+    "acc": 0.497,
+    "J_per_correct": 44.73669118449885,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c32",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 20.932,
+    "acc": 0.546,
+    "J_per_correct": 56.27217708217707,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c4",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.274,
+    "J_per_correct": 3.293065455824209,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c4",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 3.889,
+    "acc": 0.274,
+    "J_per_correct": 3.207811118751994,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c4",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 3.847,
+    "acc": 0.273,
+    "J_per_correct": 3.1977581106204394,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c8",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.408,
+    "J_per_correct": 4.43548740893927,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c8",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 6.728,
+    "acc": 0.408,
+    "J_per_correct": 3.7828481834443624,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c8",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 6.512,
+    "acc": 0.418,
+    "J_per_correct": 3.5583160777832994,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c16",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 11.279,
+    "acc": 0.467,
+    "J_per_correct": 5.539974563497469,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c16",
+    "anchor": "l40s/default/hrm_sudoku/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 10.766,
+    "acc": 0.495,
+    "J_per_correct": 5.0296053680329065,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/hrm_sudoku.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/eager_fp16/B1",
+    "run": "eager_fp16_b1_exit",
+    "anchor": "l40s/default/hrm_sudoku/eager_fp16/B1/eager_fp16_b1_fixed",
+    "mean_steps": 10.583,
+    "acc": 0.493,
+    "J_per_correct": 30.66551627906977,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/eager_fp32/B1",
+    "run": "eager_fp32_b1_exit",
+    "anchor": "l40s/default/hrm_sudoku/eager_fp32/B1/eager_fp32_b1_fixed",
+    "mean_steps": 10.566,
+    "acc": 0.493,
+    "J_per_correct": 41.989497487437184,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/graph_fp16/B1",
+    "run": "graph_fp16_b1_exit",
+    "anchor": "l40s/default/hrm_sudoku/graph_fp16/B1/graph_fp16_b1_fixed",
+    "mean_steps": 10.583,
+    "acc": 0.493,
+    "J_per_correct": 5.418682831661092,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/trt_fp16/B1",
+    "run": "trt_fp16_b1_exit",
+    "anchor": "l40s/default/hrm_sudoku/trt_fp16/B1/trt_fp16_b1_fixed",
+    "mean_steps": 10.622,
+    "acc": 0.495,
+    "J_per_correct": 3.613546354338502,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/hrm_sudoku/trt_int8mm/B1",
+    "run": "trt_int8mm_b1_exit",
+    "anchor": "l40s/default/hrm_sudoku/trt_int8mm/B1/trt_int8mm_b1_fixed",
+    "mean_steps": 12.743,
+    "acc": 0.323,
+    "J_per_correct": 22.38881067961165,
+    "source": "EdgeTRM/results/energy/babel_l40s/hrm_sudoku/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c1",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 1.0,
+    "acc": 0.7788888888888889,
+    "J_per_correct": 5.291039039771964,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c1",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.8666666666666667,
+    "J_per_correct": 9.39376291221469,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c1",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.8588888888888889,
+    "J_per_correct": 9.847965876732404,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c2",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.8644444444444445,
+    "J_per_correct": 9.321789259121761,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c2",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 14.012349820998542,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c2",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0,
+    "acc": 0.8666666666666667,
+    "J_per_correct": 14.539540061803335,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c4",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 18.61059501543982,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c4",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.008888888888889,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.431894870877779,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c4",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0122222222222224,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 14.353834471484696,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c4",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.022222222222222,
+    "acc": 0.8655555555555555,
+    "J_per_correct": 14.988497668396413,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c8",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 37.61073436763676,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c8",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.013333333333333,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.676191214138363,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c8",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.017777777777778,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 14.402657680032124,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c8",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.026666666666667,
+    "acc": 0.8655555555555555,
+    "J_per_correct": 15.042250465201453,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c16",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.022222222222222,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.664423585076308,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c16",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.026666666666667,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 14.535417738222344,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c16",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0322222222222224,
+    "acc": 0.8666666666666667,
+    "J_per_correct": 15.00356039209171,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c32",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 32.0,
+    "acc": 0.87,
+    "J_per_correct": 151.24552545155993,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c32",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.04,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.908428371497484,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c32",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0444444444444443,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 14.804192928763282,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c32",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0477777777777777,
+    "acc": 0.8644444444444445,
+    "J_per_correct": 15.045600513384947,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c4",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 18.94225943094629,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c4",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 2.008888888888889,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.549149255091553,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c4",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 2.013333333333333,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.559032093111155,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c8",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 37.83256224024935,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c8",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 2.013333333333333,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.558296782630016,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c8",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 2.0188888888888887,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 9.58564218856227,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c16",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 2.022222222222222,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.599783284058189,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c16",
+    "anchor": "l40s/default/maze/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 2.0277777777777777,
+    "acc": 0.8688888888888889,
+    "J_per_correct": 9.648204477382572,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/maze.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/eager_fp16/B1",
+    "run": "eager_fp16_b1_exit",
+    "anchor": "l40s/default/maze/eager_fp16/B1/eager_fp16_b1_fixed",
+    "mean_steps": 2.026666666666667,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 4.195806094182825,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/eager_fp32/B1",
+    "run": "eager_fp32_b1_exit",
+    "anchor": "l40s/default/maze/eager_fp32/B1/eager_fp32_b1_fixed",
+    "mean_steps": 2.0277777777777777,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 9.58094953879544,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/graph_fp16/B1",
+    "run": "graph_fp16_b1_exit",
+    "anchor": "l40s/default/maze/graph_fp16/B1/graph_fp16_b1_fixed",
+    "mean_steps": 2.026666666666667,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 3.0394674663161356,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/maze/trt_fp16/B1",
+    "run": "trt_fp16_b1_exit",
+    "anchor": "l40s/default/maze/trt_fp16/B1/trt_fp16_b1_fixed",
+    "mean_steps": 2.0255555555555556,
+    "acc": 0.8677777777777778,
+    "J_per_correct": 1.8890103541706986,
+    "source": "EdgeTRM/results/energy/babel_l40s/maze/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c1",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.217,
+    "J_per_correct": 16.852612228905,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c1",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.282,
+    "J_per_correct": 13.866600061867087,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c2",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.147,
+    "J_per_correct": 24.734260384025465,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c2",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 1.996,
+    "acc": 0.144,
+    "J_per_correct": 25.30983106409514,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c2",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.695,
+    "acc": 0.44,
+    "J_per_correct": 15.26960726954971,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c2",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.597,
+    "acc": 0.487,
+    "J_per_correct": 14.230492582395625,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c4",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.338,
+    "J_per_correct": 21.342812593486894,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c4",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.581,
+    "acc": 0.333,
+    "J_per_correct": 19.385900414102327,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c4",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 6.083,
+    "acc": 0.578,
+    "J_per_correct": 19.244914374248484,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c4",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 5.708,
+    "acc": 0.606,
+    "J_per_correct": 18.10776803670229,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c8",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.505,
+    "J_per_correct": 28.34740361474973,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c8",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 5.84,
+    "acc": 0.495,
+    "J_per_correct": 21.29640236386081,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c8",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 8.079,
+    "acc": 0.629,
+    "J_per_correct": 23.385302357874334,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c8",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 7.465,
+    "acc": 0.644,
+    "J_per_correct": 22.25149324130337,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c16",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 9.254,
+    "acc": 0.58,
+    "J_per_correct": 28.944110440512414,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c16",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 11.312,
+    "acc": 0.657,
+    "J_per_correct": 31.891277209048127,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c16",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 10.36,
+    "acc": 0.686,
+    "J_per_correct": 30.300925842003274,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c32",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 32.0,
+    "acc": 0.648,
+    "J_per_correct": 88.66595518678852,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c32",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 14.869,
+    "acc": 0.631,
+    "J_per_correct": 42.43699288183505,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c32",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 16.813,
+    "acc": 0.693,
+    "J_per_correct": 45.74868696752259,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c32",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 14.869,
+    "acc": 0.736,
+    "J_per_correct": 38.65757571226525,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c4",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.338,
+    "J_per_correct": 5.794061445780415,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c4",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 3.581,
+    "acc": 0.333,
+    "J_per_correct": 5.2697492173246845,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c4",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 3.418,
+    "acc": 0.417,
+    "J_per_correct": 3.9619879226003314,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c8",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.502,
+    "J_per_correct": 7.811187356229842,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c8",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 5.84,
+    "acc": 0.492,
+    "J_per_correct": 5.814796668682175,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c8",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 5.438,
+    "acc": 0.569,
+    "J_per_correct": 4.594007479051329,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c16",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 9.288,
+    "acc": 0.569,
+    "J_per_correct": 7.995831385129322,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c16",
+    "anchor": "l40s/default/sudoku_attn/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 7.883,
+    "acc": 0.702,
+    "J_per_correct": 5.776901405362956,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep_rerun/sudoku_attn.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/eager_fp16/B1",
+    "run": "eager_fp16_b1_exit",
+    "anchor": "l40s/default/sudoku_attn/eager_fp16/B1/eager_fp16_b1_fixed",
+    "mean_steps": 7.824,
+    "acc": 0.645,
+    "J_per_correct": 24.71221484375,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/eager_fp32/B1",
+    "run": "eager_fp32_b1_exit",
+    "anchor": "l40s/default/sudoku_attn/eager_fp32/B1/eager_fp32_b1_fixed",
+    "mean_steps": 7.806,
+    "acc": 0.654,
+    "J_per_correct": 19.55369555035129,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/graph_fp16/B1",
+    "run": "graph_fp16_b1_exit",
+    "anchor": "l40s/default/sudoku_attn/graph_fp16/B1/graph_fp16_b1_fixed",
+    "mean_steps": 7.824,
+    "acc": 0.645,
+    "J_per_correct": 5.338326934613077,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/trt_fp16/B1",
+    "run": "trt_fp16_b1_exit",
+    "anchor": "l40s/default/sudoku_attn/trt_fp16/B1/trt_fp16_b1_fixed",
+    "mean_steps": 7.784,
+    "acc": 0.661,
+    "J_per_correct": 3.213875221238938,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_attn/trt_int8mm/B1",
+    "run": "trt_int8mm_b1_exit",
+    "anchor": "l40s/default/sudoku_attn/trt_int8mm/B1/trt_int8mm_b1_fixed",
+    "mean_steps": 13.682,
+    "acc": 0.129,
+    "J_per_correct": 99.2189111111111,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_attn/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c1",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 1.0,
+    "acc": 0.226,
+    "J_per_correct": 5.530850063792627,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c1",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0,
+    "acc": 0.57,
+    "J_per_correct": 6.493170399323105,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c1",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.0,
+    "acc": 0.58,
+    "J_per_correct": 6.7797618490619005,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c2",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 2.0,
+    "acc": 0.469,
+    "J_per_correct": 5.278394089885223,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c2",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.606,
+    "J_per_correct": 8.14142598246196,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c2",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.61,
+    "J_per_correct": 8.733322729125451,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c4",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.579,
+    "J_per_correct": 8.479521481611584,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c4",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 3.306,
+    "acc": 0.579,
+    "J_per_correct": 7.10494642667125,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c4",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 6.072,
+    "acc": 0.666,
+    "J_per_correct": 11.243700954840852,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c4",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 6.051,
+    "acc": 0.681,
+    "J_per_correct": 11.757498709257804,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c8",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.639,
+    "J_per_correct": 15.33767473756396,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c8",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 4.949,
+    "acc": 0.639,
+    "J_per_correct": 9.74982373481697,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c8",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 7.636,
+    "acc": 0.684,
+    "J_per_correct": 14.020084363915252,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c8",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 7.474,
+    "acc": 0.73,
+    "J_per_correct": 13.74937253440189,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c16",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 7.759,
+    "acc": 0.667,
+    "J_per_correct": 14.539578037068422,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c16",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 10.387,
+    "acc": 0.706,
+    "J_per_correct": 18.06768884018114,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c16",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 9.734,
+    "acc": 0.764,
+    "J_per_correct": 17.278838598756835,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_fixed_c32",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 32.0,
+    "acc": 0.691,
+    "J_per_correct": 57.11024511171825,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_exit_c32",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 12.878,
+    "acc": 0.691,
+    "J_per_correct": 28.65510459150112,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "rtn_b1_polish_c32",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 15.483,
+    "acc": 0.714,
+    "J_per_correct": 26.48014023596591,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1",
+    "run": "dither_b1_polish_c32",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B1/rtn_b1_fixed_c16",
+    "mean_steps": 13.201,
+    "acc": 0.794,
+    "J_per_correct": 24.390043228141188,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c4",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 4.0,
+    "acc": 0.579,
+    "J_per_correct": 3.4222205918069952,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c4",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 3.306,
+    "acc": 0.579,
+    "J_per_correct": 2.838382570338933,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c4",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 3.319,
+    "acc": 0.606,
+    "J_per_correct": 2.7266754134801623,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_fixed_c8",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 8.0,
+    "acc": 0.637,
+    "J_per_correct": 6.2035833864795915,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c8",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 4.949,
+    "acc": 0.637,
+    "J_per_correct": 3.8422442997162483,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c8",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 4.908,
+    "acc": 0.689,
+    "J_per_correct": 3.5693923892587063,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "rtn_b256_exit_c16",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 7.756,
+    "acc": 0.67,
+    "J_per_correct": 5.869578509772222,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256",
+    "run": "dither_b256_exit_c16",
+    "anchor": "l40s/default/sudoku_mlp/capsweep_w4c_fp32/B256/rtn_b256_fixed_c16",
+    "mean_steps": 7.009,
+    "acc": 0.769,
+    "J_per_correct": 4.595470539805768,
+    "source": "EdgeTRM/results/energy/babel_l40s_capsweep/sudoku_mlp.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/eager_fp16/B1",
+    "run": "eager_fp16_b1_exit",
+    "anchor": "l40s/default/sudoku_mlp/eager_fp16/B1/eager_fp16_b1_fixed",
+    "mean_steps": 7.176,
+    "acc": 0.714,
+    "J_per_correct": 14.428110169491525,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/eager_fp32/B1",
+    "run": "eager_fp32_b1_exit",
+    "anchor": "l40s/default/sudoku_mlp/eager_fp32/B1/eager_fp32_b1_fixed",
+    "mean_steps": 7.199,
+    "acc": 0.712,
+    "J_per_correct": 17.3649,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/graph_fp16/B1",
+    "run": "graph_fp16_b1_exit",
+    "anchor": "l40s/default/sudoku_mlp/graph_fp16/B1/graph_fp16_b1_fixed",
+    "mean_steps": 7.176,
+    "acc": 0.714,
+    "J_per_correct": 4.402628070175439,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/trt_fp16/B1",
+    "run": "trt_fp16_b1_exit",
+    "anchor": "l40s/default/sudoku_mlp/trt_fp16/B1/trt_fp16_b1_fixed",
+    "mean_steps": 7.228,
+    "acc": 0.71,
+    "J_per_correct": 3.5323923943661972,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   {
+    "device": "l40s",
+    "config": "l40s/default/sudoku_mlp/trt_int8mm/B1",
+    "run": "trt_int8mm_b1_exit",
+    "anchor": "l40s/default/sudoku_mlp/trt_int8mm/B1/trt_int8mm_b1_fixed",
+    "mean_steps": 7.214,
+    "acc": 0.719,
+    "J_per_correct": 7.400695470383275,
+    "source": "EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "exit, head, two consecutive halts (16)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.5,
+    "acc": 0.79,
+    "J_per_correct": 14.122292526100786,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "exit, head, two consecutive halts (4)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 3.21,
+    "acc": 0.65,
+    "J_per_correct": 8.180931479948693,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "exit, head, two consecutive halts (8)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 4.59,
+    "acc": 0.73,
+    "J_per_correct": 11.263748958067584,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "fixed (4)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 4.0,
+    "acc": 0.65,
+    "J_per_correct": 11.149116989327094,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "fixed (8)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 8.0,
+    "acc": 0.73,
+    "J_per_correct": 17.758954902159296,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "exit, head, two consecutive halts (16)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.5,
+    "acc": 0.79,
+    "J_per_correct": 13.928953353380642,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.47,
+    "acc": 0.79,
+    "J_per_correct": 15.021891709416575,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.47,
+    "acc": 0.79,
+    "J_per_correct": 13.933423290100968,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 2 steps (16)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 7.27,
+    "acc": 0.79,
+    "J_per_correct": 15.896217093435949,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "fixed (13)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 13.0,
+    "acc": 0.79,
+    "J_per_correct": 27.822258679609227,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-a",
+    "run": "fixed (16)",
+    "anchor": "nano-a/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 16.0,
+    "acc": 0.79,
+    "J_per_correct": 34.06689637602152,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "exit, head (16)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 6.4,
+    "acc": 0.76,
+    "J_per_correct": 11.50232478385492,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "exit, head (4)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 2.99,
+    "acc": 0.58,
+    "J_per_correct": 8.918785440614503,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "exit, head (8)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 4.39,
+    "acc": 0.7,
+    "J_per_correct": 9.57477262747244,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "fixed (4)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 4.0,
+    "acc": 0.59,
+    "J_per_correct": 11.04119192536344,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "fixed (8)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 8.0,
+    "acc": 0.71,
+    "J_per_correct": 17.1002305070622,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "exit, head (16)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 6.4,
+    "acc": 0.76,
+    "J_per_correct": 15.253025173158292,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 7.0,
+    "acc": 0.76,
+    "J_per_correct": 13.747865618197654,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 7.0,
+    "acc": 0.76,
+    "J_per_correct": 16.742700183728974,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 2 steps (16)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 7.84,
+    "acc": 0.77,
+    "J_per_correct": 15.047982657957514,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "fixed (12)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 12.0,
+    "acc": 0.76,
+    "J_per_correct": 28.819473831786713,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-a",
+    "run": "fixed (16)",
+    "anchor": "nano-a/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 16.0,
+    "acc": 0.77,
+    "J_per_correct": 39.28804516692942,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/hrm_sudoku",
+    "board": "nano-a",
+    "run": "exit, head (16)",
+    "anchor": "nano-a/maxn/hrm_sudoku/fixed (16)",
+    "mean_steps": 10.84,
+    "acc": 0.44,
+    "J_per_correct": 24.428389431814104,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/hrm_sudoku",
+    "board": "nano-a",
+    "run": "exit, head (8)",
+    "anchor": "nano-a/maxn/hrm_sudoku/fixed (16)",
+    "mean_steps": 6.3,
+    "acc": 0.41,
+    "J_per_correct": 16.653184627696593,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/hrm_sudoku",
+    "board": "nano-a",
+    "run": "fixed (8)",
+    "anchor": "nano-a/maxn/hrm_sudoku/fixed (16)",
+    "mean_steps": 8.0,
+    "acc": 0.41,
+    "J_per_correct": 21.055863652705202,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/hrm_sudoku",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-a/maxn/hrm_sudoku/fixed (16)",
+    "mean_steps": 11.16,
+    "acc": 0.43,
+    "J_per_correct": 24.56202602505704,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/hrm_sudoku",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 2 steps (16)",
+    "anchor": "nano-a/maxn/hrm_sudoku/fixed (16)",
+    "mean_steps": 11.64,
+    "acc": 0.44,
+    "J_per_correct": 24.932533732385274,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/maze",
+    "board": "nano-a",
+    "run": "exit, head after step 2 (2)",
+    "anchor": "nano-a/maxn/maze/fixed (8)",
+    "mean_steps": 2.0,
+    "acc": 0.88,
+    "J_per_correct": 35.99577385469859,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/maze",
+    "board": "nano-a",
+    "run": "exit, head after step 2 (4)",
+    "anchor": "nano-a/maxn/maze/fixed (8)",
+    "mean_steps": 2.02,
+    "acc": 0.88,
+    "J_per_correct": 36.00135911199608,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/maze",
+    "board": "nano-a",
+    "run": "exit, head after step 2 (8)",
+    "anchor": "nano-a/maxn/maze/fixed (8)",
+    "mean_steps": 2.02,
+    "acc": 0.88,
+    "J_per_correct": 36.04516173750467,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/maze",
+    "board": "nano-a",
+    "run": "fixed (4)",
+    "anchor": "nano-a/maxn/maze/fixed (8)",
+    "mean_steps": 4.0,
+    "acc": 0.88,
+    "J_per_correct": 67.8987069642463,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/maze",
+    "board": "nano-a",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-a/maxn/maze/fixed (8)",
+    "mean_steps": 2.18,
+    "acc": 0.88,
+    "J_per_correct": 36.54408327558427,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, head, two consecutive halts (16)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.5,
+    "acc": 0.79,
+    "J_per_correct": 10.106105733666906,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, head, two consecutive halts (4)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 3.21,
+    "acc": 0.65,
+    "J_per_correct": 6.925009572243963,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, head, two consecutive halts (8)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 4.59,
+    "acc": 0.73,
+    "J_per_correct": 8.704185647534182,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "fixed (4)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 4.0,
+    "acc": 0.65,
+    "J_per_correct": 8.525835594070868,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "fixed (8)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 8.0,
+    "acc": 0.73,
+    "J_per_correct": 14.069763325924189,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, head, two consecutive halts (16)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.5,
+    "acc": 0.79,
+    "J_per_correct": 10.732153209888272,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.47,
+    "acc": 0.79,
+    "J_per_correct": 9.829272735281533,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.47,
+    "acc": 0.79,
+    "J_per_correct": 10.746886956370055,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, answer unchanged 2 steps (16)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 7.27,
+    "acc": 0.79,
+    "J_per_correct": 11.695636407169596,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "fixed (13)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 13.0,
+    "acc": 0.79,
+    "J_per_correct": 21.47736796340703,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_mlp",
+    "board": "nano-b",
+    "run": "fixed (16)",
+    "anchor": "nano-b/5w/sudoku_mlp/fixed (16)",
+    "mean_steps": 16.0,
+    "acc": 0.79,
+    "J_per_correct": 26.23870382389015,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "exit, head (16)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 6.4,
+    "acc": 0.76,
+    "J_per_correct": 8.596170921554492,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "exit, head (4)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 2.99,
+    "acc": 0.58,
+    "J_per_correct": 6.55023521552198,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "exit, head (8)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 4.39,
+    "acc": 0.7,
+    "J_per_correct": 6.78513656543471,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "fixed (4)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 4.0,
+    "acc": 0.59,
+    "J_per_correct": 8.461592824162224,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "fixed (8)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 8.0,
+    "acc": 0.71,
+    "J_per_correct": 12.586279100690389,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "exit, head (16)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 6.4,
+    "acc": 0.76,
+    "J_per_correct": 11.88074754276781,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 7.0,
+    "acc": 0.76,
+    "J_per_correct": 9.600563821051251,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "exit, answer unchanged 2 steps (16)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 7.84,
+    "acc": 0.77,
+    "J_per_correct": 10.552031652597243,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "fixed (12)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 12.0,
+    "acc": 0.76,
+    "J_per_correct": 22.57433074007472,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/sudoku_attn",
+    "board": "nano-b",
+    "run": "fixed (16)",
+    "anchor": "nano-b/5w/sudoku_attn/fixed (16)",
+    "mean_steps": 16.0,
+    "acc": 0.77,
+    "J_per_correct": 29.909836269343685,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/hrm_sudoku",
+    "board": "nano-b",
+    "run": "exit, head (16)",
+    "anchor": "nano-b/5w/hrm_sudoku/fixed (16)",
+    "mean_steps": 10.84,
+    "acc": 0.44,
+    "J_per_correct": 17.236553252683137,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/hrm_sudoku",
+    "board": "nano-b",
+    "run": "exit, answer unchanged 1 step (16)",
+    "anchor": "nano-b/5w/hrm_sudoku/fixed (16)",
+    "mean_steps": 11.16,
+    "acc": 0.43,
+    "J_per_correct": 16.648898324023317,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/5w/hrm_sudoku",
+    "board": "nano-b",
+    "run": "exit, answer unchanged 2 steps (16)",
+    "anchor": "nano-b/5w/hrm_sudoku/fixed (16)",
+    "mean_steps": 11.64,
+    "acc": 0.44,
+    "J_per_correct": 16.212624950165957,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_mlp",
+    "board": "nano-b",
+    "run": "exit, head, two consecutive halts (16)",
+    "anchor": "nano-b/maxn/sudoku_mlp/fixed (16)",
+    "mean_steps": 6.5,
+    "acc": 0.79,
+    "J_per_correct": 14.161857414366347,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   },
+   {
+    "device": "nano",
+    "config": "nano/maxn/sudoku_attn",
+    "board": "nano-b",
+    "run": "exit, head (16)",
+    "anchor": "nano-b/maxn/sudoku_attn/fixed (16)",
+    "mean_steps": 6.4,
+    "acc": 0.76,
+    "J_per_correct": 11.370928104629712,
+    "source": "EdgeTTC_MLSys/figures/w2_nano_law.json"
+   }
+  ],
+  "flops": {
+   "agx/maxn/hrm_sudoku/fp16/B1": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 214.18434657065617,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/maze/dla0fp16/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 2.5,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 3611.259225808804,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/maze/fp16/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 2911.107220094342,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/15w/maze/fp16/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 15.0,
+    "measured_mJ_per_step": 2053.3009194045217,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/30w/maze/fp16/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 2118.6306970970163,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/sudoku_attn/dla0fp16/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 2.5,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 540.9092310473746,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/sudoku_attn/fp16/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 433.9385698472326,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/15w/sudoku_attn/fp16/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 15.0,
+    "measured_mJ_per_step": 293.6463403774139,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/30w/sudoku_attn/fp16/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 300.5651650421815,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/sudoku_attn/fp32/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 1.410048,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 1318.6595283193299,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/sudoku_mlp/dla0fp16/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 2.5,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 1134.266132577122,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/sudoku_mlp/fp16/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 381.8032131105525,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/15w/sudoku_mlp/fp16/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 15.0,
+    "measured_mJ_per_step": 281.2321417407736,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/30w/sudoku_mlp/fp16/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 11.0,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 283.77832927507,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "agx/maxn/sudoku_mlp/fp32/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 1.410048,
+    "rated_W": 30.0,
+    "measured_mJ_per_step": 1197.7321373123996,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/eager_fp32/B1": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1405.7391008174386,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/eager_fp16/B1": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1289.651591614907,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/graph_fp16/B1": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 260.6427584006806,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/trt_fp32/B1": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 577.7106762917933,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/trt_fp16/B1": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 174.092453145917,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/eager_fp32/B256": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 280.2809053308824,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/eager_fp16/B256": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 82.67323185847356,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/hrm_sudoku/trt_fp16/B256": {
+    "GFLOP_per_step": 13.75,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 49.07119254178779,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/eager_fp32/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 4061.882097069597,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/eager_fp16/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1741.8594585561498,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/graph_fp16/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1292.6433537263626,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/trt_fp32/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 3659.5416039156626,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/trt_fp16/B1": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 793.0205507105943,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/eager_fp32/B32": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 4084.531640625,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/eager_fp16/B32": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1183.6194365530303,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/maze/trt_fp16/B32": {
+    "GFLOP_per_step": 238.85,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 718.9321469907408,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/eager_fp32/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1751.916736577181,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/eager_fp16/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1473.892152255639,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/graph_fp16/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 426.6047115384615,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/trt_fp32/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 838.8853897502154,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/trt_fp16/B1": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 281.22076691290823,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/eager_fp32/B256": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 481.76247336647725,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/eager_fp16/B256": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 150.47482299804688,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_attn/trt_fp16/B256": {
+    "GFLOP_per_step": 28.58,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 87.55866350446429,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/eager_fp32/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1783.6686282467533,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/eager_fp16/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 1611.0764150943396,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/graph_fp16/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 434.7996853898097,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/trt_fp32/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 853.9826763858891,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/trt_fp16/B1": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 357.2636241970021,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/eager_fp32/B256": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 91.6,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 553.7058349609375,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/eager_fp16/B256": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 210.9224269701087,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "l40s/default/sudoku_mlp/trt_fp16/B256": {
+    "GFLOP_per_step": 25.63,
+    "peak_TFLOPS": 362.05,
+    "rated_W": 350.0,
+    "measured_mJ_per_step": 146.32620886600378,
+    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
+   },
+   "nano/5w/hrm_sudoku": {
+    "measured_over_estimate": 3.1,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/5w/hrm_sudoku, rounded)"
+   },
+   "nano/5w/maze": {
+    "measured_over_estimate": 2.6,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/5w/maze, rounded)"
+   },
+   "nano/5w/sudoku_attn": {
+    "measured_over_estimate": 2.4,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/5w/sudoku_attn, rounded)"
+   },
+   "nano/5w/sudoku_mlp": {
+    "measured_over_estimate": 2.4,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/5w/sudoku_mlp, rounded)"
+   },
+   "nano/maxn/hrm_sudoku": {
+    "measured_over_estimate": 2.0,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/maxn/hrm_sudoku, rounded)"
+   },
+   "nano/maxn/maze": {
+    "measured_over_estimate": 1.7,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/maxn/maze, rounded)"
+   },
+   "nano/maxn/sudoku_attn": {
+    "measured_over_estimate": 1.5,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/maxn/sudoku_attn, rounded)"
+   },
+   "nano/maxn/sudoku_mlp": {
+    "measured_over_estimate": 1.5,
+    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/maxn/sudoku_mlp, rounded)"
+   }
+  }
+ },
+ "budget": {
+  "task": "sudoku_mlp",
+  "host_curve": {
+   "1": 0.01,
+   "2": 0.02,
+   "3": 0.26,
+   "4": 0.36,
+   "5": 0.43,
+   "6": 0.53,
+   "7": 0.55,
+   "8": 0.58,
+   "9": 0.6,
+   "10": 0.63,
+   "11": 0.64,
+   "12": 0.65,
+   "13": 0.66,
+   "14": 0.66,
+   "15": 0.68,
+   "16": 0.68,
+   "17": 0.68,
+   "18": 0.7,
+   "19": 0.7,
+   "20": 0.7,
+   "21": 0.7,
+   "22": 0.7,
+   "23": 0.7,
+   "24": 0.71,
+   "25": 0.71,
+   "26": 0.71,
+   "27": 0.72,
+   "28": 0.72,
+   "29": 0.72,
+   "30": 0.72,
+   "31": 0.72,
+   "32": 0.72,
+   "33": 0.74,
+   "34": 0.74,
+   "35": 0.74,
+   "36": 0.77,
+   "37": 0.77,
+   "38": 0.77,
+   "39": 0.77,
+   "40": 0.77,
+   "41": 0.77,
+   "42": 0.77,
+   "43": 0.77,
+   "44": 0.77,
+   "45": 0.78,
+   "46": 0.78,
+   "47": 0.78,
+   "48": 0.78
+  },
+  "host_curve_source": "EdgeTRM/results/devices/deadline_accuracy.json (sudoku_mlp/fp32), then EdgeTRM/edge/results/laptop/laptop_sudoku_mlp_H3_ort_fp32.json",
+  "devices": [
+   {
+    "device": "L40S GPU",
+    "ms_per_iteration": 0.5354794121074735,
+    "source": "EdgeTRM/edge/results/energy_law.json (runs, trt_fp16_b1_fixed, ms per step / 3)"
+   },
+   {
+    "device": "Samsung Galaxy S24",
+    "ms_per_iteration": 3.087,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Snapdragon 8 Elite Gen 5 QRD",
+    "ms_per_iteration": 3.169,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy S26",
+    "ms_per_iteration": 3.175,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Snapdragon X2 Elite CRD",
+    "ms_per_iteration": 3.672,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Snapdragon 8 Elite QRD",
+    "ms_per_iteration": 3.692,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy S25",
+    "ms_per_iteration": 3.7,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy S23",
+    "ms_per_iteration": 5.615,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "QCS8550 (Proxy)",
+    "ms_per_iteration": 5.632,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Snapdragon X Plus 8-Core CRD",
+    "ms_per_iteration": 5.949,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Arduino VENTUNO Q",
+    "ms_per_iteration": 6.089,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Snapdragon X Elite CRD",
+    "ms_per_iteration": 6.138,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Dragonwing IQ-9075 EVK",
+    "ms_per_iteration": 6.463,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "SA8775P ADP",
+    "ms_per_iteration": 6.687,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "SA8295P ADP",
+    "ms_per_iteration": 6.969,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy S22 5G",
+    "ms_per_iteration": 12.56,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "SA7255P ADP",
+    "ms_per_iteration": 15.436,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 9",
+    "ms_per_iteration": 18.067,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 8",
+    "ms_per_iteration": 21.601,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy Note 20 (Intl)",
+    "ms_per_iteration": 23.517,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 7",
+    "ms_per_iteration": 24.676,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 6",
+    "ms_per_iteration": 25.197,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy Tab S7",
+    "ms_per_iteration": 40.763,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy A53 5G",
+    "ms_per_iteration": 51.255,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 4",
+    "ms_per_iteration": 52.988,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 10",
+    "ms_per_iteration": 63.069,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Samsung Galaxy A14 5G",
+    "ms_per_iteration": 71.785,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 3",
+    "ms_per_iteration": 76.663,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Xiaomi Redmi Note 10 5G",
+    "ms_per_iteration": 87.156,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 5",
+    "ms_per_iteration": 108.483,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Google Pixel 3a",
+    "ms_per_iteration": 211.466,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Jetson AGX Xavier (TensorRT fp16)",
+    "ms_per_iteration": 4.13,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Jetson Nano (TensorRT fp32)",
+    "ms_per_iteration": 63.74,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Raspberry Pi 4 (ONNX Runtime fp32)",
+    "ms_per_iteration": 378.01,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Arm Ethos-U55-256 (simulated, INT8, time only)",
+    "ms_per_iteration": 110.77,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   },
+   {
+    "device": "Arm Ethos-U85-256 (simulated, INT8, time only)",
+    "ms_per_iteration": 81.4,
+    "source": "EdgeTRM/results/devices/deadline_accuracy.json"
+   }
+  ]
+ }
+}

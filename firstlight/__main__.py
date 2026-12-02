@@ -95,8 +95,10 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         help="Give the misses of each signal on the paper's held-out builds.",
         description="Read the paper's records in the package. Set each threshold on the first "
         "phone set and on the L40S builds. Give the broken builds that each signal misses and "
-        "the correct builds that it flags on the held-out phones and on the A100.",
-    )
+        "the correct builds that it flags on the held-out phones and on the A100. With pricing, "
+        "give the cost rule's median error per device, the FLOP estimate's shortfall, and the "
+        "Sudoku-MLP accuracy within 100 ms and 1 s on each recorded device.",
+    ).add_argument("what", nargs="?", choices=("check", "pricing"), default="check")
     device = commands.add_parser(
         "device",
         help="Run a build on a device through Qualcomm AI Hub and write its states.",
@@ -315,8 +317,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.parse_args(argv)
     name, cmd = argv[0], commands[argv[0]]
     if name == "replay":
-        cmd.parse_args(argv[1:])
-        _print_replay()
+        if cmd.parse_args(argv[1:]).what == "pricing":
+            from .price import print_replay
+
+            print_replay()
+        else:
+            _print_replay()
         return 0
     # parse_args on Python 3.10 drops an optional BUILD that comes after -i; this does not.
     args = cmd.parse_intermixed_args(argv[1:])
