@@ -9,9 +9,13 @@
   against 222.4 W (measured).
 - The paper's own engine file, run through the same command on the same card, gives 313.46 mJ per step, within 0.3%
   of the FirstLight build's 312.67. So the gap is not in the engine or in the loop (measured).
-- The likely cause is the state of the card: the paper's card idled at 85 to 89 W and ran these windows at 65 to
-  77 °C, after a TensorRT fp32 run at about 320 W; this card idled at 34 W and reached 54 °C (inferred from the
-  power samples; not tested).
+- A heated card does not close the gap. After 5 min of the fp32 build at 270 W (the paper's order), the fp16
+  build gave 102.3 mJ per iteration at 50 to 56 °C, no higher than cold (measured, Babel job 11364254). The
+  explanation that heat raised the paper's number is rejected for the temperatures this card reached; the paper's
+  card ran at 65 to 77 °C, which these cards did not reach.
+- The gap is the same in fp32: 702 mJ per step here against the paper's 854, at 2.60 against 2.70 ms per step. The
+  paper's card drew more power for the same work at every precision and idled at 86 W against 31 to 34 W here, so
+  the remaining explanation is that card itself (inferred; not tested).
 - The paper's own five windows span 117.0 to 127.4 mJ per iteration, wider than the 3% tolerance.
 
 | Run | Repeat | mJ per step | mJ per iteration (step / 3) | ms per step | Mean W |
@@ -23,6 +27,21 @@
 | Paper's engine file | 2 | 313.73 | 104.6 | 1.586 | 197.9 |
 | Paper's engine file | 3 | 313.46 | 104.5 | 1.586 | 197.6 |
 | Paper (median of 5 windows) | | 357.26 | 119.1 | 1.606 | 222.4 |
+
+After a heat soak (job 11364254, another L40S, node babel-q9-28): 5 min of the fp32 build first, then the two fp16
+engines at once. °C is the card's temperature over the repeats, from `l40s_iteration_energy_heat/power.csv`.
+
+| Run | Repeat | mJ per step | mJ per iteration (step / 3) | ms per step | Mean W | °C |
+|---|---|---|---|---|---|---|
+| fp32 build (the soak) | 1 | 677.31 | 225.8 | 2.597 | 260.8 | 45 to 58 |
+| fp32 build (the soak) | 2 | 702.15 | 234.1 | 2.600 | 270.0 | 58 to 61 |
+| fp32 build (the soak) | 3 | 707.35 | 235.8 | 2.602 | 271.9 | 61 to 62 |
+| FirstLight build (fp16) | 1 | 309.96 | 103.3 | 1.574 | 197.0 | 56 to 54 |
+| FirstLight build (fp16) | 2 | 306.94 | 102.3 | 1.574 | 195.0 | 54 to 52 |
+| FirstLight build (fp16) | 3 | 306.67 | 102.2 | 1.574 | 194.9 | 52 to 51 |
+| Paper's engine file | 1 to 3 | 298.67 to 299.19 | 99.6 (median) | 1.578 | 189.3 | 50 to 51 |
+| Paper, fp32 (median of 5) | | 853.98 | 284.7 | 2.701 | 316.2 | |
+| Paper, fp16 (median of 5) | | 357.26 | 119.1 | 1.606 | 222.4 | 65 to 77 |
 
 ## What one iteration is
 
@@ -63,8 +82,17 @@ from 77 °C to 67 °C, over five windows at the same clock (2,520 MHz) and the s
 temperature at a fixed clock and fixed work is leakage, so a cooler card draws less for the same work (inferred).
 This run's power rose from 186.7 W to 197.4 W as the card warmed from 42 °C to 54 °C (measured, `power.csv`).
 
-A repeat after a heat soak (for example 10 minutes of the TensorRT fp32 build first, as in the paper's order) would
-test this explanation. It was not run, because it would change the protocol to approach 119 mJ.
+The heat soak tested this. The paper's harness ran TensorRT fp32 for 5 windows of 60 s right before its fp16
+windows; job 11364254 ran the fp32 build for 5 min the same way. The card went from 29 °C at 32 W idle to 62 °C at
+272 W, and the fp16 repeats right after ran at 51 to 56 °C. The fp16 energy was 306.94 mJ per step, 1.8% below the
+cold run, and the paper's engine gave 298.82 (measured). So heat to these temperatures does not raise the energy,
+and the heat explanation is rejected for them. This card cooled to 51 °C within 3 min under the fp16 load, so the
+paper's 65 to 77 °C was not reproduced; the paper's card may cool worse (inferred).
+
+The fp32 run shows the same gap: 702.15 mJ per step against the paper's 853.98 (18% lower) at nearly the same time
+per step. Both cards here idled at 31 to 34 W, the paper's at 84.5 to 88.8 W. The remaining explanation is that the
+paper's card, or its node, draws more power at the same clock and work (inferred). A run pinned to the paper's node,
+babel-q5-20, would test it.
 
 ## GPU gate
 
@@ -81,7 +109,8 @@ ONNX Runtime check on the CPU.
 - `l40s_iteration_energy/power.csv`: power, use, temperature and SM clock each second.
 - `l40s_iteration_energy/step_b1_fp16.engine.json`: the engine record.
 - The engine and the spec stay on Babel in `~/firstlight_runs/l40s_energy_11363828/`.
-- Commit 57ef563 of branch `energy` ran.
+- Commit 57ef563 of branch `energy` ran job 11363828; commit 9a60485 ran job 11364254
+  (`l40s_iteration_energy_heat.sbatch`, its samples in `l40s_iteration_energy_heat/power.csv`).
 
 ## Evidence
 
@@ -103,6 +132,18 @@ repeat 1: 312.88 mJ per iteration  1.586 ms per iteration  197.3 W  (37500 itera
 repeat 2: 313.73 mJ per iteration  1.586 ms per iteration  197.9 W  (37500 iterations)
 repeat 3: 313.46 mJ per iteration  1.586 ms per iteration  197.6 W  (37500 iterations)
 energy 313.46 mJ per iteration, median of 3 repeats (spread 312.88 to 313.73); 1.586 ms, 197.6 W
+```
+
+From `~/fl_energy_heat_11364254.out` (node babel-q9-28):
+
+```
+gpu NVIDIA L40S nvml GPU-84217731-1359-8485-a606-01003b6d439d 1247289066399 mJ
+before heat: 31.66 W, 29, 315 MHz
+energy 702.15 mJ per iteration, median of 3 repeats (spread 677.31 to 707.35); 2.600 ms, 270.0 W
+after heat: 159.33 W, 54, 2520 MHz
+energy 306.94 mJ per iteration, median of 3 repeats (spread 306.67 to 309.96); 1.574 ms, 195.0 W
+engine /data/user_data/skolawol/e1/work/sudoku_mlp/dyn_H3_b1_fp16.engine  tensorrt 10.13.3.9 on NVIDIA L40S
+energy 298.82 mJ per iteration, median of 3 repeats (spread 298.67 to 299.19); 1.578 ms, 189.3 W
 ```
 
 The paper's windows, from `EdgeTRM/results/energy/babel_l40s/sudoku_mlp/energy.json` (`trt_fp16_b1_fixed`; mJ per

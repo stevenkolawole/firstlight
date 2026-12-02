@@ -67,7 +67,7 @@ parts:
     weight: 6
     subparts:
       - {kind: task, what: "accuracy within a latency budget read from the host curve", done: true, evidence: "tests/test_price.py, firstlight/data/pricing.json"}
-      - {kind: number, what: "l40s_iteration_energy (119 mJ) through the GPU gate", done: false, evidence: "not reproduced: 104.2 mJ on a cool card, time per step within 1% (plan/experiments/l40s_iteration_energy.md, job 11363828)"}
+      - {kind: number, what: "l40s_iteration_energy (119 mJ) through the GPU gate", done: false, evidence: "not reproduced: 104.2 mJ cold, 102.3 mJ after a 5-min fp32 heat soak (jobs 11363828, 11364254); heat rejected as the cause; paper card drew more at fp32 too (plan/experiments/l40s_iteration_energy.md)"}
       - {kind: number, what: "cost_rule_error replays (median at most 8%)", done: true, evidence: "tests/test_price.py, firstlight/data/pricing.json"}
   - name: benchmark scoring suite and public dataset
     weight: 10
