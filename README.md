@@ -122,7 +122,8 @@ TRM and HRM, this is the high-level state `z_H`. When `halt` is `null`, the run 
 iteration 2 in each case.
 <!-- ste: end -->
 
-[docs/reference.md](docs/reference.md#export-from-pytorch) gives the export of one iteration from PyTorch.
+`firstlight.export` writes the graph, the start and the spec from a PyTorch function of one iteration
+([docs/reference.md](docs/reference.md#export-from-pytorch)).
 `examples/tiny_looped/` holds the smallest complete model, h_out = tanh(W h + U x): `spec.json`, `step.onnx`,
 `start.npz`, `inputs.npz`, and two builds made by `make_example.py` from PyTorch. `builds/fp16_weights.onnx` is
 correct and passes the check; `builds/negated_weights.onnx` is broken and fails it.

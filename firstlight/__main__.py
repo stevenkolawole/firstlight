@@ -151,6 +151,11 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "device: arrays iteration_1 and iteration_2, and optionally predictions, the answers "
         "after iterations 1 and 2 for the output agreement. With it, the build is not run.",
     )
+    check.add_argument(
+        "--save-reference",
+        help="An .npz file to write the reference to, with a record of the graph and the limit. "
+        "Reference.load reads it back.",
+    )
     calibrate.add_argument("build", nargs="*", help="The ONNX graph of a correct build.")
     calibrate.add_argument(
         "--states", nargs="+", default=[], help="An .npz file of states for each correct build."
@@ -394,6 +399,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             spec = dataclasses.replace(spec, limit=2)
         reference = host_run(spec, inputs, answers)
+        if getattr(args, "save_reference", None):
+            reference.save(args.save_reference, spec)
         runs = [host_run(dataclasses.replace(spec, graph=Path(b)), inputs, answers) for b in builds]
         read = [_read_states(f, reference.states, reference.predictions) for f in files]
         states = [r.states for r in runs] + [r[0] for r in read]
