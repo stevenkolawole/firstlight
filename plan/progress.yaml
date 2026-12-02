@@ -79,10 +79,10 @@ parts:
   - name: benchmark scoring suite and public dataset
     weight: 10
     subparts:
-      - {kind: number, what: "build_census replays (94 of 280)", done: false, evidence: ""}
-      - {kind: task, what: "firstlight bench scores an outside detector without editing the package", done: false, evidence: ""}
-      - {kind: number, what: "our check, output agreement and DiFR reproduce the paper's check table as baselines", done: false, evidence: ""}
-      - {kind: task, what: "public dataset card with schema, licence and the A100 gap", done: false, evidence: ""}
+      - {kind: number, what: "build_census replays (94 of 280)", done: true, evidence: "tests/test_bench.py, firstlight/data/build_census.json"}
+      - {kind: task, what: "firstlight bench scores an outside detector without editing the package", done: true, evidence: "tests/test_bench.py (detector from a file)"}
+      - {kind: number, what: "our check, output agreement and DiFR reproduce the paper's check table as baselines", done: true, evidence: "tests/test_bench.py, all 10 cells of tables/check.tex"}
+      - {kind: task, what: "public dataset card with schema, licence and the A100 gap", done: true, evidence: "docs/dataset.md; licence of an HF release and the request address wait on Steven"}
       - {kind: human, what: "a person scores their own detector from the docs", done: false, evidence: ""}
   - name: docs site
     weight: 8

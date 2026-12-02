@@ -1,4 +1,4 @@
-"""The command line: ``firstlight check``, ``calibrate``, ``replay``, ``device``. Exit 0, 1 or 2."""
+"""The command line: ``check``, ``calibrate``, ``replay``, ``bench``, ``device``. Exit 0, 1 or 2."""
 
 from __future__ import annotations
 
@@ -99,6 +99,20 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "give the cost rule's median error per device, the FLOP estimate's shortfall, and the "
         "Sudoku-MLP accuracy within 100 ms and 1 s on each recorded device.",
     ).add_argument("what", nargs="?", choices=("check", "pricing"), default="check")
+    bench = commands.add_parser(
+        "bench",
+        help="Give the misses of a detector on the builds of the benchmark.",
+        description="Give the signals of each build to DETECTOR. Set the threshold at the lowest "
+        "score of a correct build of the first phone set and of the L40S builds. Give the broken "
+        "builds that the detector misses and the correct builds that it flags on the held-out "
+        "phones and on the A100.",
+    )
+    bench.add_argument(
+        "detector",
+        help="module:function or file.py:function. The function gets a dict of signals and "
+        "gives a score. A higher score means a correct build. Example: "
+        "firstlight.bench:hidden_state_2.",
+    )
     device = commands.add_parser(
         "device",
         help="Run a build on a device through Qualcomm AI Hub or TensorRT and write its states.",
@@ -187,6 +201,7 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "check": check,
         "calibrate": calibrate,
         "replay": commands.choices["replay"],
+        "bench": bench,
         "device": device,
     }
 
@@ -286,6 +301,28 @@ def _print_replay() -> None:
     )
 
 
+def _bench(name: str) -> int:
+    """Print the threshold and the misses of the detector NAME on each set; return the exit code."""
+    from .bench import bench, load
+
+    try:
+        result = bench(load(name))
+    except Exception as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    lines = [("set", "threshold", "broken missed", "correct flagged")]
+    for part, scored in result.items():
+        if scored is None:
+            lines.append((part, "-", "-", "-"))
+            continue
+        t, m = scored
+        lines.append((part, f"{t:.4f}", f"{m.missed} of {m.broken}", f"{m.flagged} of {m.correct}"))
+    widths = [max(len(line[k]) for line in lines) for k in range(4)]
+    for line in lines:
+        print("  ".join(v.ljust(w) for v, w in zip(line, widths)).rstrip())
+    return 0
+
+
 def _device(args: argparse.Namespace) -> int:
     """Run the build on the device, print the time of each iteration, and return the exit code."""
     from . import Spec
@@ -366,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
     if not argv or argv[0] not in commands:
         parser.parse_args(argv)
     name, cmd = argv[0], commands[argv[0]]
+    if name == "bench":
+        return _bench(cmd.parse_args(argv[1:]).detector)
     if name == "replay":
         if cmd.parse_args(argv[1:]).what == "pricing":
             from .price import print_replay

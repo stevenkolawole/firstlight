@@ -213,13 +213,16 @@ The records in `firstlight/data/` are the benchmark: each build's label and the 
 | `gpu_builds.json` (`rows` with a `verdict`) | 50 held-out A100 builds | 28, 6, 16 | as for the L40S |
 | `host_simulation.json` (`rows`) | 15 graphs of the held-out phone builds | | `sim_exact_s8`, the accuracy of the graph simulated on the host |
 | `pricing.json` (`cost`, `budget`) | 211 energy runs on the Jetson Nano, Jetson AGX and L40S; 36 devices timed on Sudoku-MLP | | `mean_steps`, `acc`, `J_per_correct` per run and the anchor's `mJ_per_step`; the host curve and `ms_per_iteration` per device. `firstlight replay pricing` reads it |
+| `build_census.json` (`rows`) | all 280 builds of the paper, 94 of them broken | 169, 17, 94 | `signals`: the scores above under one set of names ([docs/dataset.md](docs/dataset.md)) |
 
 The label (`label` or `verdict`: `PASS`, `WARN`, `FAIL`) is the paper's rule on the accuracy at the last
 iteration: correct at 95% or more of the fp32 model's, broken below 50%, degraded between. To score a detector,
 set its threshold at the worst score of a correct build on the set that sets thresholds, and count the broken
 held-out builds that pass and the correct ones that fail. [docs/reference.md](docs/reference.md#benchmark) holds a
 script of 12 lines that does this for output agreement on the phones and prints
-`threshold 0.7998  broken missed 5 of 47  correct flagged 0 of 24`. The records hold scores, not hidden states. A
+`threshold 0.7998  broken missed 5 of 47  correct flagged 0 of 24`. `firstlight bench file.py:function` does the same for
+any function of a build's signals, on the phones and on the A100, and
+[docs/dataset.md](docs/dataset.md) gives the schema and the built-in detectors. The records hold scores, not hidden states. A
 detector that reads the hidden states needs the raw states, which are in the private Hugging Face
 dataset `firstlight-raw` and are not released.
 
