@@ -1,0 +1,150 @@
+{
+ "device_jobs": {
+  "schema": 1,
+  "qai_hub_version": "0.59.0",
+  "device": "Samsung Galaxy S25",
+  "toolchain": "qnn",
+  "build_sha256": "2306805a1015ff449e1e7e1904ecd0bd95bfaec5a74b311769678c7810494eb5",
+  "feed_sha256": "6b7305932fe1c68c7fc9e6c766e626f7d7c5806fc7410b7f498f96ae860b7d1d",
+  "compile_job": "jp1nk97kg",
+  "failed": [],
+  "compile": "jp1nk97kg",
+  "toolchain_version": "2.45.0.260326154327",
+  "iteration_1": "j571164v5",
+  "iteration_2": "jprmm977g",
+  "iteration_3": "jgndjmekp",
+  "iteration_4": "jp1krw67g",
+  "iteration_5": "jprmz27kg",
+  "iteration_6": "jp2q2lxmp",
+  "iteration_7": "jgo7j3eq5",
+  "iteration_8": "j569kn0n5",
+  "iteration_9": "jgkwjyxog",
+  "iteration_10": "j5m1jzm95",
+  "iteration_11": "j5qxj2jep",
+  "iteration_12": "j569k3e75",
+  "iteration_13": "jp3ly44lp",
+  "iteration_14": "j571qj7v5",
+  "iteration_15": "jgkwjl4ng",
+  "iteration_16": "j5m1jw095"
+ },
+ "exit_iteration_counts": {
+  "6": 8,
+  "16": 42
+ },
+ "exit_same_as_paper": true,
+ "cells_same_as_paper_per_iteration": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "device_solved_per_iteration": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "halt_sign_same_as_paper": 1.0,
+ "exit_rule": {
+  "solved_after_each_fp32_iteration": [
+   2,
+   30,
+   39,
+   43,
+   44,
+   44
+  ],
+  "accuracy": [
+   0.04,
+   0.6,
+   0.78,
+   0.86,
+   0.88,
+   0.88
+  ],
+  "cells_same_as_paper_finish": [
+   0.9999333333333333,
+   1.0,
+   0.9999777777777777,
+   0.9999777777777777,
+   1.0,
+   1.0
+  ],
+  "mazes_with_same_outcome_as_paper": [
+   50,
+   50,
+   50,
+   50,
+   50,
+   50
+  ]
+ },
+ "all_from_iteration_16": {
+  "solved_after_each_fp32_iteration": [
+   2,
+   30,
+   39,
+   43,
+   44,
+   43
+  ],
+  "accuracy": [
+   0.04,
+   0.6,
+   0.78,
+   0.86,
+   0.88,
+   0.86
+  ]
+ },
+ "all_from_iteration_2": {
+  "solved_after_each_fp32_iteration": [
+   0,
+   21,
+   39,
+   41,
+   43,
+   43
+  ],
+  "accuracy": [
+   0.0,
+   0.42,
+   0.78,
+   0.82,
+   0.86,
+   0.86
+  ]
+ },
+ "paper_fin_curve": [
+  0.04,
+  0.6,
+  0.78,
+  0.86,
+  0.88,
+  0.88
+ ]
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import shutil
@@ -456,3 +457,100 @@ def test_device_reads_the_inputs_next_to_the_spec_without_i(hub, tmp_path, capsy
     argv = ["device", str(SPEC), str(TINY / "step.onnx"), "-o", str(out)]
     assert main([*argv, "--device", "Samsung Galaxy S25"]) == 0
     assert f"-i {INPUTS} --states" in capsys.readouterr().out
+
+
+def test_device_runs_more_iterations_and_keeps_the_last_state(hub, tmp_path, capsys):
+    out = tmp_path / "s25.npz"
+    args = ["device", str(SPEC), str(TINY / "step.onnx"), "-i", str(INPUTS), "-o", str(out)]
+    assert main([*args, "--device", "Samsung Galaxy S25", "--iterations", "4"]) == 0
+    assert "iteration 4: 1.234 ms" in capsys.readouterr().out
+    assert hub.submits == ["compile"] + ["inference"] * 4
+    spec = Spec.load(SPEC)
+    with np.load(INPUTS) as z:
+        inputs = {k: z[k] for k in z.files}
+    from firstlight import host_run
+
+    reference = host_run(dataclasses.replace(spec, limit=4), inputs)
+    last = hub.jobs["j4"].outputs["output_0"]
+    with np.load(out) as z:
+        np.testing.assert_array_equal(z["h"], np.stack(last))
+        assert z["predictions"].shape == (4, 10)
+        np.testing.assert_array_equal(z["predictions"], reference.predictions)
+    # check still reads iterations 1 and 2 of the longer run.
+    code = main(["check", str(SPEC), "-i", str(INPUTS), "--states", str(out), "-t", "0.99"])
+    assert code == 0 and "output agreement 1.0000" in capsys.readouterr().out
+
+
+def test_a_longer_run_uses_the_jobs_of_the_shorter_run(hub, tmp_path):
+    assert run(tmp_path) == 0
+    out = tmp_path / "s25.npz"
+    spec = Spec.load(SPEC)
+    with np.load(INPUTS) as z:
+        inputs = {k: z[k] for k in z.files}
+    device_run(spec, TINY / "step.onnx", "Samsung Galaxy S25", inputs, out, iterations=3)
+    assert hub.submits == ["compile", "inference", "inference", "inference"]
+
+
+def test_device_refuses_fewer_than_two_iterations(hub, tmp_path, capsys):
+    out = tmp_path / "s25.npz"
+    args = ["device", str(SPEC), str(TINY / "step.onnx"), "-i", str(INPUTS), "-o", str(out)]
+    assert main([*args, "--device", "Samsung Galaxy S25", "--iterations", "1"]) == 2
+    assert "at least 2 iterations, not 1" in capsys.readouterr().err
+    assert hub.submits == []
+
+
+def test_repair_continues_the_device_run_in_fp32(hub, tmp_path, capsys):
+    out = tmp_path / "s25.npz"
+    args = ["device", str(SPEC), str(TINY / "step.onnx"), "-i", str(INPUTS), "-o", str(out)]
+    assert main([*args, "--device", "Samsung Galaxy S25", "--iterations", "3"]) == 0
+    spec = Spec.load(SPEC)
+    with np.load(INPUTS) as z:
+        inputs = {k: z[k] for k in z.files}
+    from firstlight import host_run
+
+    reference = host_run(dataclasses.replace(spec, limit=5), inputs)
+    # The answers are those of iteration 5, so only the second fp32 iteration gets all right.
+    answers = reference.predictions[4]
+    np.savez(tmp_path / "answers.npz", answers=answers)
+    capsys.readouterr()
+    code = main(
+        [
+            "repair",
+            str(SPEC),
+            "-i",
+            str(INPUTS),
+            "--states",
+            str(out),
+            "-k",
+            "2",
+            "--answers",
+            str(tmp_path / "answers.npz"),
+            "-o",
+            str(tmp_path / "repaired.npz"),
+        ]
+    )
+    text = capsys.readouterr().out
+    assert code == 0
+    assert "fp32 iteration 2: 10 of 10 correct" in text
+    with np.load(tmp_path / "repaired.npz") as z:
+        np.testing.assert_array_equal(z["predictions"], reference.predictions[3:5])
+
+
+def test_repair_names_a_states_file_without_the_last_state(tmp_path, capsys):
+    np.savez(tmp_path / "old.npz", iteration_1=np.zeros((10, 16)), iteration_2=np.zeros((10, 16)))
+    code = main(
+        [
+            "repair",
+            str(SPEC),
+            "-i",
+            str(INPUTS),
+            "--states",
+            str(tmp_path / "old.npz"),
+            "-k",
+            "2",
+            "-o",
+            str(tmp_path / "r.npz"),
+        ]
+    )
+    assert code == 2
+    assert "has no state ['h']" in capsys.readouterr().err
