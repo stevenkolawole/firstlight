@@ -34,7 +34,7 @@ toolchain is involved. `deq_check.py` in this folder runs everything in about 6 
   per tensor), and random noise added to W or U at 0.1, 0.3, 1 and 2 times the weight's own norm.
 - **Signals.** The check's cosine (`firstlight.check.cosine`, mean over inputs) at every iteration up to 20 and
   at iteration 500, and the share of answers that match fp32.
-- **Labels.** The paper's labels, fixed before looking: correct at 95% or more of fp32's performance, broken
+- **Labels.** The paper's labels (`label()` in the script), fixed before looking: correct at 95% or more of fp32's performance, broken
   below 50%, degraded in between. Performance is task accuracy for the trained DEQ. The toys have no task, so
   performance is the share of answers that match fp32.
 
@@ -50,7 +50,9 @@ builds of the contractive toys (spectral norm below 1) read at most 0.663, the 2
 norm 1.5 at most 0.750, and the 41 at spectral norm 3.0 at most 0.810, all below 0.8207. Every correct build reads
 0.996 or more. Measured.
 
-Degraded builds often pass: 54 of 63 in the contractive toys, 2 of 6 in the trained DEQ. Measured. The thresholds
+Degraded builds often pass: 54 of 63 in the contractive toys, 2 of 6 in the trained DEQ. Measured. Training stops on a 240 s clock, so the trained DEQ differs between runs. The numbers above are from one run;
+a second run of the same script gave 3 correct, 7 degraded and 4 broken builds, broken builds at most 0.522 and all
+failing, and 3 of 7 degraded builds passing. Measured. The thresholds
 are the lowest cosine of a correct build on the paper's models, so a degraded build that stays above them passes by
 design.
 

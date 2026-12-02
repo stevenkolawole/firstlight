@@ -21,7 +21,15 @@ from firstlight.check import cosine
 THRESHOLDS = {"phone": 0.8206705575659003, "gpu": 0.8557187052779881, "outsider -t": 0.9}
 ITERS = 20  # the outsider's limit
 FIXED_ITERS = 500  # iterations run to reach the fixed point
-BROKEN_AGREEMENT = 0.9  # a build is broken when <90% of its converged answers match fp32 (fixed in advance)
+
+
+def label(share: float) -> str:
+    """Return the paper's label for a build keeping ``share`` of fp32's performance.
+
+    Performance is task accuracy after 20 iterations when labels exist (share = accuracy / fp32 accuracy),
+    otherwise the share of answers after 20 iterations that match fp32.
+    """
+    return "correct" if share >= 0.95 else ("broken" if share < 0.5 else "degraded")
 
 
 def outsider_weights(frob_scale: float, u_scale: float, d: int = 24, din: int = 12) -> dict:
@@ -115,7 +123,10 @@ def measure(w: dict, x: torch.Tensor, y: torch.Tensor | None = None) -> dict:
         if y is not None:
             row["acc_iter20"] = float((r["answers"][ITERS - 1] == y).float().mean())
             row["acc_fixed"] = float((r["answers"][-1] == y).float().mean())
-        row["broken"] = row["agree_fixed"] < BROKEN_AGREEMENT
+        if y is None:
+            row["label"] = label(agree[ITERS - 1])
+        else:
+            row["label"] = label(row["acc_iter20"] / rows["fp32"]["acc_iter20"] if "fp32" in rows else 1.0)
         rows[name] = row
     return rows
 
@@ -197,6 +208,14 @@ def main() -> None:
     with open(args.out, "w") as f:
         json.dump(res, f)
     print("wrote", args.out)
+    for group in ("toys", "trained"):
+        rows = [x for k, v in res.items() if "builds" in v and (k == "trained") == (group == "trained")
+                for n, x in v["builds"].items() if n != "fp32"]
+        for lab in ("correct", "degraded", "broken"):
+            sel = [x["cos"][1] for x in rows if x["label"] == lab]
+            if sel:
+                print(f"{group} {lab}: {len(sel)} builds, iteration-2 cosine {min(sel):.3f} to {max(sel):.3f}, "
+                      f"pass phone {sum(c >= THRESHOLDS['phone'] for c in sel)}, pass gpu {sum(c >= THRESHOLDS['gpu'] for c in sel)}")
 
 
 if __name__ == "__main__":
