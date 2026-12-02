@@ -19,8 +19,8 @@ each of the 10 inputs, then `firstlight check` with no threshold. The defaults c
 the paper (`gpu_builds.json`).
 
 GPU gate: a correctness run at batch 1 by design, so the throughput items do not apply. The card was sampled every
-second (99 samples, `l40s_int8_check/power.csv`); the highest reading was 120 W of 350 W at 34% use, which fits a
-short run of small engines.
+second (99 samples, `l40s_int8_check/power.csv`); the highest reading was 120 W of 350 W at 34% use, as expected for a
+short run of small engines (inferred).
 
 ## Files
 
