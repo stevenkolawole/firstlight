@@ -72,6 +72,10 @@ The final quickstart review round (see In short).
 - Persona sources: ~/workspace/persona-sources/{re,khattab}/ (dossiers verified: 110 and 141 quotes verbatim).
 
 ## Built
+- `firstlight bench` (branch `bench`): scores a detector given as `module:function` or `file.py:function` on
+  `firstlight/data/build_census.json` (280 builds, labels and signals only, written by `scripts/build_census.py`).
+  The five built-in detectors reproduce all 10 cells of the paper's check table; the card is `docs/dataset.md`.
+  Waiting on Steven: the interface, the licence of a Hugging Face release, and the address for state requests.
 - `firstlight/check.py`: `cosine`, `check` (a `Verdict` with its margin), `calibrate` (lowest cosine of a correct
   build). Tests replay six targets from records copied into `tests/data/` (phone_threshold, gpu_threshold,
   heldout_phones, a100_transfer, output_agreement_baseline, one_iteration_auroc). Reviewed: rejected once with seven

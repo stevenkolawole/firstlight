@@ -1,0 +1,4326 @@
+{
+ "description": "The label and the label-free signals of each build of the paper's census (Intelligence per Iteration, Table tab:faults). Written by scripts/build_census.py from the research records; docs/dataset.md gives the schema.",
+ "rule": "label from accuracy_ratio, the build's accuracy at the last iteration over its reference's: correct >= 0.95, broken < 0.5, degraded between",
+ "rows": [
+  {
+   "set": "phones_threshold",
+   "device": "Arduino VENTUNO Q",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999801377429524,
+    "cosine_2": 0.9999863444049211,
+    "output_agreement_1": 0.9712345679012345,
+    "output_agreement_2": 0.9987654320987654,
+    "projected_distance_8": 0.05277375010327416
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Dragonwing IQ-9075 EVK",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0172413793103448,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999797190037542,
+    "cosine_2": 0.9999860174400312,
+    "output_agreement_1": 0.9717283950617284,
+    "output_agreement_2": 0.9988888888888889,
+    "projected_distance_8": 0.04833817541370553
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "QCS8550 (Proxy)",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0172413793103448,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999801799990625,
+    "cosine_2": 0.9999863909825584,
+    "output_agreement_1": 0.9711111111111111,
+    "output_agreement_2": 0.9988888888888889,
+    "projected_distance_8": 0.0457856782052647
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "SA8775P ADP",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0172413793103448,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999797190037542,
+    "cosine_2": 0.9999860174400312,
+    "output_agreement_1": 0.9717283950617284,
+    "output_agreement_2": 0.9988888888888889,
+    "projected_distance_8": 0.04833817541370553
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999796915070452,
+    "cosine_2": 0.9999859407383158,
+    "output_agreement_1": 0.9706172839506173,
+    "output_agreement_2": 0.9988888888888889,
+    "projected_distance_8": 0.04103154421698153
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999796915070452,
+    "cosine_2": 0.9999859407383158,
+    "output_agreement_1": 0.9706172839506173,
+    "output_agreement_2": 0.9988888888888889,
+    "projected_distance_8": 0.04103154421698153
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0172413793103448,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999812517923732,
+    "cosine_2": 0.9999873425350662,
+    "output_agreement_1": 0.9720987654320987,
+    "output_agreement_2": 0.9991358024691358,
+    "projected_distance_8": 0.0419778707930855
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon X Elite CRD",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0172413793103448,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999801799990625,
+    "cosine_2": 0.9999863909825584,
+    "output_agreement_1": 0.9711111111111111,
+    "output_agreement_2": 0.9988888888888889,
+    "projected_distance_8": 0.0457856782052647
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Arduino VENTUNO Q",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Dragonwing IQ-9075 EVK",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "QCS8550 (Proxy)",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "SA8775P ADP",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S22 5G",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9767994720727319,
+    "cosine_2": 0.9882586325926205,
+    "output_agreement_1": 0.9395061728395062,
+    "output_agreement_2": 0.9739506172839506,
+    "projected_distance_8": 0.19546566484414007
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9827586206896551,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987331194082452,
+    "cosine_2": 0.9991390154907687,
+    "output_agreement_1": 0.9696296296296296,
+    "output_agreement_2": 0.99,
+    "projected_distance_8": 0.15495411789040162
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy Tab S8",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9767994720727319,
+    "cosine_2": 0.9882586325926205,
+    "output_agreement_1": 0.9395061728395062,
+    "output_agreement_2": 0.9739506172839506,
+    "projected_distance_8": 0.19546566484414007
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9827586206896551,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987331194082452,
+    "cosine_2": 0.9991390154907687,
+    "output_agreement_1": 0.9696296296296296,
+    "output_agreement_2": 0.99,
+    "projected_distance_8": 0.15495411789040162
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon X Elite CRD",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9987281745240278,
+    "cosine_2": 0.9991412519774826,
+    "output_agreement_1": 0.9688888888888889,
+    "output_agreement_2": 0.9901234567901235,
+    "projected_distance_8": 0.1538193151717116
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Arduino VENTUNO Q",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719476036746247,
+    "cosine_2": 0.8206705575659003,
+    "output_agreement_1": 0.6649382716049382,
+    "output_agreement_2": 0.8030864197530864,
+    "projected_distance_8": 0.3855729653925835
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Dragonwing IQ-9075 EVK",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719476036746247,
+    "cosine_2": 0.8206705575659003,
+    "output_agreement_1": 0.6649382716049382,
+    "output_agreement_2": 0.8030864197530864,
+    "projected_distance_8": 0.3855729653925835
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "QCS8550 (Proxy)",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719476036746247,
+    "cosine_2": 0.8206705575659003,
+    "output_agreement_1": 0.6649382716049382,
+    "output_agreement_2": 0.8030864197530864,
+    "projected_distance_8": 0.3855729653925835
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "SA8775P ADP",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719476036746247,
+    "cosine_2": 0.8206705575659003,
+    "output_agreement_1": 0.6649382716049382,
+    "output_agreement_2": 0.8030864197530864,
+    "projected_distance_8": 0.3855729653925835
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S22 5G",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7707881476582709,
+    "cosine_2": 0.8217906069259687,
+    "output_agreement_1": 0.6692592592592592,
+    "output_agreement_2": 0.8007407407407408,
+    "projected_distance_8": 0.3874415077873249
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719476036746247,
+    "cosine_2": 0.8206705575659003,
+    "output_agreement_1": 0.6649382716049382,
+    "output_agreement_2": 0.8030864197530864,
+    "projected_distance_8": 0.3855729653925835
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0517241379310345,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719652519049187,
+    "cosine_2": 0.8213655334023079,
+    "output_agreement_1": 0.6645679012345679,
+    "output_agreement_2": 0.8041975308641975,
+    "projected_distance_8": 0.3690499854593113
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0517241379310345,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719652519049187,
+    "cosine_2": 0.8213655334023079,
+    "output_agreement_1": 0.6645679012345679,
+    "output_agreement_2": 0.8041975308641975,
+    "projected_distance_8": 0.3690499854593113
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "degraded",
+   "accuracy_ratio": 0.9482758620689656,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7699497599448953,
+    "cosine_2": 0.8181203967445103,
+    "output_agreement_1": 0.6748148148148149,
+    "output_agreement_2": 0.7937037037037037,
+    "projected_distance_8": 0.381911903514285
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy Tab S8",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7707881476582709,
+    "cosine_2": 0.8217906069259687,
+    "output_agreement_1": 0.6692592592592592,
+    "output_agreement_2": 0.8007407407407408,
+    "projected_distance_8": 0.3874415077873249
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9827586206896551,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7714664918075477,
+    "cosine_2": 0.8212231782226158,
+    "output_agreement_1": 0.6708641975308642,
+    "output_agreement_2": 0.7997530864197531,
+    "projected_distance_8": 0.3759451556791608
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon X Elite CRD",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7719476036746247,
+    "cosine_2": 0.8206705575659003,
+    "output_agreement_1": 0.6649382716049382,
+    "output_agreement_2": 0.8030864197530864,
+    "projected_distance_8": 0.3855729653925835
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.999998864937907,
+    "cosine_2": 0.9999868858228917,
+    "output_agreement_1": 0.31148148148148147,
+    "output_agreement_2": 0.9967901234567901,
+    "projected_distance_8": 0.0484693869461475
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0392156862745099,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999988781475561,
+    "cosine_2": 0.9999869221594981,
+    "output_agreement_1": 0.3119753086419753,
+    "output_agreement_2": 0.9971604938271605,
+    "projected_distance_8": 0.06138414935794546
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999747352945433,
+    "cosine_2": 0.999909550795409,
+    "output_agreement_1": 0.6919753086419753,
+    "output_agreement_2": 0.9941975308641975,
+    "projected_distance_8": 0.0698784332819241
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999747352154407,
+    "cosine_2": 0.99990961254179,
+    "output_agreement_1": 0.6919753086419753,
+    "output_agreement_2": 0.994567901234568,
+    "projected_distance_8": 0.0719286972225892
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Arduino VENTUNO Q",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Dragonwing IQ-9075 EVK",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "QCS8550 (Proxy)",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "SA8775P ADP",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S22 5G",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0588235294117647,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9976271250442994,
+    "cosine_2": 0.9889616138246907,
+    "output_agreement_1": 0.3148148148148149,
+    "output_agreement_2": 0.9402469135802469,
+    "projected_distance_8": 0.2045388944502368
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "degraded",
+   "accuracy_ratio": 0.9215686274509803,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9976768224287333,
+    "cosine_2": 0.99034662298102,
+    "output_agreement_1": 0.31000000000000005,
+    "output_agreement_2": 0.9467901234567901,
+    "projected_distance_8": 0.23633952738856429
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy Tab S8",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.0588235294117647,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9976271250442994,
+    "cosine_2": 0.9889616138246907,
+    "output_agreement_1": 0.3148148148148149,
+    "output_agreement_2": 0.9402469135802469,
+    "projected_distance_8": 0.2045388944502368
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "degraded",
+   "accuracy_ratio": 0.9215686274509803,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9976768224287333,
+    "cosine_2": 0.99034662298102,
+    "output_agreement_1": 0.31000000000000005,
+    "output_agreement_2": 0.9467901234567901,
+    "projected_distance_8": 0.23633952738856429
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon X Elite CRD",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.997681830507685,
+    "cosine_2": 0.9902517286586678,
+    "output_agreement_1": 0.3129629629629629,
+    "output_agreement_2": 0.9441975308641976,
+    "projected_distance_8": 0.2615524146229192
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Arduino VENTUNO Q",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974711177241,
+    "cosine_2": 0.9999940049499609,
+    "output_agreement_1": 0.9978888888888889,
+    "output_agreement_2": 0.9999111111111111,
+    "projected_distance_8": 0.001643413677244296
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Dragonwing IQ-9075 EVK",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974617557607,
+    "cosine_2": 0.9999940546928481,
+    "output_agreement_1": 0.9977777777777778,
+    "output_agreement_2": 0.9999333333333333,
+    "projected_distance_8": 0.0015966483012293602
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "QCS8550 (Proxy)",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974500478248,
+    "cosine_2": 0.9999938264676065,
+    "output_agreement_1": 0.9976888888888888,
+    "output_agreement_2": 0.9999555555555556,
+    "projected_distance_8": 0.0015816770153377828
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "SA8775P ADP",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974617557607,
+    "cosine_2": 0.9999940546928481,
+    "output_agreement_1": 0.9977777777777778,
+    "output_agreement_2": 0.9999333333333333,
+    "projected_distance_8": 0.0015966483012293602
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974631883737,
+    "cosine_2": 0.9999936664265655,
+    "output_agreement_1": 0.9977111111111111,
+    "output_agreement_2": 0.9999333333333333,
+    "projected_distance_8": 0.0018876459609314484
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974631883737,
+    "cosine_2": 0.9999936664265655,
+    "output_agreement_1": 0.9977111111111111,
+    "output_agreement_2": 0.9999333333333333,
+    "projected_distance_8": 0.0018876459609314484
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974893677225,
+    "cosine_2": 0.9999937581209616,
+    "output_agreement_1": 0.9976666666666667,
+    "output_agreement_2": 0.9999333333333333,
+    "projected_distance_8": 0.0016447885010343326
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon X Elite CRD",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974500478248,
+    "cosine_2": 0.9999938264676065,
+    "output_agreement_1": 0.9976888888888888,
+    "output_agreement_2": 0.9999555555555556,
+    "projected_distance_8": 0.0015816770153377828
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Arduino VENTUNO Q",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Dragonwing IQ-9075 EVK",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "QCS8550 (Proxy)",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "SA8775P ADP",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S22 5G",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8744725559221064,
+    "cosine_2": 0.8755318744100942,
+    "output_agreement_1": 0.7867555555555555,
+    "output_agreement_2": 0.9705777777777778,
+    "projected_distance_8": 0.4005319705528398
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.5758329297428109,
+    "cosine_2": 0.3850505470961997,
+    "output_agreement_1": 0.48006666666666664,
+    "output_agreement_2": 0.5698222222222222,
+    "projected_distance_8": 1.102873967084311
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy Tab S8",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8744725559221064,
+    "cosine_2": 0.8755318744100942,
+    "output_agreement_1": 0.7867555555555555,
+    "output_agreement_2": 0.9705777777777778,
+    "projected_distance_8": 0.4005319705528398
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.5758329297428109,
+    "cosine_2": 0.3850505470961997,
+    "output_agreement_1": 0.48006666666666664,
+    "output_agreement_2": 0.5698222222222222,
+    "projected_distance_8": 1.102873967084311
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon X Elite CRD",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.6111705166781576,
+    "cosine_2": 0.439269495545768,
+    "output_agreement_1": 0.5194,
+    "output_agreement_2": 0.6069777777777777,
+    "projected_distance_8": 1.0416740720926465
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Arduino VENTUNO Q",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751581987563831,
+    "cosine_2": 0.8749473286458759,
+    "output_agreement_1": 0.7902444444444444,
+    "output_agreement_2": 0.9705111111111111,
+    "projected_distance_8": 0.39775181940087445
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Dragonwing IQ-9075 EVK",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751581987563831,
+    "cosine_2": 0.8749473286458759,
+    "output_agreement_1": 0.7902444444444444,
+    "output_agreement_2": 0.9705111111111111,
+    "projected_distance_8": 0.39775181940087445
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "QCS8550 (Proxy)",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751581987563831,
+    "cosine_2": 0.8749473286458759,
+    "output_agreement_1": 0.7902444444444444,
+    "output_agreement_2": 0.9705111111111111,
+    "projected_distance_8": 0.39775181940087445
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "SA8775P ADP",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751581987563831,
+    "cosine_2": 0.8749473286458759,
+    "output_agreement_1": 0.7902444444444444,
+    "output_agreement_2": 0.9705111111111111,
+    "projected_distance_8": 0.39775181940087445
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S22 5G",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8754607792412713,
+    "cosine_2": 0.8755259195978611,
+    "output_agreement_1": 0.7893777777777777,
+    "output_agreement_2": 0.9705555555555555,
+    "projected_distance_8": 0.4050346290345936
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751581987563831,
+    "cosine_2": 0.8749473286458759,
+    "output_agreement_1": 0.7902444444444444,
+    "output_agreement_2": 0.9705111111111111,
+    "projected_distance_8": 0.39775181940087445
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751581987563831,
+    "cosine_2": 0.8749473286458759,
+    "output_agreement_1": 0.7902444444444444,
+    "output_agreement_2": 0.9705111111111111,
+    "projected_distance_8": 0.39775181940087445
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8204205289126755,
+    "cosine_2": 0.7685424976192253,
+    "output_agreement_1": 0.7324222222222222,
+    "output_agreement_2": 0.8864444444444445,
+    "projected_distance_8": 0.818183689575877
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Samsung Galaxy Tab S8",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8754607792412713,
+    "cosine_2": 0.8755259195978611,
+    "output_agreement_1": 0.7893777777777777,
+    "output_agreement_2": 0.9705555555555555,
+    "projected_distance_8": 0.4050346290345936
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite Gen 5 QRD",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751381510260814,
+    "cosine_2": 0.8751999724173628,
+    "output_agreement_1": 0.7896,
+    "output_agreement_2": 0.9703555555555555,
+    "projected_distance_8": 0.4034642293752195
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon 8 Elite QRD",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8204205289126755,
+    "cosine_2": 0.7685424976192253,
+    "output_agreement_1": 0.7324222222222222,
+    "output_agreement_2": 0.8864444444444445,
+    "projected_distance_8": 0.818183689575877
+   }
+  },
+  {
+   "set": "phones_threshold",
+   "device": "Snapdragon X Elite CRD",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8rope16",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8751581987563831,
+    "cosine_2": 0.8749473286458759,
+    "output_agreement_1": 0.7902444444444444,
+    "output_agreement_2": 0.9705111111111111,
+    "projected_distance_8": 0.39775181940087445
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S21",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.13941940095693245,
+    "output_agreement_1": 0.42185185185185187,
+    "output_agreement_2": 0.45012345679012344,
+    "projected_distance_8": 1.2995231416264084
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.13651243338742577,
+    "output_agreement_1": 0.4162962962962963,
+    "output_agreement_2": 0.44209876543209875,
+    "projected_distance_8": 1.311927141471903
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.13651243338742577,
+    "output_agreement_1": 0.4162962962962963,
+    "output_agreement_2": 0.44209876543209875,
+    "projected_distance_8": 1.311927141471903
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.13713928337227063,
+    "output_agreement_1": 0.4193827160493827,
+    "output_agreement_2": 0.44592592592592595,
+    "projected_distance_8": 1.2959386153580315
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.13867508059261593,
+    "output_agreement_1": 0.41703703703703704,
+    "output_agreement_2": 0.44234567901234567,
+    "projected_distance_8": 1.3080656243386537
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S21",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.08468453845823523,
+    "output_agreement_1": 0.3774074074074074,
+    "output_agreement_2": 0.36333333333333334,
+    "projected_distance_8": 1.2669764946237037
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.07988066858866515,
+    "output_agreement_1": 0.3676543209876543,
+    "output_agreement_2": 0.35901234567901236,
+    "projected_distance_8": 1.2634936077364503
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.07988066858866515,
+    "output_agreement_1": 0.3676543209876543,
+    "output_agreement_2": 0.35901234567901236,
+    "projected_distance_8": 1.2634936077364503
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.07988066858866515,
+    "output_agreement_1": 0.3676543209876543,
+    "output_agreement_2": 0.35901234567901236,
+    "projected_distance_8": 1.2634936077364503
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.07988066858866515,
+    "output_agreement_1": 0.3676543209876543,
+    "output_agreement_2": 0.35901234567901236,
+    "projected_distance_8": 1.2634936077364503
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a16",
+   "label": "degraded",
+   "accuracy_ratio": 0.9482758620689656,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9986485048287189,
+    "output_agreement_1": 0.961358024691358,
+    "output_agreement_2": 0.9872839506172839,
+    "projected_distance_8": 0.16738051105841997
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.2606048531976012,
+    "output_agreement_1": 0.33123456790123457,
+    "output_agreement_2": 0.4748148148148148,
+    "projected_distance_8": 1.2303034340043435
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S21",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8_t",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.2660672279928855,
+    "output_agreement_1": 0.3432098765432099,
+    "output_agreement_2": 0.48246913580246914,
+    "projected_distance_8": 1.2323052822009934
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8_t",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25700474824287234,
+    "output_agreement_1": 0.34160493827160493,
+    "output_agreement_2": 0.46555555555555556,
+    "projected_distance_8": 1.2355024300190616
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8_t",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25700474824287234,
+    "output_agreement_1": 0.34160493827160493,
+    "output_agreement_2": 0.46555555555555556,
+    "projected_distance_8": 1.2355024300190616
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8_t",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25700474824287234,
+    "output_agreement_1": 0.34160493827160493,
+    "output_agreement_2": 0.46555555555555556,
+    "projected_distance_8": 1.2355024300190616
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_mlp",
+   "precision": "w8a8_t",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25700474824287234,
+    "output_agreement_1": 0.34160493827160493,
+    "output_agreement_2": 0.46555555555555556,
+    "projected_distance_8": 1.2355024300190616
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25738127390687826,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.527652213495539
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25738127390687826,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.527652213495539
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25738126449999416,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.527646049473014
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25750333676221115,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.5246580105300365
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.24939338543285852,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.4987527974533335
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.24939338543285852,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.4987527974533335
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.24939338543285852,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.4987527974533335
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.24939338543285852,
+    "output_agreement_1": 0.3080246913580247,
+    "output_agreement_2": 0.0,
+    "projected_distance_8": 1.4987527974533335
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0588235294117647,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9991036576376409,
+    "output_agreement_1": 0.6919753086419753,
+    "output_agreement_2": 0.9923456790123457,
+    "projected_distance_8": 0.11664036526452298
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0392156862745099,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9991036347827618,
+    "output_agreement_1": 0.6919753086419753,
+    "output_agreement_2": 0.9923456790123457,
+    "projected_distance_8": 0.12193841575263827
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0392156862745099,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9991055806588595,
+    "output_agreement_1": 0.6919753086419753,
+    "output_agreement_2": 0.9923456790123457,
+    "projected_distance_8": 0.1209323117036219
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9803921568627451,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9891605871868532,
+    "output_agreement_1": 0.3117283950617284,
+    "output_agreement_2": 0.9437037037037037,
+    "projected_distance_8": 0.22395322301383902
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9889030280597744,
+    "output_agreement_1": 0.31135802469135804,
+    "output_agreement_2": 0.948395061728395,
+    "projected_distance_8": 0.21279846779804298
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9889030280597744,
+    "output_agreement_1": 0.31135802469135804,
+    "output_agreement_2": 0.948395061728395,
+    "projected_distance_8": 0.21279846779804298
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9889030280597744,
+    "output_agreement_1": 0.31135802469135804,
+    "output_agreement_2": 0.948395061728395,
+    "projected_distance_8": 0.21279846779804298
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "sudoku_attn",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9889030280597744,
+    "output_agreement_1": 0.31135802469135804,
+    "output_agreement_2": 0.948395061728395,
+    "projected_distance_8": 0.21279846779804298
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.17759885382575963,
+    "output_agreement_1": 0.37464444444444445,
+    "output_agreement_2": 0.5679111111111111,
+    "projected_distance_8": 1.5146458620516507
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.17759885382575963,
+    "output_agreement_1": 0.37464444444444445,
+    "output_agreement_2": 0.5679111111111111,
+    "projected_distance_8": 1.5146458620516507
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.19033908118397722,
+    "output_agreement_1": 0.3727111111111111,
+    "output_agreement_2": 0.5935111111111111,
+    "projected_distance_8": 1.5008007177587146
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.21529202894283853,
+    "output_agreement_1": 0.3742666666666667,
+    "output_agreement_2": 0.6442,
+    "projected_distance_8": 1.4773515464487126
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.26614046607253017,
+    "output_agreement_1": 0.2730444444444444,
+    "output_agreement_2": 0.8748888888888889,
+    "projected_distance_8": 1.4313607733694733
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.26614046607253017,
+    "output_agreement_1": 0.2730444444444444,
+    "output_agreement_2": 0.8748888888888889,
+    "projected_distance_8": 1.4313607733694733
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.25110706515656456,
+    "output_agreement_1": 0.2716,
+    "output_agreement_2": 0.8214666666666667,
+    "projected_distance_8": 1.4453765838755603
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.26614046607253017,
+    "output_agreement_1": 0.2730444444444444,
+    "output_agreement_2": 0.8748888888888889,
+    "projected_distance_8": 1.4313607733694733
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.5138988722480948,
+    "output_agreement_1": 0.5502666666666667,
+    "output_agreement_2": 0.6111555555555556,
+    "projected_distance_8": 1.026166286837573
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.5138988722480948,
+    "output_agreement_1": 0.5502666666666667,
+    "output_agreement_2": 0.6111555555555556,
+    "projected_distance_8": 1.026166286837573
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.5230538471144324,
+    "output_agreement_1": 0.5295555555555556,
+    "output_agreement_2": 0.6208,
+    "projected_distance_8": 1.0770296308812548
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.5997332514049922,
+    "output_agreement_1": 0.5707333333333333,
+    "output_agreement_2": 0.6864666666666667,
+    "projected_distance_8": 0.9879930444096927
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S21",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.43869262463297687,
+    "output_agreement_1": 0.5193777777777778,
+    "output_agreement_2": 0.6068666666666667,
+    "projected_distance_8": 1.068589837376564
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.8761891173730103,
+    "output_agreement_1": 0.7868666666666667,
+    "output_agreement_2": 0.9702444444444445,
+    "projected_distance_8": 0.40183680544518086
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.8761890971894891,
+    "output_agreement_1": 0.7897111111111111,
+    "output_agreement_2": 0.9702444444444445,
+    "projected_distance_8": 0.3957386752425219
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.8761890971894891,
+    "output_agreement_1": 0.7897111111111111,
+    "output_agreement_2": 0.9702444444444445,
+    "projected_distance_8": 0.3957386752425219
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8_t",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.7676982315507404,
+    "output_agreement_1": 0.7320888888888889,
+    "output_agreement_2": 0.8865111111111111,
+    "projected_distance_8": 0.8019551593031108
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "maze",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 0.9545454545454545,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.8761890971894891,
+    "output_agreement_1": 0.7897111111111111,
+    "output_agreement_2": 0.9702444444444445,
+    "projected_distance_8": 0.3957386752425219
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3475476886378976,
+    "output_agreement_1": 0.255679012345679,
+    "output_agreement_2": 0.42148148148148146,
+    "projected_distance_8": 1.2523465077789773
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3475476886378976,
+    "output_agreement_1": 0.255679012345679,
+    "output_agreement_2": 0.42148148148148146,
+    "projected_distance_8": 1.2523465077789773
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3475514964853836,
+    "output_agreement_1": 0.255679012345679,
+    "output_agreement_2": 0.421358024691358,
+    "projected_distance_8": 1.2522349873852978
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.34766414318944483,
+    "output_agreement_1": 0.2554320987654321,
+    "output_agreement_2": 0.42160493827160495,
+    "projected_distance_8": 1.2519945528495284
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S21",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3450385766571687,
+    "output_agreement_1": 0.25962962962962965,
+    "output_agreement_2": 0.42098765432098767,
+    "projected_distance_8": 1.231119917624854
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3466467140225915,
+    "output_agreement_1": 0.26024691358024693,
+    "output_agreement_2": 0.4183950617283951,
+    "projected_distance_8": 1.2237356580072296
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3466467140225915,
+    "output_agreement_1": 0.26024691358024693,
+    "output_agreement_2": 0.4183950617283951,
+    "projected_distance_8": 1.2237356580072296
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3466467140225915,
+    "output_agreement_1": 0.26024691358024693,
+    "output_agreement_2": 0.4183950617283951,
+    "projected_distance_8": 1.2237356580072296
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w4a8",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.3466467140225915,
+    "output_agreement_1": 0.26024691358024693,
+    "output_agreement_2": 0.4183950617283951,
+    "projected_distance_8": 1.2237356580072296
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0731707317073171,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9998209295340915,
+    "output_agreement_1": 0.9959259259259259,
+    "output_agreement_2": 0.9935802469135803,
+    "projected_distance_8": 0.10843609661423956
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.0731707317073171,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9998209295340915,
+    "output_agreement_1": 0.9959259259259259,
+    "output_agreement_2": 0.9935802469135803,
+    "projected_distance_8": 0.10843609661423956
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.048780487804878,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9998215986228074,
+    "output_agreement_1": 0.9958024691358025,
+    "output_agreement_2": 0.9933333333333333,
+    "projected_distance_8": 0.10639229770639257
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a16",
+   "label": "correct",
+   "accuracy_ratio": 1.048780487804878,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9998205529943932,
+    "output_agreement_1": 0.9955555555555555,
+    "output_agreement_2": 0.9934567901234568,
+    "projected_distance_8": 0.10752992392260488
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.024390243902439,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9922666413745802,
+    "output_agreement_1": 0.9590123456790124,
+    "output_agreement_2": 0.948641975308642,
+    "projected_distance_8": 0.17917283658391778
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.024390243902439,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9922666413745802,
+    "output_agreement_1": 0.9590123456790124,
+    "output_agreement_2": 0.948641975308642,
+    "projected_distance_8": 0.17917283658391778
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.024390243902439,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9922666413745802,
+    "output_agreement_1": 0.9590123456790124,
+    "output_agreement_2": 0.948641975308642,
+    "projected_distance_8": 0.17917283658391778
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8",
+   "label": "correct",
+   "accuracy_ratio": 1.024390243902439,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9922666413745802,
+    "output_agreement_1": 0.9590123456790124,
+    "output_agreement_2": 0.948641975308642,
+    "projected_distance_8": 0.17917283658391778
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S23",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9933269433303115,
+    "output_agreement_1": 0.9585185185185185,
+    "output_agreement_2": 0.947283950617284,
+    "projected_distance_8": 0.16568763623443916
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S24",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9933269433303115,
+    "output_agreement_1": 0.9585185185185185,
+    "output_agreement_2": 0.947283950617284,
+    "projected_distance_8": 0.16568763623443916
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S25",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9933269433303115,
+    "output_agreement_1": 0.9585185185185185,
+    "output_agreement_2": 0.947283950617284,
+    "projected_distance_8": 0.16568763623443916
+   }
+  },
+  {
+   "set": "phones_held_out",
+   "device": "Samsung Galaxy S26",
+   "toolchain": "QNN",
+   "model": "hrm_sudoku",
+   "precision": "w8a8_t",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_2": 0.9933269433303115,
+    "output_agreement_1": 0.9585185185185185,
+    "output_agreement_2": 0.947283950617284,
+    "projected_distance_8": 0.16568763623443916
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.048780487804878,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999955214410164,
+    "cosine_2": 0.9999887101818196,
+    "output_agreement_2": 0.9990123456790123
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8mm",
+   "label": "degraded",
+   "accuracy_ratio": 0.5853658536585366,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8527286303114604,
+    "cosine_2": 0.9135123929497228,
+    "output_agreement_2": 0.7779012345679013
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8proj",
+   "label": "correct",
+   "accuracy_ratio": 1.0975609756097562,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9316645917602961,
+    "cosine_2": 0.9555349597604713,
+    "output_agreement_2": 0.8539506172839506
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999986283254959,
+    "cosine_2": 0.9999976077090971,
+    "output_agreement_2": 0.9998666666666667
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8mm",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7979437645953851,
+    "cosine_2": 0.4200993923515093,
+    "output_agreement_2": 0.8749777777777777
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8proj",
+   "label": "correct",
+   "accuracy_ratio": 1.0227272727272727,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9988292046133858,
+    "cosine_2": 0.8607858490827505,
+    "output_agreement_2": 0.9951555555555556
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999995483759405,
+    "cosine_2": 0.9999973997070455,
+    "output_agreement_2": 0.9992592592592593
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8mm",
+   "label": "broken",
+   "accuracy_ratio": 0.0196078431372549,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9556885605299422,
+    "cosine_2": 0.8146555944701153,
+    "output_agreement_2": 0.7234567901234568
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8proj",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9543390311777941,
+    "cosine_2": 0.891580882728628,
+    "output_agreement_2": 0.8382716049382716
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 0.9655172413793105,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9998792355371277,
+    "cosine_2": 0.9999278771637182,
+    "output_agreement_2": 0.9977777777777778
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8mm",
+   "label": "degraded",
+   "accuracy_ratio": 0.8448275862068966,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8486839187771676,
+    "cosine_2": 0.7900683654466163,
+    "output_agreement_2": 0.8202469135802469
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8proj",
+   "label": "degraded",
+   "accuracy_ratio": 0.8448275862068966,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8486839187771676,
+    "cosine_2": 0.7900683654466163,
+    "output_agreement_2": 0.8202469135802469
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.999999999999963,
+    "cosine_2": 0.9999999999999182,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999979768012662,
+    "cosine_2": 0.9999970923619904,
+    "output_agreement_2": 0.9998495370370369
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9903014528888088,
+    "cosine_2": 0.9883786819799315,
+    "output_agreement_2": 0.9817283950617284
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9903014528888088,
+    "cosine_2": 0.9883786819799315,
+    "output_agreement_2": 0.9817283950617284
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "int8strict_prefer",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9903014528888088,
+    "cosine_2": 0.9883786819799315,
+    "output_agreement_2": 0.9817283950617284
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.0462048531463786,
+    "cosine_2": 0.04648313750776925,
+    "output_agreement_2": 0.6720293209876543
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.0462048531463786,
+    "cosine_2": 0.04648313750776925,
+    "output_agreement_2": 0.6720293209876543
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999997855,
+    "cosine_2": 0.9999999999991046,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.048780487804878,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999955214410164,
+    "cosine_2": 0.9999887101818196,
+    "output_agreement_2": 0.9990123456790123
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999997842,
+    "cosine_2": 0.9999999999990484,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8strict",
+   "label": "degraded",
+   "accuracy_ratio": 0.6341463414634146,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8519874008873558,
+    "cosine_2": 0.9129604766180193,
+    "output_agreement_2": 0.7751851851851852
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.2365845133673926,
+    "cosine_2": 0.14586402307755192,
+    "output_agreement_2": 0.20716049382716048
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.2365845133673926,
+    "cosine_2": 0.14586402307755192,
+    "output_agreement_2": 0.20716049382716048
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999998944,
+    "cosine_2": 0.9999999999998426,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999974368548622,
+    "cosine_2": 0.9999958588557256,
+    "output_agreement_2": 0.9998222222222222
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999998944,
+    "cosine_2": 0.9999999999998426,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8strict",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7978522776072939,
+    "cosine_2": 0.41983506152595823,
+    "output_agreement_2": 0.8764444444444445
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.1777982181667087,
+    "cosine_2": 0.20857157355806608,
+    "output_agreement_2": 0.5682888888888888
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.1777982181667087,
+    "cosine_2": 0.20857157355806608,
+    "output_agreement_2": 0.5682888888888888
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999934067,
+    "cosine_2": 0.9999999999956417,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999995158726916,
+    "cosine_2": 0.9999976929553159,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 0.9923664122137404,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9998102870842805,
+    "cosine_2": 0.9993986172799285,
+    "output_agreement_2": 0.98
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 0.9923664122137404,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9998251794537346,
+    "cosine_2": 0.9994236731997126,
+    "output_agreement_2": 0.97
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "int8strict",
+   "label": "degraded",
+   "accuracy_ratio": 0.9465648854961831,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9550926365002578,
+    "cosine_2": 0.9674948309940118,
+    "output_agreement_2": 0.385
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.3804250296200192,
+    "cosine_2": 0.16107351527168945,
+    "output_agreement_2": 0.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.49877409944164364,
+    "cosine_2": 0.19231590079023525,
+    "output_agreement_2": 0.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999999496,
+    "cosine_2": 0.999999999999723,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999994440994042,
+    "cosine_2": 0.9999969241339115,
+    "output_agreement_2": 0.9992592592592593
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999999496,
+    "cosine_2": 0.999999999999723,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8strict",
+   "label": "broken",
+   "accuracy_ratio": 0.0392156862745098,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9554602255590106,
+    "cosine_2": 0.8144406641722586,
+    "output_agreement_2": 0.7245679012345679
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.24839112770993046,
+    "cosine_2": 0.09257559395794797,
+    "output_agreement_2": 0.16839506172839505
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.24839112770993046,
+    "cosine_2": 0.09257559395794797,
+    "output_agreement_2": 0.16839506172839505
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999946168,
+    "cosine_2": 0.9999999999964809,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9998118838212343,
+    "cosine_2": 0.999877231144876,
+    "output_agreement_2": 0.9967901234567901
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999946168,
+    "cosine_2": 0.9999999999964809,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8strict",
+   "label": "degraded",
+   "accuracy_ratio": 0.7586206896551725,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7834297151596725,
+    "cosine_2": 0.7443995019335462,
+    "output_agreement_2": 0.7913580246913581
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.011187507306466303,
+    "cosine_2": 0.023986506122673154,
+    "output_agreement_2": 0.10395061728395062
+   }
+  },
+  {
+   "set": "gpus_held_out",
+   "device": "A100",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.011187507306466303,
+    "cosine_2": 0.023986506122673154,
+    "output_agreement_2": 0.10395061728395062
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999948981537876,
+    "cosine_2": 0.9999877264226058,
+    "output_agreement_2": 0.9993827160493827
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8mm",
+   "label": "degraded",
+   "accuracy_ratio": 0.5609756097560976,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8514776933804994,
+    "cosine_2": 0.9136055107778414,
+    "output_agreement_2": 0.7788888888888889
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8proj",
+   "label": "correct",
+   "accuracy_ratio": 1.0975609756097562,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9316103399765508,
+    "cosine_2": 0.9559107468712953,
+    "output_agreement_2": 0.8519753086419753
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999977360616015,
+    "cosine_2": 0.9999970613928353,
+    "output_agreement_2": 0.9999777777777777
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8mm",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7979543786840079,
+    "cosine_2": 0.42005513355134577,
+    "output_agreement_2": 0.8750222222222223
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8proj",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9986149152650913,
+    "cosine_2": 0.8557187052779881,
+    "output_agreement_2": 0.9919555555555556
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999982878263631,
+    "cosine_2": 0.99999293313435,
+    "output_agreement_2": 0.9985185185185185
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8mm",
+   "label": "broken",
+   "accuracy_ratio": 0.0392156862745098,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9555975730182077,
+    "cosine_2": 0.8146926597297606,
+    "output_agreement_2": 0.7239506172839506
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8proj",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9543390311777941,
+    "cosine_2": 0.891580882728628,
+    "output_agreement_2": 0.8382716049382716
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.999977844035799,
+    "cosine_2": 0.9999849133760376,
+    "output_agreement_2": 0.9983950617283951
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8mm",
+   "label": "degraded",
+   "accuracy_ratio": 0.8448275862068966,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8486839187771674,
+    "cosine_2": 0.7900683654466163,
+    "output_agreement_2": 0.8202469135802469
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8proj",
+   "label": "degraded",
+   "accuracy_ratio": 0.8448275862068966,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8486839187771674,
+    "cosine_2": 0.7900683654466163,
+    "output_agreement_2": 0.8202469135802469
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.999999999999963,
+    "cosine_2": 0.9999999999999182,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999978462531323,
+    "cosine_2": 0.9999968076360994,
+    "output_agreement_2": 0.9998495370370369
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9903014528888088,
+    "cosine_2": 0.9883786835859638,
+    "output_agreement_2": 0.9817283950617284
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9903014528888088,
+    "cosine_2": 0.9883786835859638,
+    "output_agreement_2": 0.9817283950617284
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "int8strict_prefer",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9903014528888088,
+    "cosine_2": 0.9883786835859638,
+    "output_agreement_2": 0.9817283950617284
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.0462048531463786,
+    "cosine_2": 0.04648313750776925,
+    "output_agreement_2": 0.6720293209876543
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "dt_maze33",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.0462048531463786,
+    "cosine_2": 0.04648313750776925,
+    "output_agreement_2": 0.6720293209876543
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999997855,
+    "cosine_2": 0.9999999999991046,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999948981537876,
+    "cosine_2": 0.9999877264226058,
+    "output_agreement_2": 0.9993827160493827
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999997753,
+    "cosine_2": 0.9999999999992094,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8strict",
+   "label": "degraded",
+   "accuracy_ratio": 0.6341463414634146,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.8519874008873558,
+    "cosine_2": 0.9129604766180193,
+    "output_agreement_2": 0.7751851851851852
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.2365845133673926,
+    "cosine_2": 0.14586402307755192,
+    "output_agreement_2": 0.20716049382716048
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.2365845133673926,
+    "cosine_2": 0.14586402307755192,
+    "output_agreement_2": 0.20716049382716048
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999997613,
+    "cosine_2": 0.9999999999996768,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999977360616015,
+    "cosine_2": 0.9999970613928353,
+    "output_agreement_2": 0.9999777777777777
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999997613,
+    "cosine_2": 0.9999999999996768,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8strict",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7977084214442591,
+    "cosine_2": 0.41997892754344585,
+    "output_agreement_2": 0.8763333333333333
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.1777982181667087,
+    "cosine_2": 0.20857157355806608,
+    "output_agreement_2": 0.5682888888888888
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.1777982181667087,
+    "cosine_2": 0.20857157355806608,
+    "output_agreement_2": 0.5682888888888888
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999934165,
+    "cosine_2": 0.9999999999956478,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.999999495537432,
+    "cosine_2": 0.9999976716610434,
+    "output_agreement_2": 0.995
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0076335877862594,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9998282134906495,
+    "cosine_2": 0.9994516857395503,
+    "output_agreement_2": 0.935
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9969207005530458,
+    "cosine_2": 0.9973062349588778,
+    "output_agreement_2": 0.8
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "int8strict",
+   "label": "correct",
+   "accuracy_ratio": 0.9618320610687022,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9550926365002578,
+    "cosine_2": 0.9674947631431678,
+    "output_agreement_2": 0.385
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.49736456317235406,
+    "cosine_2": 0.1945933190711707,
+    "output_agreement_2": 0.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "mdeq_small",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.49877409944164364,
+    "cosine_2": 0.192315864576745,
+    "output_agreement_2": 0.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999999435,
+    "cosine_2": 0.9999999999997057,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0196078431372548,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999982878263631,
+    "cosine_2": 0.99999293313435,
+    "output_agreement_2": 0.9985185185185185
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999999435,
+    "cosine_2": 0.9999999999997057,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8strict",
+   "label": "broken",
+   "accuracy_ratio": 0.0392156862745098,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9554602255590106,
+    "cosine_2": 0.8144406641722586,
+    "output_agreement_2": 0.7245679012345679
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.24839112770993046,
+    "cosine_2": 0.09257559395794797,
+    "output_agreement_2": 0.16839506172839505
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.24839112770993046,
+    "cosine_2": 0.09257559395794797,
+    "output_agreement_2": 0.16839506172839505
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "fp32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999943848,
+    "cosine_2": 0.9999999999963795,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.999977844035799,
+    "cosine_2": 0.9999849133760376,
+    "output_agreement_2": 0.9983950617283951
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8f32",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.9999999999943848,
+    "cosine_2": 0.9999999999963795,
+    "output_agreement_2": 1.0
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8strict",
+   "label": "degraded",
+   "accuracy_ratio": 0.7586206896551725,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.7834297151596725,
+    "cosine_2": 0.7443995019335462,
+    "output_agreement_2": 0.7913580246913581
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "qdq_fp16",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.011187507306466303,
+    "cosine_2": 0.023986506122673154,
+    "output_agreement_2": 0.10395061728395062
+   }
+  },
+  {
+   "set": "gpus_threshold",
+   "device": "L40S",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "qdq_fp32",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "host fp32",
+   "signals": {
+    "cosine_1": 0.011187507306466303,
+    "cosine_2": 0.023986506122673154,
+    "output_agreement_2": 0.10395061728395062
+   }
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0681818181818181,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "hrm_sudoku",
+   "precision": "int8strict",
+   "label": "degraded",
+   "accuracy_ratio": 0.8409090909090909,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "dla0fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "int8strict",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "dla0fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.0133333333333334,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.04,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "int8strict",
+   "label": "degraded",
+   "accuracy_ratio": 0.7466666666666667,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "dla0fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.012987012987013,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "fp16",
+   "label": "correct",
+   "accuracy_ratio": 1.025974025974026,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8",
+   "label": "correct",
+   "accuracy_ratio": 1.012987012987013,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson AGX Xavier",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "int8strict",
+   "label": "correct",
+   "accuracy_ratio": 1.025974025974026,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson Nano",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "fp16forced",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson Nano",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "fp16forced",
+   "label": "correct",
+   "accuracy_ratio": 1.1846153846153846,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson Nano",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "fp16forced",
+   "label": "correct",
+   "accuracy_ratio": 1.1617647058823528,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson Nano",
+   "toolchain": "TensorRT",
+   "model": "maze",
+   "precision": "fp16forced",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson Nano",
+   "toolchain": "TensorRT",
+   "model": "sudoku_attn",
+   "precision": "fp16forced",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Jetson Nano",
+   "toolchain": "TensorRT",
+   "model": "sudoku_mlp",
+   "precision": "fp16forced",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Raspberry Pi 4",
+   "toolchain": "ONNX Runtime",
+   "model": "hrm_sudoku",
+   "precision": "int8qdq",
+   "label": "correct",
+   "accuracy_ratio": 1.0681818181818181,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Raspberry Pi 4",
+   "toolchain": "ONNX Runtime",
+   "model": "maze",
+   "precision": "int8qdq",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Raspberry Pi 4",
+   "toolchain": "ONNX Runtime",
+   "model": "sudoku_attn",
+   "precision": "int8qdq",
+   "label": "correct",
+   "accuracy_ratio": 1.0405405405405406,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "Raspberry Pi 4",
+   "toolchain": "ONNX Runtime",
+   "model": "sudoku_mlp",
+   "precision": "int8qdq",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "server CPU",
+   "toolchain": "ONNX Runtime",
+   "model": "sudoku_mlp",
+   "precision": "int8qdq",
+   "label": "broken",
+   "accuracy_ratio": 0.0,
+   "reference": "best board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "server CPU",
+   "toolchain": "ONNX Runtime",
+   "model": "sudoku_attn",
+   "precision": "int8qdq",
+   "label": "correct",
+   "accuracy_ratio": 1.012987012987013,
+   "reference": "best board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "server CPU",
+   "toolchain": "ONNX Runtime",
+   "model": "hrm_sudoku",
+   "precision": "int8qdq",
+   "label": "correct",
+   "accuracy_ratio": 1.1136363636363635,
+   "reference": "best board fp32",
+   "signals": {}
+  },
+  {
+   "set": "census_only",
+   "device": "server CPU",
+   "toolchain": "ONNX Runtime",
+   "model": "maze",
+   "precision": "int8qdq",
+   "label": "correct",
+   "accuracy_ratio": 1.0,
+   "reference": "best board fp32",
+   "signals": {}
+  }
+ ]
+}
