@@ -1,4 +1,4 @@
-"""The device run on Qualcomm AI Hub: compile a build, run 2 iterations on a device, keep states."""
+"""The device run on Qualcomm AI Hub: compile a build, run iterations on a device, keep states."""
 
 from __future__ import annotations
 
@@ -21,8 +21,10 @@ logger = logging.getLogger(__name__)
 SCHEMA = 1
 # The value of AI Hub's --target_runtime for each toolchain.
 TOOLCHAINS = {"qnn": "qnn_dlc", "tflite": "tflite"}
-# The check reads the hidden state after iteration 2.
+# The check reads the hidden state after iteration 2, so a device run has at least 2 iterations.
 ITERATIONS = 2
+# The arrays of the states file that are not states; a state cannot have one of these names.
+RESERVED = {"iteration_1", "iteration_2", "predictions", "halt", "toolchain", "toolchain_version"}
 
 
 @dataclass(frozen=True)
@@ -66,11 +68,12 @@ def device_run(
     out: str | Path,
     toolchain: str = "qnn",
     compile_job: str | None = None,
+    iterations: int = ITERATIONS,
 ) -> DeviceRun:
-    """Compile ``build`` on AI Hub, run 2 iterations on ``device``, and write the states.
+    """Compile ``build`` on AI Hub, run ``iterations`` iterations on ``device``, write the states.
 
     Each iteration is one inference job on all the inputs. The host gives the hidden state that
-    the device returned after iteration 1 to the job of iteration 2. The job ids go to
+    the device returned after an iteration to the job of the next iteration. The job ids go to
     ``<out stem>.jobs.json`` when each job starts, so a second call with the same arguments
     uses the jobs that finished and starts only the others. A job that failed starts again.
 
@@ -90,13 +93,19 @@ def device_run(
         One array for each task input, with the N inputs on axis 0.
     out : str | Path
         The .npz file to write: ``iteration_1`` and ``iteration_2``, the check state with N on
-        axis 0 and no batch axis, and ``predictions`` of shape (2, N, ...) when the build gives
-        ``logits``.
+        axis 0 and no batch axis; one array for each state of the spec, by its name, with the
+        state after the last iteration (N on axis 0, then the shape that the graph takes), which
+        ``firstlight repair`` continues from; and ``predictions`` of shape (iterations, N, ...)
+        when the build gives ``logits``; ``halt`` of shape (iterations, N) when the spec has a
+        halting output.
     toolchain : str
         A key of ``TOOLCHAINS``.
     compile_job : str | None
         The id of a finished compile job to use in place of a compile of ``build``. Then
         ``build`` gives only the names and the order of the outputs.
+    iterations : int
+        The number of iterations on the device, at least 2. The jobs of the first iterations of
+        an earlier run with the same job file are used again.
 
     Returns
     -------
@@ -108,7 +117,8 @@ def device_run(
     ImportError
         If ``qai_hub`` is not installed.
     ValueError
-        If the toolchain is unknown, the inputs do not fit the spec, the job file holds jobs of
+        If the toolchain is unknown, ``iterations`` is less than 2, the inputs do not fit the
+        spec, the job file holds jobs of
         other arguments, or the device gives outputs or dtypes that the build does not have.
     RuntimeError
         If an AI Hub job fails.
@@ -121,11 +131,19 @@ def device_run(
         ) from error
     if toolchain not in TOOLCHAINS:
         raise ValueError(f"The toolchain {toolchain!r} is not one of {sorted(TOOLCHAINS)}.")
+    if iterations < ITERATIONS:
+        raise ValueError(
+            f"The device run needs at least {ITERATIONS} iterations, not {iterations}."
+        )
     import onnx
 
     build, out = Path(build), Path(out)
     spec = dataclasses.replace(spec, graph=build)
     spec.validate()
+    if clash := set(spec.states) & RESERVED:
+        raise ValueError(
+            f"The states {sorted(clash)} have the names of other arrays of the states file."
+        )
     if missing := set(spec.inputs) - set(inputs):
         raise ValueError(f"The inputs miss the task inputs {sorted(missing)}.")
     counts = {k: len(inputs[k]) for k in spec.inputs}
@@ -183,8 +201,8 @@ def device_run(
     shapes = compiled.get_target_shapes()
     model = compiled.get_target_model()
     in_specs, out_specs = _tensor_specs(model.input_spec), _tensor_specs(model.output_spec)
-    kept, answers, ms = [], [], []
-    for it in range(1, ITERATIONS + 1):
+    kept, answers, halts, ms = [], [], [], []
+    for it in range(1, iterations + 1):
         ordered = {}
         for name, (_, dtype) in shapes.items():
             if name not in feed:
@@ -227,21 +245,27 @@ def device_run(
             for k, name in enumerate(names)
         }
         state = {s: [x.astype(np.float32) for x in given[f"{s}_out"]] for s in spec.states}
-        kept.append(np.stack([x[0] for x in state[spec.check_state]]))
+        if it <= ITERATIONS:
+            kept.append(np.stack([x[0] for x in state[spec.check_state]]))
         if "logits" in given:
             answers.append(np.stack([_answer(x, spec.classes_axis) for x in given["logits"]]))
+        if spec.halt and spec.halt in given:
+            halts.append(np.array([float(x.reshape(-1)[0]) for x in given[spec.halt]]))
         profile = job.download_profile()
         ms.append(profile["execution_summary"]["estimated_inference_time"] / 1000)
         feed.update(state)
     arrays = {"iteration_1": kept[0], "iteration_2": kept[1]}
+    arrays.update({s: np.stack(feed[s]) for s in spec.states})
     if answers:
         arrays["predictions"] = np.stack(answers)
+    if halts:
+        arrays["halt"] = np.stack(halts)
     arrays["toolchain"] = np.array(toolchain)
     if record["toolchain_version"] is not None:
         arrays["toolchain_version"] = np.array(record["toolchain_version"])
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez(out, **arrays)
-    ids = tuple(record[k] for k in ("compile", *(f"iteration_{i + 1}" for i in range(ITERATIONS))))
+    ids = tuple(record[k] for k in ("compile", *(f"iteration_{i + 1}" for i in range(iterations))))
     return DeviceRun(
         states=out,
         jobs=path,

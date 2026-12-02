@@ -8,3 +8,4 @@ examples/hrm_maze_s25/step.onnx
 /maze/
 examples/hrm_maze_s25/device/*.npz
 docs/_build/
+plan/experiments/s25_maze_repair_work/

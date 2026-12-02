@@ -114,16 +114,116 @@ def host_run(
         halt.append(h)
         states.append(kept)
     pred = np.array(predictions).swapaxes(0, 1) if logits else None
-    accuracy = None
-    if answers is not None:
-        hits = (pred == answers[None]) | (answers[None] < 0)
-        accuracy = hits.reshape(spec.limit, n, -1).all(-1).mean(1)
+    accuracy = None if answers is None else _accuracy(pred, answers)
     return Reference(
         predictions=pred,
         accuracy=accuracy,
         halt=np.array(halt).T if spec.halt else None,
         states=np.array(states).swapaxes(0, 1),
     )
+
+
+@dataclass(frozen=True)
+class Repair:
+    """The answers of a repair: fp32 iterations that continue a build's run.
+
+    Parameters
+    ----------
+    predictions : np.ndarray
+        The answer after each fp32 iteration, shape (iterations, N, ...).
+    accuracy : np.ndarray | None
+        The fraction of inputs answered correctly after each fp32 iteration, shape
+        (iterations,), or None with no answers. It is scored as in ``host_run``.
+    """
+
+    predictions: np.ndarray
+    accuracy: np.ndarray | None
+
+
+def repair(
+    spec: Spec,
+    states: dict[str, np.ndarray],
+    inputs: dict[str, np.ndarray],
+    iterations: int,
+    answers: np.ndarray | None = None,
+    threads: int = 0,
+) -> Repair:
+    """Continue a build's run with ``iterations`` fp32 iterations of the graph of ``spec``.
+
+    The fp32 iterations start from the state that the build gave after its last iteration, for
+    example the state arrays of a ``firstlight device`` states file, and run in ONNX Runtime on
+    the host, one input at a time.
+
+    Parameters
+    ----------
+    spec : Spec
+        The looped model. Its graph is the fp32 graph.
+    states : dict[str, np.ndarray]
+        One array for each state of the spec, with the N inputs on axis 0. Each item along axis
+        0 has the shape that the graph takes.
+    inputs : dict[str, np.ndarray]
+        One array for each task input, with the N inputs on axis 0.
+    iterations : int
+        The number of fp32 iterations, at least 1.
+    answers : np.ndarray | None
+        The correct answer of each input, shape (N, ...), or None.
+    threads : int
+        The number of ONNX Runtime threads; 0 lets ONNX Runtime choose.
+
+    Returns
+    -------
+    Repair
+        The answer and the accuracy after each fp32 iteration.
+
+    Raises
+    ------
+    ValueError
+        If a state or a task input is missing, the counts differ, ``iterations`` is less than 1,
+        or the graph gives no ``logits``.
+    """
+    import onnxruntime as ort
+
+    spec.validate()
+    if iterations < 1:
+        raise ValueError(f"The repair needs at least 1 fp32 iteration, not {iterations}.")
+    if missing := (set(spec.states) - set(states)) | (set(spec.inputs) - set(inputs)):
+        raise ValueError(f"The repair misses the states or task inputs {sorted(missing)}.")
+    counts = {
+        k: len(v) for k, v in {**states, **inputs}.items() if k in (*spec.states, *spec.inputs)
+    }
+    if answers is not None:
+        counts["answers"] = len(answers)
+    if len(set(counts.values())) != 1:
+        raise ValueError(f"The states, inputs and answers have different counts: {counts}.")
+    n = next(iter(counts.values()))
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = threads
+    session = ort.InferenceSession(str(spec.graph), options, providers=["CPUExecutionProvider"])
+    if "logits" not in {o.name for o in session.get_outputs()}:
+        raise ValueError("The graph gives no output 'logits'; the repair gives answers from it.")
+    names = [f"{s}_out" for s in spec.states] + ["logits"]
+    predictions = []
+    for i in range(n):
+        feed = {k: inputs[k][i] for k in spec.inputs}
+        state = {s: states[s][i].astype(np.float32) for s in spec.states}
+        p = []
+        for _ in range(iterations):
+            out = dict(zip(names, session.run(names, {**state, **feed})))
+            state = {s: out[f"{s}_out"] for s in spec.states}
+            p.append(_answer(out["logits"], spec.classes_axis))
+        predictions.append(p)
+    pred = np.array(predictions).swapaxes(0, 1)
+    return Repair(pred, None if answers is None else _accuracy(pred, answers))
+
+
+def _accuracy(pred: np.ndarray, answers: np.ndarray) -> np.ndarray:
+    """Return the fraction of inputs with every scored position correct, for each iteration.
+
+    ``pred`` has the shape (iterations, N, ...). A position whose correct answer is negative is
+    not scored.
+    """
+    hits = (pred == answers[None]) | (answers[None] < 0)
+    return hits.reshape(len(pred), len(answers), -1).all(-1).mean(1)
 
 
 def _answer(logits: np.ndarray, classes_axis: int) -> np.ndarray:

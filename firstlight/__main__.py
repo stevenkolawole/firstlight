@@ -100,12 +100,20 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
     device = commands.add_parser(
         "device",
         help="Run a build on a device through Qualcomm AI Hub and write its states.",
-        description="Compile BUILD for the device on Qualcomm AI Hub. Run 2 iterations on the "
-        "device. Write the file that check --states reads, and give the time of each iteration. "
+        description="Compile BUILD for the device on Qualcomm AI Hub. Run 2 iterations (or "
+        "--iterations) on the device. Write the file that check --states reads, and give the "
+        "time of each iteration. "
         "The job ids go to OUT.jobs.json. If the command stops, run it again: it uses the jobs "
         "that finished. To use a different AI Hub account file, set QAIHUB_CLIENT_INI.",
     )
-    for cmd in (check, calibrate, device):
+    repair = commands.add_parser(
+        "repair",
+        help="Continue a device run with fp32 iterations and give the accuracy.",
+        description="Read the state after the last iteration of a device run from --states. Run "
+        "K more iterations of the graph of SPEC in fp32 under ONNX Runtime from that state. Give "
+        "the accuracy after each of them with --answers, and write the answers with -o.",
+    )
+    for cmd in (check, calibrate, device, repair):
         cmd.add_argument("spec", help="The spec file of the looped model.")
         cmd.add_argument(
             "-i",
@@ -124,6 +132,13 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         choices=["qnn", "tflite"],
         default="qnn",
         help="The toolchain that compiles the build (default: qnn).",
+    )
+    device.add_argument(
+        "--iterations",
+        type=int,
+        default=2,
+        help="The number of iterations on the device, at least 2 (default: 2). Run the build "
+        "to its limit before firstlight repair.",
     )
     device.add_argument(
         "--compile-job",
@@ -160,11 +175,22 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
             "Also run to the limit of the spec and give the accuracy. calibrate then uses only "
             "the builds that are correct by their accuracy.",
         )
+    repair.add_argument(
+        "--states", required=True, help="The states file that firstlight device wrote."
+    )
+    repair.add_argument(
+        "-k", "--iterations", type=int, required=True, help="The number of fp32 iterations."
+    )
+    repair.add_argument(
+        "--answers", help="An .npz file with one array: the correct answer of each input."
+    )
+    repair.add_argument("-o", "--output", help="An .npz file to write the answers to.")
     return parser, {
         "check": check,
         "calibrate": calibrate,
         "replay": commands.choices["replay"],
         "device": device,
+        "repair": repair,
     }
 
 
@@ -191,7 +217,8 @@ def _read_states(
     """Return the states of a build from a file, in the shape of the reference's (2, N, ...).
 
     Also return the build's answers after iterations 1 and 2 from the optional array
-    ``predictions``, in the shape of the reference's first two, or None when the file has none.
+    ``predictions`` (its first two rows), in the shape of the reference's first two, or None when
+    the file has none.
     """
     with np.load(path) as z:
         out = []
@@ -208,12 +235,14 @@ def _read_states(
             raise ValueError(
                 f"{path} has the array 'predictions', but the graph gives no output 'logits'."
             )
-        if z["predictions"].shape != answers[:2].shape:
+        given = z["predictions"]
+        # A device run of more than 2 iterations gives the answers after each of them.
+        if given.ndim < 1 or given.shape[0] < 2 or given.shape[1:] != answers.shape[1:]:
             raise ValueError(
-                f"The array 'predictions' in {path} has the shape {z['predictions'].shape}, but "
-                f"the reference's answers after iterations 1 and 2 have {answers[:2].shape}."
+                f"The array 'predictions' in {path} has the shape {given.shape}, but the "
+                f"reference's answers after iterations 1 and 2 have {answers[:2].shape}."
             )
-        return np.array(out), z["predictions"]
+        return np.array(out), given[:2]
 
 
 def _scores(states: np.ndarray, reference: np.ndarray) -> tuple[float, str]:
@@ -280,6 +309,7 @@ def _device(args: argparse.Namespace) -> int:
             args.output,
             args.toolchain,
             compile_job=args.compile_job,
+            iterations=args.iterations,
         )
     except Exception as error:
         print(f"error: {error}", file=sys.stderr)
@@ -292,6 +322,48 @@ def _device(args: argparse.Namespace) -> int:
     print(f"wrote {run.states} and {run.jobs}")
     flag = "" if spec.thresholds else " -t T"
     print(f"check with: firstlight check {args.spec} -i {args.inputs} --states {run.states}{flag}")
+    return 0
+
+
+def _repair(args: argparse.Namespace) -> int:
+    """Continue the device run with fp32 iterations, print the accuracy, return the exit code."""
+    import onnxruntime
+
+    from . import Spec, repair
+
+    onnxruntime.set_default_logger_severity(3)
+    try:
+        spec = Spec.load(args.spec)
+        with np.load(args.inputs) as z:
+            inputs = {k: z[k] for k in z.files}
+        with np.load(args.states) as z:
+            if missing := set(spec.states) - set(z.files):
+                raise ValueError(
+                    f"{args.states} has no state {sorted(missing)}. Write it with "
+                    "firstlight device, which keeps the state after the last iteration."
+                )
+            states = {s: z[s] for s in spec.states}
+            given = z["predictions"] if "predictions" in z.files else None
+        answers = None
+        if args.answers:
+            with np.load(args.answers) as z:
+                answers = z[z.files[0]]
+        result = repair(spec, states, inputs, args.iterations, answers)
+    except Exception as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    n = len(result.predictions[0])
+    if answers is not None:
+        if given is not None:
+            from .host import _accuracy
+
+            solved = round(_accuracy(given[-1:], answers)[0] * n)
+            print(f"device, {len(given)} iterations: {solved} of {n} correct")
+        for k, acc in enumerate(result.accuracy, start=1):
+            print(f"fp32 iteration {k}: {round(acc * n)} of {n} correct")
+    if args.output:
+        np.savez(args.output, predictions=result.predictions)
+        print(f"wrote {args.output}")
     return 0
 
 
@@ -324,6 +396,10 @@ def main(argv: list[str] | None = None) -> int:
         args.inputs = str(Path(args.spec).parent / "inputs.npz")
     if name == "device":
         return _device(args)
+    if name == "repair":
+        if not (args.answers or args.output):
+            cmd.error("give --answers, -o, or both")
+        return _repair(args)
     answer_file = getattr(args, "answers", None)
     if name == "check" and (args.build is None) == (args.states is None):
         cmd.error("give one BUILD or --states, not both")
