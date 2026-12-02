@@ -2,7 +2,7 @@
 
 Each fenced block in README.md and docs/*.md is a command when its first word is `firstlight` or
 `cp`, with an optional `.venv/bin/` prefix. A block is left out when it needs a device, the network,
-an account, or a value that the reader fills in (see SKIP). The commands of one page run in order, in
+an account, or a value that the reader fills in (see SKIP). One page's commands run in order, in
 a copy of the repository, so a `cp -r` step feeds the steps after it. A command that follows
 "exit code 1" text must exit with 1; every other command must exit with 0. The first line of the
 output block after a command must match the first line of its output.
