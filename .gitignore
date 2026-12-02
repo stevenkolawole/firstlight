@@ -7,3 +7,4 @@ build/
 examples/hrm_maze_s25/step.onnx
 /maze/
 examples/hrm_maze_s25/device/*.npz
+docs/_build/
