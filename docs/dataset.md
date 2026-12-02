@@ -25,16 +25,17 @@ held-out builds below it (flagged). This is the rule of the paper's check table.
 
 ```
 firstlight bench firstlight.bench:hidden_state_2
-firstlight bench my_detector.py:score
 ```
 
-The first command prints:
+It prints:
 
 ```
 set     threshold  broken missed  correct flagged
 phones  0.8207     0 of 47        0 of 24
 a100    0.8557     0 of 16        0 of 28
 ```
+
+To score your own detector, give its file and function, for example `firstlight bench my_detector.py:score`.
 
 A detector that reads a signal that a set does not record raises `KeyError`, and that set prints `-`. A detector
 sees no label, accuracy or device name, so it cannot read the answer from the record.
