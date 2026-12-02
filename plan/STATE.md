@@ -207,6 +207,9 @@ the source text. They are simulations; none speaks for the person.
 - Correction (2026-12-01): the live S25 Maze build w8a8rope16 (jp1nk97kg) is in the first phone set, not the held-out
   set, so "a held-out phone build's verdict reproduces live" is open again. The held-out S25 Maze build that output
   agreement misses is w8a8_t (cosine 0.7677, agreement 0.8865), a different build.
+- Closed (2026-12-02): w8a8_t ran live on the Galaxy S25 from its recorded acct3 compile jgdyo9vlg (QAIRT 2.45):
+  cosine 0.7677 and agreement 0.8865 on 50 mazes, the same as the record; `firstlight check` with no -t failed it at
+  the QAIRT 2.45.0 default 0.8207 (branch heldout-live, plan/progress.yaml).
 - Resolved (Steven, 2026-11-29): the paper's phone output-agreement baseline mixed agreement and disagreement. The check
   table, its script and the sentence in silent_faults.tex are corrected (EdgeTTC_MLSys 0ee45d9: 5 of 47 at iteration 2;
   26 of 47 and 4 correct flagged at iteration 1), and so are the target and the README (ed6b516).
