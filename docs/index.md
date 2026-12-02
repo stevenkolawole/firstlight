@@ -19,8 +19,8 @@ The command needs no device, no network and no GPU.
 
 ## Links
 
-- Write-up: <https://arxiv.org/abs/2611.39471>
-- Tilted Bowl: <https://arxiv.org/abs/2609.39277>
+- Write-up: [Intelligence per Iteration: Auditing the Cost of Looped Models on Edge Devices](https://arxiv.org/abs/2611.39471)
+- Companion work: [A Tilted Bowl Is Not a Slippery Slope: Compressing Looped Models](https://arxiv.org/abs/2609.39277)
 
 ```{toctree}
 :maxdepth: 1
