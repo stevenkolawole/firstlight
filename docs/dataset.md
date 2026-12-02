@@ -100,7 +100,8 @@ is under the Apache License 2.0 ([LICENSE](../LICENSE)). The README gives the li
 
 The hidden states after iterations 1 and 2 of the phone and GPU builds are in the private Hugging Face dataset
 `firstlight-raw`, in fp16, and are not released. A group that needs them for a detector that reads hidden states
-can ask the authors of the paper. The address for such a request is not yet decided (it waits on Steven).
+can ask for them by opening an issue on the
+[FirstLight repository](https://github.com/stevenkolawole/firstlight/issues), so the request and its answer stay public.
 
 The way to add a device below is proposed, not decided. A group runs the paper's models on the device with `firstlight device` or its own toolchain,
 does the check against the host run, measures the accuracy of each build at its last iteration, and sends one row
