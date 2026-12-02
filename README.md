@@ -5,11 +5,13 @@ DeepThinking) can run without an error and answer nothing correctly. 94 of our 2
 and ONNX Runtime. Every iteration repeats the same operations on the state it is handed, so a faulty operation errs
 at every iteration, and a broken build leaves the fp32 model's path within two iterations. FirstLight measures that
 departure with one number, the cosine between the build's hidden state and the fp32 model's after two iterations
-on the device. A toolchain's threshold is set once per model and toolchain, from builds whose accuracy is known; after
-that, the check needs no labels for a new build. With one threshold per toolchain, the check caught all 63 broken
-held-out builds (47 on phones, 16 on an A100) and flagged none of the 52 correct ones, on models, precisions and
-devices the thresholds never saw. Output agreement, with a threshold set the same way, missed 13 of the 63, and host
-simulation of the quantized graph passed 30 of 46 broken phone builds.
+on the device. Each toolchain gets one threshold, set once from builds of known accuracy; after that, the check
+needs no labels for a new build. The paper's thresholds carried to new models, precisions and devices: on 72
+held-out phone builds the QNN threshold caught 47 of 47 broken builds and flagged 0 of 24 correct ones, and on an
+A100 the TensorRT threshold of an L40S caught 16 of 16 and flagged 0 of 28 (63 broken and 52 correct builds in
+all). Output agreement, with a threshold set the same way, missed 13 of the 63, and host simulation of the
+quantized graph passed 30 of 46 broken phone builds. FirstLight ships the paper's thresholds as defaults for QNN at
+QAIRT 2.45 and TensorRT 10.13.3.9; for another toolchain version, `firstlight calibrate` sets them once.
 
 The check costs two iterations and no labels for the build, ~2 s on a laptop CPU for the 10-maze DeepThinking
 example. A run to the iteration limit, scored against correct answers, takes 24× the iterations for 48-iteration
@@ -138,11 +140,14 @@ does not set the threshold.
 
 ### The thresholds
 
+QNN at QAIRT 2.45 and TensorRT 10.13.3.9 have default thresholds (see the check below). For another toolchain
+version, set the thresholds with these steps.
+
 <!-- ste: procedural -->
 1. Make 10 or more builds of your model with your toolchain, at different precisions and with different
    quantizers.
 2. Give the builds and the correct answers of the inputs to `firstlight calibrate`. You do this step once for each
-   model and toolchain. After it, the check needs no labels for a new build:
+   toolchain version. After it, the check needs no labels for a new build:
 
    ```
    firstlight calibrate SPEC -i INPUTS BUILD [BUILD ...] --answers ANSWERS.npz
@@ -166,13 +171,15 @@ does not set the threshold.
 ### The check
 
 <!-- ste: descriptive -->
-`firstlight check` needs a threshold. It uses `-t` if you give it, and the `thresholds` of the spec if not. With
-`-t`, it uses no threshold of the spec: the agreement threshold then comes only from `--agreement`. With the
-thresholds of the spec, the last line of `check` gives the builds that set them.
-Without both, it stops with exit code 2 and gives the `calibrate` command that sets the threshold. FirstLight has
-no default threshold for your model. A build fails the check when its cosine is below the threshold. It also
-fails when its output agreement is below the agreement threshold: `--agreement A`, or the one in the spec when
-both runs give answers. Without `-i`, `check`, `calibrate` and `device` read `inputs.npz` next to the spec.
+`firstlight check` takes its thresholds from `-t`, then from the `thresholds` that `calibrate` wrote into the spec,
+then from the default of the toolchain version recorded with the `--states` file. The defaults are the paper's:
+cosine 0.8207 and output agreement 0.7998 for QNN at QAIRT 2.45.0, set on 65 correct phone builds, and cosine
+0.8557 and output agreement 0.3850 for TensorRT 10.13.3.9, set on 29 correct L40S builds. The release must match:
+QAIRT 2.51 has no default. With `-t`, the agreement threshold comes only from `--agreement`. The last line of
+`check` names the source of the thresholds. With no threshold, `check` stops with exit code 2, names the
+toolchain version that it found, and gives the `calibrate` command. A build fails the check when its cosine is
+below the threshold. It also fails when its output agreement is below the agreement threshold, when both runs
+give answers. Without `-i`, `check`, `calibrate` and `device` read `inputs.npz` next to the spec.
 
 The formats of the `--states` and `--answers` files are in [docs/reference.md](docs/reference.md#files).
 

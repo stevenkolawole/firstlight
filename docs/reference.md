@@ -43,8 +43,9 @@ warning: the cosines lie within 0.0000 of each other (less than 0.01). The thres
 ```
 
 The paper's thresholds are 0.8207 for QNN through Qualcomm AI Hub with QAIRT 2.45, set on 65 correct phone builds,
-and 0.8557 for TensorRT 10.13.3.9, set on 29 correct L40S builds. They were set on the paper's builds and toolchain
-versions, and they are not thresholds for another model.
+and 0.8557 for TensorRT 10.13.3.9, set on 29 correct L40S builds. They are FirstLight's defaults for these two toolchain
+versions (`firstlight.DEFAULTS`), with the output agreement thresholds 0.7998 for QNN and 0.3850 for TensorRT: the
+lowest output agreement of the same correct builds.
 
 ## Files
 
@@ -54,7 +55,9 @@ To check states from a device, give `--states FILE.npz` in place of BUILD. The f
 axis. For the DeepThinking example, each array has the shape (10, 128, 72, 72). With `--states`, FirstLight does
 not run the build. `calibrate` also takes `--states` with one file for each build. To get the output agreement
 of states from a device, also put the array `predictions` in the file: the answers of the build after iterations
-1 and 2, with the shape (2, N, ...) of the answers of the reference.
+1 and 2, with the shape (2, N, ...) of the answers of the reference. For a default threshold, also put the
+string arrays `toolchain` (`qnn` or `tensorrt`) and `toolchain_version` in the file. `firstlight device` writes
+them, and `check` also reads them from the file `<name>.jobs.json` beside the states.
 
 With `--answers FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
 The file holds one array: the correct answer of each input, with the inputs on axis 0. For a model that gives one

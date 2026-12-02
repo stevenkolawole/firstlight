@@ -184,8 +184,12 @@ the source text. They are simulations; none speaks for the person.
   detector; the check placed inside the cost idea, pricing and repair named as outside this release; cut "The arXiv link
   follows."). No default threshold was kept at first, but that rested on my wrong statement that carrying the paper's
   thresholds to a new model was unmeasured; silent_faults.tex lines 47-48 measure it (a fourth model, three new
-  precisions, new devices; no miss, no false alarm). Reopened for Steven: defaults per toolchain version (recommended:
-  QNN 0.8207 at QAIRT 2.45, TensorRT 0.8557 at 10.13.3.9) or no default. Branch readme-pitch waits on it.
+  precisions, new devices; no miss, no false alarm). Closed (Steven, 2026-12-02): defaults per toolchain version,
+  exact version match. `firstlight.DEFAULTS`: QNN at QAIRT 2.45.0 (cosine 0.8207, agreement 0.7998, 65 correct
+  first-set phone builds) and TensorRT 10.13.3.9 (cosine 0.8557, agreement 0.3850, the lowest `agree_loop2` of
+  the 29 correct L40S builds), unrounded. `check` takes -t, then the spec's thresholds, then the default of the
+  toolchain and release recorded with the --states file (a QAIRT build stamp after the release is allowed), and
+  otherwise exits 2 with the calibrate command. readme-pitch merged with it.
 - Device backend persona reviews (2026-12-01): both NOT YET. Shared fixes are in progress on branch device-review.
   Steven's call: the S25 Maze demo cannot run for an outsider while the HRM graph is private (its checkpoint states no
   license). Options: ask Sapient and publish; or ship a broken build of a model whose license allows release.

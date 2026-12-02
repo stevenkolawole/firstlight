@@ -169,9 +169,10 @@ the tiny run and of a TFLite run at 0.044 ms and 0.046 ms for each iteration.
 
 ## Limits
 
-- 0.8207 and 0.7998 were set on the paper's phone builds, compiled with QAIRT 2.45. They apply to `jp1nk97kg`,
-  which is QAIRT 2.45. A build that AI Hub compiles today uses its default QAIRT (2.51 on 2026-12-01), which the
-  job file records, so set its thresholds with `calibrate`.
+- 0.8207 and 0.7998 were set on the paper's phone builds, compiled with QAIRT 2.45, and are the default thresholds
+  of `check` for QAIRT 2.45.0. They apply to `jp1nk97kg`, which is QAIRT 2.45. A build that AI Hub compiles today
+  uses its default QAIRT (2.51 on 2026-12-01), which the job file records and which has no default, so set its
+  thresholds with `calibrate`.
 - TFLite has no threshold, and AI Hub gives no toolchain version for a TFLite compile job. To check a TFLite build,
   give the states of TFLite builds that you know are correct to `firstlight calibrate SPEC --states FILE ...`.
   Then do the check with the thresholds that it sets.
