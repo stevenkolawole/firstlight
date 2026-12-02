@@ -68,9 +68,9 @@ parts:
   - name: "pricing (budget accuracy, NVML energy)"
     weight: 6
     subparts:
-      - {kind: task, what: "accuracy within a latency budget read from the host curve", done: false, evidence: ""}
+      - {kind: task, what: "accuracy within a latency budget read from the host curve", done: true, evidence: "tests/test_price.py, firstlight/data/pricing.json"}
       - {kind: number, what: "l40s_iteration_energy (119 mJ) through the GPU gate", done: false, evidence: ""}
-      - {kind: number, what: "cost_rule_error replays (median at most 8%)", done: false, evidence: ""}
+      - {kind: number, what: "cost_rule_error replays (median at most 8%)", done: true, evidence: "tests/test_price.py, firstlight/data/pricing.json"}
   - name: Jetson energy (AGX Xavier)
     weight: 5
     subparts:

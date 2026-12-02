@@ -36,8 +36,8 @@ state after iteration 1 separates most broken builds from correct ones but misse
 ## Where the check fits
 
 FirstLight comes from the paper *Intelligence per Iteration*, which uses one iteration as the unit of cost,
-accuracy within a latency budget, and correctness. This release ships the check and the time of an iteration on a
-phone (`firstlight device` prints it); pricing a run and repairing a broken build are not released yet.
+accuracy within a latency budget, and correctness. This release ships the check, the time of an iteration on a
+phone (`firstlight device` prints it) and the paper's pricing (`firstlight replay pricing`); repair is not released yet.
 
 ## First run: a broken phone build that output agreement passes
 

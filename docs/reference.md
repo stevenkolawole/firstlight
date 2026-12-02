@@ -9,6 +9,23 @@ builds of an L40S. The numbers are those of the paper (its check table and its s
 `firstlight replay` prints the check table of the README from the paper's records, which ship with the
 package, and `tests/test_check.py` and `tests/test_replay.py` replay the thresholds and the misses.
 
+`firstlight replay pricing` reads `firstlight/data/pricing.json`. It predicts the energy per correct answer of
+211 recorded runs from the energy of one iteration, as n e / acc(n), and gives the median error on each device.
+It also gives the range of measured energy divided by the FLOP estimate, and the Sudoku-MLP accuracy within
+100 ms and 1 s on 36 devices. `tests/test_price.py` compares these numbers with the paper.
+
+To read the accuracy within a budget for your model, give the host accuracy after each iteration (the
+`accuracy` of `host_run`) and the measured time of one iteration:
+
+```python
+from firstlight.price import within_budget
+
+iterations, accuracy = within_budget(curve, ms_per_iteration=26.0, budget_ms=1000.0)
+```
+
+The device runs as many iterations as fit in the budget, at most the last iteration of the curve. A correct
+build then has the host's accuracy after that many iterations.
+
 ## Calibrate
 
 <!-- ste: descriptive -->
