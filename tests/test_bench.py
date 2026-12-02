@@ -109,6 +109,12 @@ def test_the_census_signals_equal_the_records_that_replay_reads():
     )
 
 
+def test_each_label_follows_from_the_accuracy_ratio():
+    for r in census():
+        q = r["accuracy_ratio"]
+        assert r["label"] == ("correct" if q >= 0.95 else "broken" if q < 0.5 else "degraded"), r
+
+
 def test_the_signals_hold_no_field_that_gives_the_label():
     allowed = {
         "cosine_1",

@@ -11,8 +11,8 @@ This card describes the benchmark records that ship with FirstLight and how to s
   of the paper's check table.
 - The records hold scores, not hidden states. The hidden states stay in a private dataset; a group can ask for them
   or add a device as described below.
-- The A100 set has three gaps: 12 of its builds have no hidden states, and it does not record output agreement
-  after iteration 1 or the DiFR distance.
+- The A100 set has gaps: 12 of its builds have no hidden states, it does not record output agreement after
+  iteration 1 or the DiFR distance, and one of its builds has no label.
 - The records ship under the Apache License 2.0 of the repository. The licence of a separate Hugging Face release
   waits on Steven.
 
@@ -92,7 +92,7 @@ It writes no hidden state, no path on a research machine and no account name.
 ## Licence
 
 The records ship inside the FirstLight package, under the Apache License 2.0 of the repository ([LICENSE](../LICENSE)).
-The models behind them keep their own licences, which the README lists. The licence of a separate release of the
+The README gives the licences of the two example models. The licence of a separate release of the
 benchmark on Hugging Face is not decided; it waits on Steven.
 
 ## Hidden states, and how to get or add them
@@ -101,7 +101,7 @@ The hidden states after iterations 1 and 2 of the phone and GPU builds are in th
 `firstlight-raw`, in fp16, and are not released. A group that needs them for a detector that reads hidden states
 can ask the authors of the paper. The address for such a request is not yet decided (it waits on Steven).
 
-A group can add a device. It runs the paper's models on the device with `firstlight device` or its own toolchain,
+The way to add a device below is proposed, not decided. A group runs the paper's models on the device with `firstlight device` or its own toolchain,
 does the check against the host run, measures the accuracy of each build at its last iteration, and sends one row
 for each build in the schema above, with the hidden states after iterations 1 and 2 if it can share them. The way
 to send such rows is not yet decided either.
@@ -110,10 +110,10 @@ to send such rows is not yet decided either.
 
 | What is missing | Builds | Effect |
 |---|---|---|
-| Hidden states | 12 A100 builds of the older TensorRT script: HRM, Maze, Sudoku-attn and Sudoku-MLP at fp16, int8mm and int8proj | The script wrote the states of both GPUs to the same path, and the L40S run overwrote the A100's. The cosines in the records were computed during the run and stay valid; recomputed from the surviving files they match the record only to 5e-3. A detector that reads hidden states cannot be scored on these 12 builds. |
+| Hidden states | 12 A100 builds of the older TensorRT script: HRM, Maze, Sudoku-attn and Sudoku-MLP at fp16, int8mm and int8proj | The script wrote the states of both GPUs to the same path, and the L40S run overwrote the A100's. Recomputed from the surviving files, their cosines match the records only to 5e-3; the records' cosines date from the run itself (inferred: the overwrite came later). A detector that reads hidden states cannot be scored on these 12 builds. |
 | Output agreement after iteration 1 | all 50 A100 builds (and the 50 L40S builds) | Not recorded; `output_agreement_1` prints `-` for the A100. |
 | DiFR distance | all 50 A100 builds (and the 50 L40S builds) | Not recorded; `projected_distance_8` prints `-` for the A100. |
-| A label | 1 DeepThinking forced-INT8 build on each GPU | No accuracy is recorded, so the two builds are outside the 280 and outside the sets. |
+| A label | 1 DeepThinking forced-INT8 build on each GPU (2 in all) | No accuracy is recorded, so the two builds are outside the 280 and outside the sets. |
 
 Each gap closes only with a new run on an A100; the records hold nothing more to recover them from.
 
@@ -127,12 +127,14 @@ Each gap closes only with a new run on an A100; the records hold nothing more to
   device family, precision, model and label (checked once on 2026-12-02).
 - Check-table cells: replayed. `tests/test_bench.py::test_bench_reproduces_each_cell_of_the_check_table` asserts
   each cell of `EdgeTTC_MLSys/tables/check.tex` (commit 5013ee1).
-- Signals equal the records that `firstlight replay` reads (`phone_held_out.json`, `gpu_builds.json`,
+- Signals equal the records (replayed) that `firstlight replay` reads (`phone_held_out.json`, `gpu_builds.json`,
   `phone_first_set.json`): `tests/test_bench.py::test_the_census_signals_equal_the_records_that_replay_reads`.
-- The A100 hidden-state gap: the README of `firstlight-raw`, in `scripts/upload_raw.py` ("The A100's states for
+- Each label follows from `accuracy_ratio` by the rule (replayed):
+  `tests/test_bench.py::test_each_label_follows_from_the_accuracy_ratio`.
+- The A100 hidden-state gap (not tested here; stated by the dataset's own README): the README of `firstlight-raw`, in `scripts/upload_raw.py` ("The A100's states for
   these 12 builds do not exist"; cosines recompute to 5e-3). The 12 builds are the `trt_gate` rows of
   `firstlight/data/gpu_builds.json` with `gpu` `a100`.
-- The unlabelled DeepThinking builds: the two rows of `firstlight/data/gpu_builds.json` with build `int8strict`, model
+- The unlabelled DeepThinking builds (replayed from the record): the two rows of `firstlight/data/gpu_builds.json` with build `int8strict`, model
   `dt_maze33`, and no `verdict`.
 - DiFR: cited in the paper as `karvonen2025difr`; its check table calls it "Projected distance, iteration 8". The
   definition of `difr_k8_rel_s8` is in `EdgeTRM/build_check_baselines.py`, lines 125 to 134 (seed 0).
