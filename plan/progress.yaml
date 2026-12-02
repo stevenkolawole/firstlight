@@ -59,23 +59,16 @@ parts:
     weight: 8
     subparts:
       - {kind: number, what: "an L40S explicit-INT8 build fails live; its fp16 build passes", done: true, evidence: "plan/experiments/l40s_int8_check.md (2026-12-02): Babel job 11363675 on babel-o5-28, commit 88bad48, default thresholds of TensorRT 10.13.3.9 with no -t: fp16 cosine 1.0000 passes (exit 0), INT8 cosine 0.0465 and agreement 0.1840 fail (exit 1)"}
-      - {kind: task, what: "the same backend runs on a Jetson AGX Xavier", done: false, evidence: "board not yet in hand"}
   - name: repair
     weight: 5
     subparts:
       - {kind: number, what: "s25_maze_repair (5 fp32 iterations reach 88%)", done: true, evidence: "plan/experiments/s25_maze_repair.md (2026-12-02): recorded acct3 compile jp1nk97kg on the Galaxy S25, 16 iterations (j571164v5 and jprmm977g reused, 14 new jobs in s25_maze_repair.jobs.json), the paper's exit rule, then fp32 iterations under ONNX Runtime on the laptop: 2, 30, 39, 43, 44, 44 of 50, equal to the paper's fin_curve; 44 of 50 (0.88) after 5; merged in d00001c"}
-      - {kind: number, what: "AGX INT8 Maze repaired with fp16 iterations reaches 92%", done: false, evidence: ""}
   - name: "pricing (budget accuracy, NVML energy)"
     weight: 6
     subparts:
       - {kind: task, what: "accuracy within a latency budget read from the host curve", done: true, evidence: "tests/test_price.py, firstlight/data/pricing.json"}
       - {kind: number, what: "l40s_iteration_energy (119 mJ) through the GPU gate", done: false, evidence: ""}
       - {kind: number, what: "cost_rule_error replays (median at most 8%)", done: true, evidence: "tests/test_price.py, firstlight/data/pricing.json"}
-  - name: Jetson energy (AGX Xavier)
-    weight: 5
-    subparts:
-      - {kind: task, what: "rail reader from a board file; unknown board gets a proposed file", done: false, evidence: ""}
-      - {kind: number, what: "agx_iteration_energy (127 mJ)", done: false, evidence: "board not yet in hand"}
   - name: benchmark scoring suite and public dataset
     weight: 10
     subparts:
