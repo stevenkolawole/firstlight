@@ -87,9 +87,9 @@ parts:
   - name: docs site
     weight: 8
     subparts:
-      - {kind: task, what: "Sphinx site builds; every command in it runs", done: false, evidence: ""}
-      - {kind: task, what: "procedural pages pass the STE check", done: false, evidence: ""}
-      - {kind: task, what: "landing page: one result, one command, the preprint and Tilted Bowl", done: false, evidence: ""}
+      - {kind: task, what: "Sphinx site builds; every command in it runs", done: true, evidence: "tests/test_docs.py builds the site and runs the 4 doc commands that need no device, network or GPU"}
+      - {kind: task, what: "procedural pages pass the STE check", done: true, evidence: "tests/test_docs.py runs ste_check.py on the 8 procedural sections"}
+      - {kind: task, what: "landing page: one result, one command, the preprint and Tilted Bowl", done: true, evidence: "docs/index.md (365ed5a)"}
   - name: outsider test and release
     weight: 4
     subparts:
