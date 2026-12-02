@@ -92,7 +92,9 @@ paper's 65 to 77 °C was not reproduced; the paper's card may cool worse (inferr
 The fp32 run shows the same gap: 702.15 mJ per step against the paper's 853.98 (18% lower) at nearly the same time
 per step. Both cards here idled at 31 to 34 W, the paper's at 84.5 to 88.8 W. The remaining explanation is that the
 paper's card, or its node, draws more power at the same clock and work (inferred). A run pinned to the paper's node,
-babel-q5-20, would test it.
+babel-q5-20, would test it. On 2026-12-02 that node (8 L40S cards, features L40S, avx512f, VRAM_48GB) was held whole
+by one job (11340086, all 8 GPUs, 1 day 19 h left), so the pinned run was not submitted. Pinning the node does not
+pin the card: the paper's card was GPU-92c546f2-0257-98c9-1257-c45d68382d26, so a pinned job should print its UUID.
 
 ## GPU gate
 
