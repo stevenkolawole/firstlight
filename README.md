@@ -253,8 +253,8 @@ dataset `firstlight-raw` and are not released.
 The example model and its weights are the DeepThinking maze network of Bansal et al., "End-to-end Algorithm
 Synthesis with Recurrent Networks: Logical Extrapolation Without Overthinking" (NeurIPS 2022): the maze checkpoint
 `training-rusty-Tayla` from [aks2203/deep-thinking](https://github.com/aks2203/deep-thinking), under its MIT licence
-(`examples/deepthinking_maze/LICENSE-deepthinking`). FirstLight is released under the Apache License 2.0
-([LICENSE](LICENSE)).
+(`examples/deepthinking_maze/LICENSE-deepthinking`). FirstLight's code is released under the Apache License 2.0
+([LICENSE](LICENSE)); its benchmark records in `firstlight/data/` are under CC BY 4.0 ([LICENSE-data](LICENSE-data)).
 
 The Galaxy S25 example's graph is an ONNX export of the checkpoint `sapientinc/HRM-checkpoint-maze-30x30-hard` of
 the Hierarchical Reasoning Model by Sapient Intelligence ([sapientinc/HRM](https://github.com/sapientinc/HRM),

@@ -13,8 +13,8 @@ This card describes the benchmark records that ship with FirstLight and how to s
   or add a device as described below.
 - The A100 set has gaps: 12 of its builds have no hidden states, it does not record output agreement after
   iteration 1 or the DiFR distance, and one of its builds has no label.
-- The records ship under the Apache License 2.0 of the repository. The licence of a separate Hugging Face release
-  waits on Steven.
+- The records are licensed under CC BY 4.0, in the package and in any separate release; the code is under the
+  Apache License 2.0.
 
 ## What a detector sees
 
@@ -92,9 +92,9 @@ It writes no hidden state, no path on a research machine and no account name.
 
 ## Licence
 
-The records ship inside the FirstLight package, under the Apache License 2.0 of the repository ([LICENSE](../LICENSE)).
-The README gives the licences of the two example models. The licence of a separate release of the
-benchmark on Hugging Face is not decided; it waits on Steven.
+The records in `firstlight/data/` are licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0, [LICENSE-data](../LICENSE-data)), in the package and in any separate release of the benchmark. The code
+is under the Apache License 2.0 ([LICENSE](../LICENSE)). The README gives the licences of the two example models.
 
 ## Hidden states, and how to get or add them
 
