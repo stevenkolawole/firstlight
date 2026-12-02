@@ -54,8 +54,8 @@ def within_budget(
     -------
     tuple[int, float]
         The iterations that the device runs, at most the curve's last recorded iteration, and the
-        accuracy after the last recorded iteration not above that count. (0, 0.0) when no
-        iteration fits.
+        accuracy after the last recorded iteration not above that count; the accuracy is 0.0
+        when no recorded iteration fits.
     """
     if ms_per_iteration <= 0:
         raise ValueError("The time per iteration must be above 0.")
@@ -63,9 +63,7 @@ def within_budget(
     points = {int(k): float(v) for k, v in points.items()}
     n = min(int(budget_ms // ms_per_iteration), max(points))
     done = [k for k in points if k <= n]
-    if not done:
-        return 0, 0.0
-    return n, points[max(done)]
+    return n, points[max(done)] if done else 0.0
 
 
 @dataclass(frozen=True)

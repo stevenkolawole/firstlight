@@ -57,6 +57,7 @@ def test_within_budget_counts_iterations_that_fit():
     assert within_budget(curve, 150.0, 100.0) == (0, 0.0)
     # A sparse curve gives the accuracy after the last recorded iteration that fits.
     assert within_budget({10: 0.0, 20: 0.3, 30: 0.6}, 4.0, 100.0) == (25, 0.3)
+    assert within_budget({10: 0.0, 20: 0.3}, 20.0, 100.0) == (5, 0.0)
     with pytest.raises(ValueError):
         within_budget(curve, 0.0, 100.0)
 

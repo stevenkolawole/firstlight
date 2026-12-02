@@ -148,15 +148,18 @@ def main(root: str) -> None:
         for r in series["devices"]
     ]
 
+    used = {r["config"] for r in rows}
+    flops = {k: v for k, v in flops.items() if k in used}
     out = {
         "description": (
             "Per-run numbers behind the paper's cost rule (Figure cost_prediction) and budget read "
             "(Figure budget_devices). Paths are relative to the paper's folder (emnlp-26). "
-            "Written by scripts/extract_pricing.py. A step is one call of a board's graph, "
-            "three iterations (HRM: two) as paper_figures.py records; the rule n e / acc "
-            "gives the same energy per "
-            "correct answer in steps or iterations. The 3 Jetson AGX runs that end with "
-            "higher-precision iterations (finish) are left out, as the figure leaves them out."
+            "Written by scripts/extract_pricing.py. Energy runs record steps, calls of the "
+            "board's graph; the rule n e / acc gives the same energy per correct answer in steps "
+            "or iterations. For Sudoku-MLP a step is 3 iterations: its fp16 anchors give 127 mJ "
+            "(Jetson AGX) and 119 mJ (L40S, TensorRT) per iteration, as the paper states. The 3 "
+            "Jetson AGX runs that end with higher-precision iterations (finish) are left out, as "
+            "the figure leaves them out. FLOP inputs are kept only for configurations with runs."
         ),
         "cost": {"anchors": anchors, "runs": rows, "flops": flops},
         "budget": {

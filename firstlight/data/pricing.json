@@ -1,5 +1,5 @@
 {
- "description": "Per-run numbers behind the paper's cost rule (Figure cost_prediction) and budget read (Figure budget_devices). Paths are relative to the paper's folder (emnlp-26). Written by scripts/extract_pricing.py. A step is one call of a board's graph, three iterations (HRM: two) as paper_figures.py records; the rule n e / acc gives the same energy per correct answer in steps or iterations. The 3 Jetson AGX runs that end with higher-precision iterations (finish) are left out, as the figure leaves them out.",
+ "description": "Per-run numbers behind the paper's cost rule (Figure cost_prediction) and budget read (Figure budget_devices). Paths are relative to the paper's folder (emnlp-26). Written by scripts/extract_pricing.py. Energy runs record steps, calls of the board's graph; the rule n e / acc gives the same energy per correct answer in steps or iterations. For Sudoku-MLP a step is 3 iterations: its fp16 anchors give 127 mJ (Jetson AGX) and 119 mJ (L40S, TensorRT) per iteration, as the paper states. The 3 Jetson AGX runs that end with higher-precision iterations (finish) are left out, as the figure leaves them out. FLOP inputs are kept only for configurations with runs.",
  "cost": {
   "anchors": {
    "agx/maxn/hrm_sudoku/fp16/B1/fp16 fixed16": {
@@ -2341,39 +2341,11 @@
     "measured_mJ_per_step": 214.18434657065617,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
-   "agx/maxn/maze/dla0fp16/B1": {
-    "GFLOP_per_step": 238.85,
-    "peak_TFLOPS": 2.5,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 3611.259225808804,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
    "agx/maxn/maze/fp16/B1": {
     "GFLOP_per_step": 238.85,
     "peak_TFLOPS": 11.0,
     "rated_W": 30.0,
     "measured_mJ_per_step": 2911.107220094342,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/15w/maze/fp16/B1": {
-    "GFLOP_per_step": 238.85,
-    "peak_TFLOPS": 11.0,
-    "rated_W": 15.0,
-    "measured_mJ_per_step": 2053.3009194045217,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/30w/maze/fp16/B1": {
-    "GFLOP_per_step": 238.85,
-    "peak_TFLOPS": 11.0,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 2118.6306970970163,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/maxn/sudoku_attn/dla0fp16/B1": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 2.5,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 540.9092310473746,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
    "agx/maxn/sudoku_attn/fp16/B1": {
@@ -2383,60 +2355,11 @@
     "measured_mJ_per_step": 433.9385698472326,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
-   "agx/15w/sudoku_attn/fp16/B1": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 11.0,
-    "rated_W": 15.0,
-    "measured_mJ_per_step": 293.6463403774139,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/30w/sudoku_attn/fp16/B1": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 11.0,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 300.5651650421815,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/maxn/sudoku_attn/fp32/B1": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 1.410048,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 1318.6595283193299,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/maxn/sudoku_mlp/dla0fp16/B1": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 2.5,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 1134.266132577122,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
    "agx/maxn/sudoku_mlp/fp16/B1": {
     "GFLOP_per_step": 25.63,
     "peak_TFLOPS": 11.0,
     "rated_W": 30.0,
     "measured_mJ_per_step": 381.8032131105525,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/15w/sudoku_mlp/fp16/B1": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 11.0,
-    "rated_W": 15.0,
-    "measured_mJ_per_step": 281.2321417407736,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/30w/sudoku_mlp/fp16/B1": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 11.0,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 283.77832927507,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "agx/maxn/sudoku_mlp/fp32/B1": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 1.410048,
-    "rated_W": 30.0,
-    "measured_mJ_per_step": 1197.7321373123996,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
    "l40s/default/hrm_sudoku/eager_fp32/B1": {
@@ -2460,39 +2383,11 @@
     "measured_mJ_per_step": 260.6427584006806,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
-   "l40s/default/hrm_sudoku/trt_fp32/B1": {
-    "GFLOP_per_step": 13.75,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 577.7106762917933,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
    "l40s/default/hrm_sudoku/trt_fp16/B1": {
     "GFLOP_per_step": 13.75,
     "peak_TFLOPS": 362.05,
     "rated_W": 350.0,
     "measured_mJ_per_step": 174.092453145917,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/hrm_sudoku/eager_fp32/B256": {
-    "GFLOP_per_step": 13.75,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 280.2809053308824,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/hrm_sudoku/eager_fp16/B256": {
-    "GFLOP_per_step": 13.75,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 82.67323185847356,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/hrm_sudoku/trt_fp16/B256": {
-    "GFLOP_per_step": 13.75,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 49.07119254178779,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
    "l40s/default/maze/eager_fp32/B1": {
@@ -2516,39 +2411,11 @@
     "measured_mJ_per_step": 1292.6433537263626,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
-   "l40s/default/maze/trt_fp32/B1": {
-    "GFLOP_per_step": 238.85,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 3659.5416039156626,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
    "l40s/default/maze/trt_fp16/B1": {
     "GFLOP_per_step": 238.85,
     "peak_TFLOPS": 362.05,
     "rated_W": 350.0,
     "measured_mJ_per_step": 793.0205507105943,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/maze/eager_fp32/B32": {
-    "GFLOP_per_step": 238.85,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 4084.531640625,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/maze/eager_fp16/B32": {
-    "GFLOP_per_step": 238.85,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 1183.6194365530303,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/maze/trt_fp16/B32": {
-    "GFLOP_per_step": 238.85,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 718.9321469907408,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
    "l40s/default/sudoku_attn/eager_fp32/B1": {
@@ -2572,39 +2439,11 @@
     "measured_mJ_per_step": 426.6047115384615,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
-   "l40s/default/sudoku_attn/trt_fp32/B1": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 838.8853897502154,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
    "l40s/default/sudoku_attn/trt_fp16/B1": {
     "GFLOP_per_step": 28.58,
     "peak_TFLOPS": 362.05,
     "rated_W": 350.0,
     "measured_mJ_per_step": 281.22076691290823,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/sudoku_attn/eager_fp32/B256": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 481.76247336647725,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/sudoku_attn/eager_fp16/B256": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 150.47482299804688,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/sudoku_attn/trt_fp16/B256": {
-    "GFLOP_per_step": 28.58,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 87.55866350446429,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
    "l40s/default/sudoku_mlp/eager_fp32/B1": {
@@ -2628,13 +2467,6 @@
     "measured_mJ_per_step": 434.7996853898097,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
-   "l40s/default/sudoku_mlp/trt_fp32/B1": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 853.9826763858891,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
    "l40s/default/sudoku_mlp/trt_fp16/B1": {
     "GFLOP_per_step": 25.63,
     "peak_TFLOPS": 362.05,
@@ -2642,34 +2474,9 @@
     "measured_mJ_per_step": 357.2636241970021,
     "source": "EdgeTRM/edge/results/energy_law.json (flops)"
    },
-   "l40s/default/sudoku_mlp/eager_fp32/B256": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 91.6,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 553.7058349609375,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/sudoku_mlp/eager_fp16/B256": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 210.9224269701087,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
-   "l40s/default/sudoku_mlp/trt_fp16/B256": {
-    "GFLOP_per_step": 25.63,
-    "peak_TFLOPS": 362.05,
-    "rated_W": 350.0,
-    "measured_mJ_per_step": 146.32620886600378,
-    "source": "EdgeTRM/edge/results/energy_law.json (flops)"
-   },
    "nano/5w/hrm_sudoku": {
     "measured_over_estimate": 3.1,
     "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/5w/hrm_sudoku, rounded)"
-   },
-   "nano/5w/maze": {
-    "measured_over_estimate": 2.6,
-    "source": "EdgeTTC_MLSys/figures/w2_facts.json (flop_ratio/nano/5w/maze, rounded)"
    },
    "nano/5w/sudoku_attn": {
     "measured_over_estimate": 2.4,
