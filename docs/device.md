@@ -2,6 +2,8 @@
 
 `firstlight device` runs a build on a phone through Qualcomm AI Hub for 2 iterations and writes the file that
 `check --states` reads. The toolchain is QNN (`--toolchain qnn`, the default) or TFLite (`--toolchain tflite`).
+With `--toolchain tensorrt` it builds the graph with TensorRT on the GPU of this computer
+([On an NVIDIA GPU](#on-an-nvidia-gpu)).
 
 ## A broken Maze build on a Galaxy S25
 
@@ -167,6 +169,58 @@ of the compiled model. The host dequantizes an integer output in the same way. T
 the tiny run and of a TFLite run at 0.044 ms and 0.046 ms for each iteration.
 <!-- ste: end -->
 
+## On an NVIDIA GPU
+
+`firstlight device --toolchain tensorrt` builds the graph with TensorRT on the GPU of the computer that runs it,
+runs 2 iterations, and writes the same states file as the AI Hub run. Status: not tested on a GPU. The tests run it
+against a fake TensorRT on the host; the first live run, on an L40S, is planned in
+`plan/experiments/l40s_int8_check.sbatch`. So this section quotes no output.
+
+<!-- ste: procedural -->
+1. Install TensorRT and cuda-python:
+
+   ```
+   .venv/bin/pip install -e '.[tensorrt]' 'tensorrt==10.13.3.9'
+   ```
+
+   The default thresholds of `check` apply only to TensorRT 10.13.3.9.
+
+2. Run 2 iterations of the fp16 build of the DeepThinking example on the GPU:
+
+   ```
+   .venv/bin/firstlight device examples/deepthinking_maze/spec.json examples/deepthinking_maze/step.onnx \
+       -o dt/l40s_fp16.npz --device L40S --toolchain tensorrt --precision fp16
+   ```
+
+   The command builds the engine file `dt/l40s_fp16.engine`. If the GPU name does not contain the text of
+   `--device`, the command stops.
+
+3. Do the check on the states of the GPU:
+
+   ```
+   .venv/bin/firstlight check examples/deepthinking_maze/spec.json --states dt/l40s_fp16.npz
+   ```
+
+   With TensorRT 10.13.3.9, `check` uses the default threshold 0.8557 and the output agreement threshold 0.3850.
+
+4. To run the explicit INT8 build, replace `step.onnx` with `builds/w8a8_sym.onnx` and `fp16` with `int8`. Write
+   the states to a different file. In the paper, each explicit INT8 build on the L40S and the A100 is broken.
+
+5. If the command stops before the end, run the same command again. The file `dt/l40s_fp16.engine.json` keeps the
+   TensorRT version, the GPU name, the precision, and the digest of the graph. The second run uses the engine file.
+   If one of these items is different, the command stops.
+<!-- ste: end -->
+
+<!-- ste: descriptive -->
+The precision `fp32` sets no precision flag. The precision `fp16` sets the FP16 flag. The precision `int8` sets the
+INT8 flag and the FP16 flag, as the `qdq_fp16` builds of the paper. For `int8`, the graph must have QuantizeLinear
+nodes. FirstLight does not calibrate an implicit INT8 build. TF32 is off in each build.
+
+To run an engine file that you built, give `--engine FILE` in place of `--precision`. Then BUILD gives only the
+names. The time of an iteration is the median time of one run of the engine for one input. This time does not
+include the copies to and from the host.
+<!-- ste: end -->
+
 ## Limits
 
 - 0.8207 and 0.7998 were set on the paper's phone builds, compiled with QAIRT 2.45, and are the default thresholds
@@ -178,6 +232,8 @@ the tiny run and of a TFLite run at 0.044 ms and 0.046 ms for each iteration.
   Then do the check with the thresholds that it sets.
 - `--compile-job` takes a job of your own AI Hub account. `jp1nk97kg` belongs to the authors' account, so step 2
   of the Maze procedure runs only there. On another account, compile the build with `firstlight device`.
+- An engine file runs only with the TensorRT version and the GPU type that built it. On a different GPU type, build
+  the graph again with `firstlight device`.
 - The Maze graph is an ONNX export of the HRM checkpoint of Sapient Intelligence
   ([sapientinc/HRM-checkpoint-maze-30x30-hard](https://huggingface.co/sapientinc/HRM-checkpoint-maze-30x30-hard);
   HRM code Apache-2.0). The checkpoint repository states no license.

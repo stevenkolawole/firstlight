@@ -192,7 +192,8 @@ If a build fails the check, do these steps:
 ## Check on a device
 
 `firstlight device` runs a build on a phone through Qualcomm AI Hub for 2 iterations and writes the file that
-`check --states` reads. The steps, the options and a broken Galaxy S25 build to check
+`check --states` reads. With `--toolchain tensorrt` it builds the graph with TensorRT on the local NVIDIA GPU
+instead (not yet tested on a GPU). The steps, the options and a broken Galaxy S25 build to check
 (`examples/hrm_maze_s25/`) are in [docs/device.md](docs/device.md).
 
 ## In CI
