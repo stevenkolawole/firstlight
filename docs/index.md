@@ -19,9 +19,8 @@ The command needs no device, no network and no GPU.
 
 ## Links
 
-- Write-up: PLACEHOLDER-PREPRINT-URL (the arXiv preprint; the address is not in the repository yet).
-- Tilted Bowl: PLACEHOLDER-TILTED-BOWL-URL (the project that FirstLight builds on; the address is not in the
-  repository yet).
+- Write-up: <https://arxiv.org/abs/2611.39471>
+- Tilted Bowl: <https://arxiv.org/abs/2609.39277>
 
 ```{toctree}
 :maxdepth: 1
