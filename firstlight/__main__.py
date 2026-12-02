@@ -168,6 +168,23 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
     }
 
 
+def _recorded_toolchain(path: str) -> tuple[str, str] | None:
+    """Return the toolchain and its version recorded with a states file, or None.
+
+    The states file holds them as the arrays ``toolchain`` and ``toolchain_version``. A file from
+    ``firstlight device`` also has them in the file ``<name>.jobs.json`` beside it.
+    """
+    with np.load(path) as z:
+        if {"toolchain", "toolchain_version"} <= set(z.files):
+            return str(z["toolchain"]), str(z["toolchain_version"])
+    jobs = Path(path).with_name(f"{Path(path).stem}.jobs.json")
+    if jobs.exists():
+        record = json.loads(jobs.read_text())
+        if record.get("toolchain") and record.get("toolchain_version"):
+            return record["toolchain"], record["toolchain_version"]
+    return None
+
+
 def _read_states(
     path: str, reference: np.ndarray, answers: np.ndarray | None
 ) -> tuple[np.ndarray, np.ndarray | None]:
@@ -319,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
 
     import onnxruntime
 
-    from . import Spec, calibrate, check, host_run
+    from . import DEFAULTS, Spec, calibrate, check, default_threshold, host_run
 
     # ONNX Runtime 1.23.2 warns once for each unused initializer of a quantized graph (26 lines).
     onnxruntime.set_default_logger_severity(3)
@@ -333,15 +350,33 @@ def main(argv: list[str] | None = None) -> int:
             from_spec = args.threshold is None and "cosine" in stored
             if args.threshold is None:
                 args.threshold = stored.get("cosine")
+            found = _recorded_toolchain(args.states) if args.states else None
+            default = None
+            if args.threshold is None and found is not None:
+                default = default_threshold(*found)
+            if default is not None:
+                args.threshold = default.cosine
             if args.threshold is None:
+                if found is not None:
+                    where = (
+                        f"no default threshold for {found[0]} {found[1]}, recorded with the states"
+                    )
+                elif args.states:
+                    where = f"no toolchain recorded with {args.states}, so no default threshold"
+                else:
+                    where = "no default threshold for a build run under ONNX Runtime"
+                known = ", ".join(f"{d.toolchain} {d.version}" for d in DEFAULTS.values())
                 raise ValueError(
-                    f"The spec {args.spec} has no threshold and no -t is given. Set the "
-                    "threshold with calibrate on builds that you know are correct:\n  "
+                    f"The spec {args.spec} has no threshold, no -t is given, and there is {where} "
+                    f"(defaults exist for {known}). Set the threshold with calibrate on builds "
+                    "that you know are correct:\n  "
                     f"firstlight calibrate {args.spec} -i {args.inputs} BUILD [BUILD ...] "
                     "--answers ANSWERS.npz"
                 )
             # The stored agreement threshold applies only when both runs give answers.
             stored_agreement = stored.get("agreement") if from_spec else None
+            if default is not None:
+                stored_agreement = default.agreement
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
         answers = None
@@ -501,6 +536,14 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"accuracy at iteration {spec.limit}: reference {solved[0]} of {n}, "
             f"build {solved[1]} of {n} ({label})"
+        )
+    if default is not None:
+        agree = (
+            "" if default.agreement is None else f", agreement threshold {default.agreement:.4f}"
+        )
+        print(
+            f"threshold {default.cosine:.4f}{agree}: default for {default.toolchain} "
+            f"{default.version} (set on {default.source})"
         )
     if from_spec:
         on = ", ".join(f"{b['file']} ({b['how']})" for b in stored.get("set_on", []))

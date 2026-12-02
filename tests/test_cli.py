@@ -697,3 +697,53 @@ def test_check_on_the_s25_maze_states_fails_at_the_phone_threshold(capsys):
     assert code == 1 and lines[0].endswith("fails on: cosine")
     assert lines[0].startswith("fail  cosine 0.7753")
     assert lines[2].startswith("output agreement 0.8998")
+
+
+def recorded_states(tmp_path: Path, version: str) -> tuple[Path, str, Path]:
+    """The head case and a states file of its build, recorded as made by QNN at ``version``."""
+    spec, build, inputs, _ = head_case(tmp_path, [1, 1, 1, -1])
+    path = device_file(tmp_path, spec, build, inputs, 2)
+    with np.load(path) as z:
+        arrays = {k: z[k] for k in z.files}
+    np.savez(path, **arrays, toolchain=np.array("qnn"), toolchain_version=np.array(version))
+    return spec, path, inputs
+
+
+def test_check_uses_the_default_of_a_matching_toolchain_version(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.45.0.260326154327")
+    code, out, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    lines = out.splitlines()
+    assert code == 1 and "threshold 0.8207" in lines[0]
+    assert lines[0].endswith("fails on: output agreement")  # 0.75 < 0.7998
+    assert lines[-1].startswith(
+        "threshold 0.8207, agreement threshold 0.7998: default for qnn 2.45.0"
+    )
+
+
+def test_check_names_a_toolchain_version_with_no_default(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.51.0.251127121327")
+    code, out, err = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert code == 2 and out == ""
+    assert "qnn 2.51.0.251127121327" in err and f"firstlight calibrate {spec}" in err
+
+
+def test_the_thresholds_of_the_spec_come_before_the_default(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.45.0")
+    _, out, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert "default for qnn 2.45.0" in out
+    run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
+    _, out, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert "default for" not in out and out.splitlines()[-1].startswith("thresholds from")
+
+
+def test_t_comes_before_the_spec_and_the_default(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.45.0")
+    argv = ["check", str(spec), "--states", states, "-i", str(inputs), "-t", "0.5"]
+    _, out, _ = run(argv[:-2], capsys)
+    assert "default for qnn 2.45.0" in out
+    _, out, _ = run(argv, capsys)
+    assert "default for" not in out
+    run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
+    code, out, _ = run(argv, capsys)
+    assert code == 0 and "threshold 0.5000" in out.splitlines()[0]
+    assert "default for" not in out and "thresholds from" not in out

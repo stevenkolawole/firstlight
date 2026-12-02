@@ -2,8 +2,19 @@
 
 from __future__ import annotations
 
-from .check import Verdict, calibrate, check, cosine
+from .check import DEFAULTS, DefaultThreshold, Verdict, calibrate, check, cosine, default_threshold
 from .host import Reference, host_run
 from .model import Spec
 
-__all__ = ["Reference", "Spec", "Verdict", "calibrate", "check", "cosine", "host_run"]
+__all__ = [
+    "DEFAULTS",
+    "DefaultThreshold",
+    "Reference",
+    "Spec",
+    "Verdict",
+    "calibrate",
+    "check",
+    "cosine",
+    "default_threshold",
+    "host_run",
+]

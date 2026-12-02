@@ -236,6 +236,9 @@ def device_run(
     arrays = {"iteration_1": kept[0], "iteration_2": kept[1]}
     if answers:
         arrays["predictions"] = np.stack(answers)
+    arrays["toolchain"] = np.array(toolchain)
+    if record["toolchain_version"] is not None:
+        arrays["toolchain_version"] = np.array(record["toolchain_version"])
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez(out, **arrays)
     ids = tuple(record[k] for k in ("compile", *(f"iteration_{i + 1}" for i in range(ITERATIONS))))

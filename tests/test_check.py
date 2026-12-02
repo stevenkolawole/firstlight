@@ -151,3 +151,17 @@ def test_one_iteration_separates_most_first_set_builds():
     t = TARGETS["one_iteration_auroc"]
     got = auroc(builds(first, lambda x: 1 - x["scores"]["cosdist_fp32_s1"], "label"))
     assert got == pytest.approx(t["value"], abs=float(t["tolerance"]))
+
+
+def test_the_defaults_are_the_thresholds_of_the_paper():
+    from firstlight import DEFAULTS
+
+    first, _ = phone_sets()
+    l40s, _ = gpu_sets()
+    for name, key in (("qnn", "phone_threshold"), ("tensorrt", "gpu_threshold")):
+        t = TARGETS[key]
+        assert DEFAULTS[name].cosine == pytest.approx(t["value"], abs=float(t["tolerance"]))
+    phone = calibrate(builds(first, lambda x: 1 - x["scores"]["pred_agree_s2"], "label"))
+    gpu = calibrate(builds(l40s, lambda r: r["agree_loop2"], "verdict"))
+    assert DEFAULTS["qnn"].agreement == pytest.approx(phone, abs=1e-12)
+    assert DEFAULTS["tensorrt"].agreement == pytest.approx(gpu, abs=1e-12)

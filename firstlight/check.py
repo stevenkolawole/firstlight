@@ -112,3 +112,70 @@ def calibrate(builds: Iterable[tuple[float, str]]) -> float:
     if not scores:
         raise ValueError(f"No build has the label correct (labels found: {sorted(labels)}).")
     return min(scores)
+
+
+@dataclass(frozen=True)
+class DefaultThreshold:
+    """The paper's thresholds for one toolchain version.
+
+    Parameters
+    ----------
+    toolchain : str
+        The toolchain, as ``firstlight device --toolchain`` names it: ``qnn`` or ``tensorrt``.
+    version : str
+        The release of the toolchain. A recorded version matches when it is the release, or the
+        release and a build stamp after a dot (QAIRT gives ``2.45.0.260326154327``).
+    cosine : float
+        The lowest cosine of a correct build after iteration 2.
+    agreement : float | None
+        The lowest output agreement of a correct build after iteration 2, or None.
+    source : str
+        The builds that set the thresholds.
+    """
+
+    toolchain: str
+    version: str
+    cosine: float
+    agreement: float | None
+    source: str
+
+
+# The values are the lowest scores of the correct builds in firstlight/data, unrounded, so that
+# each default equals the paper's threshold (plan/targets.yaml: phone_threshold, gpu_threshold).
+DEFAULTS = {
+    "qnn": DefaultThreshold(
+        toolchain="qnn",
+        version="2.45.0",
+        cosine=0.8206705575659003,
+        agreement=0.7997530864197531,
+        source="65 correct phone builds of the paper (phone_first_set.json)",
+    ),
+    "tensorrt": DefaultThreshold(
+        toolchain="tensorrt",
+        version="10.13.3.9",
+        cosine=0.8557187052779881,
+        agreement=0.385,
+        source="29 correct L40S builds of the paper (gpu_builds.json)",
+    ),
+}
+
+
+def default_threshold(toolchain: str, version: str) -> DefaultThreshold | None:
+    """Return the paper's thresholds for a toolchain version, or None when there are none.
+
+    Parameters
+    ----------
+    toolchain : str
+        The toolchain that made the states.
+    version : str
+        The version of the toolchain, as recorded.
+
+    Returns
+    -------
+    DefaultThreshold | None
+        The entry whose toolchain and release match exactly.
+    """
+    entry = DEFAULTS.get(toolchain)
+    if entry is None or not (version == entry.version or version.startswith(entry.version + ".")):
+        return None
+    return entry
