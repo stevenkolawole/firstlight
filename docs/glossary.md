@@ -11,6 +11,7 @@ The text of this file is in Simplified Technical English. The terms in this file
 | toolchain | The software that compiles a model for a device, with its version. Examples: QNN, TensorRT, ONNX Runtime. | backend (for the compiler), runtime (for the compiler) |
 | precision | The number format of a build. Examples: fp32, fp16, w8a8. In w8a8, the weights have 8 bits and the activations have 8 bits. | bit width, quantization level |
 | build | One model that one toolchain compiled for one device at one precision. | engine, artifact, binary, variant |
+| engine file | The file in which TensorRT keeps a build. It runs only with the TensorRT version and the GPU type that built it. | plan file |
 | host | The computer that runs the model in fp32. | server, reference machine |
 | host run | The fp32 run of the model on the host. | golden run, baseline run |
 | reference | The record of a host run: the accuracy after each iteration, the iteration at which each input halts, and the hidden state after iteration 2. | golden, ground truth |

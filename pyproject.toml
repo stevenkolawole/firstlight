@@ -12,6 +12,8 @@ firstlight = "firstlight.__main__:main"
 [project.optional-dependencies]
 test = ["pytest", "pyyaml"]
 aihub = ["qai-hub>=0.59"]
+# cuda-python 13 needs a CUDA 13 driver; TensorRT 10 wheels are built for CUDA 12.
+tensorrt = ["tensorrt>=10", "cuda-python>=12.6,<13"]
 
 [build-system]
 requires = ["setuptools>=77"]

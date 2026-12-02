@@ -99,11 +99,13 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
     )
     device = commands.add_parser(
         "device",
-        help="Run a build on a device through Qualcomm AI Hub and write its states.",
-        description="Compile BUILD for the device on Qualcomm AI Hub. Run 2 iterations on the "
-        "device. Write the file that check --states reads, and give the time of each iteration. "
-        "The job ids go to OUT.jobs.json. If the command stops, run it again: it uses the jobs "
-        "that finished. To use a different AI Hub account file, set QAIHUB_CLIENT_INI.",
+        help="Run a build on a device through Qualcomm AI Hub or TensorRT and write its states.",
+        description="Compile BUILD for the device on Qualcomm AI Hub, or with TensorRT on this "
+        "GPU. Run 2 iterations on the device. Write the file that check --states reads, and give "
+        "the time of each iteration. The AI Hub job ids go to OUT.jobs.json; the TensorRT engine "
+        "file goes to OUT.engine. If the command stops, run it again: it uses the jobs that "
+        "finished, or the engine file. To use a different AI Hub account file, set "
+        "QAIHUB_CLIENT_INI.",
     )
     for cmd in (check, calibrate, device):
         cmd.add_argument("spec", help="The spec file of the looped model.")
@@ -114,14 +116,17 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         )
     device.add_argument("build", help="The ONNX graph of one iteration to compile.")
     device.add_argument(
-        "--device", required=True, help='The device name on AI Hub, e.g. "Samsung Galaxy S25".'
+        "--device",
+        required=True,
+        help='The device name on AI Hub, e.g. "Samsung Galaxy S25". For tensorrt, a part of the '
+        'GPU name, e.g. "L40S": the run stops on another GPU.',
     )
     device.add_argument(
         "-o", "--output", required=True, help="The .npz file of states to write for check."
     )
     device.add_argument(
         "--toolchain",
-        choices=["qnn", "tflite"],
+        choices=["qnn", "tflite", "tensorrt"],
         default="qnn",
         help="The toolchain that compiles the build (default: qnn).",
     )
@@ -129,6 +134,17 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "--compile-job",
         help="The id of a finished AI Hub compile job of your account. The device runs its "
         "compiled model, and BUILD gives only the names and the order of the outputs.",
+    )
+    device.add_argument(
+        "--precision",
+        choices=["fp32", "fp16", "int8"],
+        help="For tensorrt: the precision of the build. int8 needs a graph with QuantizeLinear "
+        "nodes (explicit INT8).",
+    )
+    device.add_argument(
+        "--engine",
+        help="For tensorrt: an engine file to run in place of a build of BUILD. BUILD gives "
+        "only the names.",
     )
     check.add_argument("build", nargs="?", help="The ONNX graph of the build.")
     check.add_argument(
@@ -266,24 +282,53 @@ def _print_replay() -> None:
 def _device(args: argparse.Namespace) -> int:
     """Run the build on the device, print the time of each iteration, and return the exit code."""
     from . import Spec
-    from .aihub import device_run
 
+    trt = args.toolchain == "tensorrt"
+    wrong = ["--compile-job"] if trt else ["--precision", "--engine"]
+    for flag in wrong:
+        if getattr(args, flag[2:].replace("-", "_")) is not None:
+            print(
+                f"error: {flag} does not apply to the toolchain {args.toolchain}", file=sys.stderr
+            )
+            return 2
     try:
         spec = Spec.load(args.spec)
         with np.load(args.inputs) as z:
             inputs = {k: z[k] for k in z.files}
-        run = device_run(
-            spec,
-            args.build,
-            args.device,
-            inputs,
-            args.output,
-            args.toolchain,
-            compile_job=args.compile_job,
-        )
+        if trt:
+            from .trt import gpu_run
+
+            gpu = gpu_run(
+                spec, args.build, args.device, inputs, args.output, args.precision, args.engine
+            )
+        else:
+            from .aihub import device_run
+
+            run = device_run(
+                spec,
+                args.build,
+                args.device,
+                inputs,
+                args.output,
+                args.toolchain,
+                compile_job=args.compile_job,
+            )
     except Exception as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    if trt:
+        print(f"engine {gpu.engine}  tensorrt {gpu.toolchain_version} on {gpu.gpu}")
+        for it, ms in enumerate(gpu.ms_per_iteration, start=1):
+            print(f"iteration {it}: {ms:.3f} ms on the device, tensorrt {gpu.toolchain_version}")
+        print(f"wrote {gpu.states} and {gpu.record}")
+        from . import default_threshold
+
+        known = spec.thresholds or default_threshold("tensorrt", gpu.toolchain_version)
+        flag = "" if known else " -t T"
+        print(
+            f"check with: firstlight check {args.spec} -i {args.inputs} --states {gpu.states}{flag}"
+        )
+        return 0
     version = run.toolchain_version or "version not given by AI Hub"
     print(f"compile job {run.job_ids[0]}  {args.toolchain} {version} for {args.device}")
     for it, (ms, job) in enumerate(zip(run.ms_per_iteration, run.job_ids[1:]), start=1):

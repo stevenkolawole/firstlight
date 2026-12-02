@@ -124,20 +124,9 @@ def device_run(
     import onnx
 
     build, out = Path(build), Path(out)
-    spec = dataclasses.replace(spec, graph=build)
-    spec.validate()
-    if missing := set(spec.inputs) - set(inputs):
-        raise ValueError(f"The inputs miss the task inputs {sorted(missing)}.")
-    counts = {k: len(inputs[k]) for k in spec.inputs}
-    if len(set(counts.values())) != 1:
-        raise ValueError(f"The inputs have different counts: {counts}.")
-    n = next(iter(counts.values()))
+    spec, feed, n = _first_feed(spec, build, inputs)
     graph = onnx.load(build, load_external_data=False).graph
     names = [o.name for o in graph.output]
-    start = _start_session(spec)
-    feed = {k: [inputs[k][i] for i in range(n)] for k in spec.inputs}
-    firsts = [start({k: inputs[k][i] for k in spec.inputs}) for i in range(n)]
-    feed.update({s: [f[s] for f in firsts] for s in spec.states})
 
     path = jobs_path(out)
     key = {
@@ -249,6 +238,32 @@ def device_run(
         job_ids=ids,
         toolchain_version=record["toolchain_version"],
     )
+
+
+def _first_feed(
+    spec: Spec, build: Path, inputs: dict[str, np.ndarray]
+) -> tuple[Spec, dict[str, list[np.ndarray]], int]:
+    """Return the spec of ``build``, the feed of iteration 1 for each input, and the input count.
+
+    Raises
+    ------
+    ValueError
+        If ``build`` does not obey the spec, or the inputs miss a task input or have different
+        counts.
+    """
+    spec = dataclasses.replace(spec, graph=build)
+    spec.validate()
+    if missing := set(spec.inputs) - set(inputs):
+        raise ValueError(f"The inputs miss the task inputs {sorted(missing)}.")
+    counts = {k: len(inputs[k]) for k in spec.inputs}
+    if len(set(counts.values())) != 1:
+        raise ValueError(f"The inputs have different counts: {counts}.")
+    n = next(iter(counts.values()))
+    start = _start_session(spec)
+    feed = {k: [inputs[k][i] for i in range(n)] for k in spec.inputs}
+    firsts = [start({k: inputs[k][i] for k in spec.inputs}) for i in range(n)]
+    feed.update({s: [f[s] for f in firsts] for s in spec.states})
+    return spec, feed, n
 
 
 def _tensor_specs(spec: dict[Any, list[Any]]) -> dict[str, Any]:
