@@ -43,7 +43,8 @@ class FakeCudart(types.ModuleType):
         return OK, 0
 
     def cudaGetDeviceProperties(self, device):
-        return OK, types.SimpleNamespace(name=self.gpu.encode() + b"\x00" * 4)
+        uuid = types.SimpleNamespace(bytes=bytes(range(16)))
+        return OK, types.SimpleNamespace(name=self.gpu.encode() + b"\x00" * 4, uuid=uuid)
 
     def cudaStreamCreate(self):
         return OK, 7
@@ -348,3 +349,108 @@ def test_device_on_tensorrt_without_tensorrt_names_the_extra(monkeypatch, tmp_pa
 def test_firstlight_imports_without_tensorrt():
     code = "import sys; sys.modules['tensorrt'] = None; import firstlight, firstlight.__main__"
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+UUID = "GPU-00010203-0405-0607-0809-0a0b0c0d0e0f"
+MJ = 300  # the fake card's energy of one execution
+
+
+class FakeNvml(types.ModuleType):
+    """The calls of nvidia-ml-py that the energy run makes. Each execution costs MJ millijoules."""
+
+    def __init__(self, trt: FakeTensorRT) -> None:
+        super().__init__("pynvml")
+        self.trt, self.uuids = trt, ["GPU-other", UUID]
+
+    def nvmlInit(self):
+        pass
+
+    def nvmlDeviceGetCount(self):
+        return len(self.uuids)
+
+    def nvmlDeviceGetHandleByIndex(self, i):
+        return i
+
+    def nvmlDeviceGetUUID(self, handle):
+        return self.uuids[handle]
+
+    def nvmlDeviceGetTotalEnergyConsumption(self, handle):
+        assert self.uuids[handle] == UUID
+        return 5000 + MJ * len(self.trt.feeds)
+
+
+@pytest.fixture
+def nvml(gpu, monkeypatch, tmp_path):
+    fake = FakeNvml(gpu)
+    monkeypatch.setitem(sys.modules, "pynvml", fake)
+    monkeypatch.setattr("firstlight.trt.WARMUP_S", 0.0)
+    monkeypatch.chdir(tmp_path)
+    return fake
+
+
+def energy(*extra: str) -> int:
+    args = ["energy", str(SPEC), str(TINY / "step.onnx"), "-i", str(INPUTS), "-n", "7"]
+    return main([*args, "--toolchain", "tensorrt", *extra])
+
+
+def test_energy_gives_the_energy_of_one_iteration_in_3_repeats(nvml, tmp_path, capsys):
+    assert energy("--precision", "fp16") == 0
+    out = capsys.readouterr().out
+    assert "engine step_fp16.engine  tensorrt 10.13.3.9 on NVIDIA L40S" in out
+    for r in (1, 2, 3):
+        assert f"repeat {r}: 300.00 mJ per iteration" in out
+    assert "energy 300.00 mJ per iteration, median of 3 repeats (spread 300.00 to 300.00)" in out
+    assert nvml.trt.builds == [{"FP16"}]
+    assert (tmp_path / "step_fp16.engine").exists()
+    assert json.loads((tmp_path / "step_fp16.engine.json").read_text())["precision"] == "fp16"
+    assert len(nvml.trt.feeds) == 2 + 3 * 7  # one input of warm-up (limit 2), then the repeats
+
+
+def test_energy_keeps_the_state_on_the_gpu_and_restarts_each_input_at_its_limit(nvml):
+    import onnxruntime as ort
+
+    assert energy("--precision", "fp32") == 0
+    feeds = nvml.trt.feeds
+    session = ort.InferenceSession(str(TINY / "step.onnx"), providers=["CPUExecutionProvider"])
+    start = np.load(TINY / "start.npz")["h"]
+    x = np.load(INPUTS)["x"]
+    for j, feed in enumerate(feeds):
+        i, it = divmod(j, 2)  # the tiny model's limit is 2
+        np.testing.assert_array_equal(feed["x"], x[i % 10])
+        if it == 0:
+            np.testing.assert_array_equal(feed["h"], start)
+        else:
+            (want,) = session.run(["h_out"], feeds[j - 1])
+            np.testing.assert_allclose(feed["h"], want, rtol=1e-6)
+
+
+def test_energy_runs_a_given_engine_file_and_builds_nothing(nvml, tmp_path, capsys):
+    assert energy("--precision", "fp16") == 0
+    (tmp_path / "step_fp16.engine").rename(tmp_path / "given.engine")
+    assert energy("--engine", "given.engine") == 0
+    assert len(nvml.trt.builds) == 1
+    assert "engine given.engine  tensorrt" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("toolchain", ["qnn", "tflite", "onnxruntime"])
+def test_energy_refuses_other_toolchains(toolchain, nvml, capsys):
+    args = ["energy", str(SPEC), str(TINY / "step.onnx"), "--precision", "fp16"]
+    assert main([*args, "--toolchain", toolchain]) == 2
+    assert f"energy runs only with the toolchain tensorrt, not '{toolchain}'" in (
+        capsys.readouterr().err
+    )
+    assert nvml.trt.builds == []
+
+
+def test_energy_names_a_gpu_that_nvml_does_not_see(nvml, capsys):
+    nvml.uuids = ["GPU-other"]
+    assert energy("--precision", "fp16") == 2
+    assert f"NVML has no GPU with the UUID {UUID}" in capsys.readouterr().err
+
+
+def test_energy_without_nvml_names_the_extra(gpu, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "pynvml", None)
+    assert energy("--precision", "fp16") == 2
+    assert "needs nvidia-ml-py. Install them with: pip install 'firstlight[tensorrt]'" in (
+        capsys.readouterr().err
+    )

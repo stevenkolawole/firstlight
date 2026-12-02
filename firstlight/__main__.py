@@ -1,4 +1,5 @@
-"""The command line: ``check``, ``calibrate``, ``replay``, ``bench``, ``device``. Exit 0, 1 or 2."""
+"""The command line: ``check``, ``calibrate``, ``replay``, ``bench``, ``device``, ``repair``,
+``energy``. Exit 0, 1 or 2."""
 
 from __future__ import annotations
 
@@ -131,7 +132,16 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "K more iterations of the graph of SPEC in fp32 under ONNX Runtime from that state. Give "
         "the accuracy after each of them with --answers, and write the answers with -o.",
     )
-    for cmd in (check, calibrate, device, repair):
+    energy = commands.add_parser(
+        "energy",
+        help="Give the energy of one iteration of a build on this NVIDIA GPU.",
+        description="Build BUILD with TensorRT on this GPU, or load --engine. Run -n iterations "
+        "at batch size 1, 3 times, after 10 s of the same work. Read the GPU's total-energy "
+        "counter (NVML) before and after each repeat, and give the energy and time of one "
+        "iteration and the mean power. The energy is the whole card's, with no idle power "
+        "subtracted. The engine file goes to <BUILD stem>_<precision>.engine in this folder.",
+    )
+    for cmd in (check, calibrate, device, repair, energy):
         cmd.add_argument("spec", help="The spec file of the looped model.")
         cmd.add_argument(
             "-i",
@@ -176,6 +186,29 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "--engine",
         help="For tensorrt: an engine file to run in place of a build of BUILD. BUILD gives "
         "only the names.",
+    )
+    energy.add_argument("build", help="The ONNX graph of one iteration to build.")
+    energy.add_argument(
+        "--toolchain",
+        required=True,
+        help="The toolchain. Only tensorrt has an energy reader in this release.",
+    )
+    energy.add_argument(
+        "--precision",
+        choices=["fp32", "fp16", "int8"],
+        help="The precision of the build. int8 needs a graph with QuantizeLinear nodes.",
+    )
+    energy.add_argument(
+        "--engine",
+        help="An engine file to run in place of a build of BUILD. BUILD gives only the names.",
+    )
+    energy.add_argument(
+        "-n",
+        "--iterations",
+        type=int,
+        default=10000,
+        help="The iterations in each repeat (default: 10000). The paper's L40S windows lasted "
+        "60 s or more.",
     )
     check.add_argument("build", nargs="?", help="The ONNX graph of the build.")
     check.add_argument(
@@ -229,6 +262,7 @@ def _parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.ArgumentPars
         "bench": bench,
         "device": device,
         "repair": repair,
+        "energy": energy,
     }
 
 
@@ -417,6 +451,43 @@ def _device(args: argparse.Namespace) -> int:
     return 0
 
 
+def _energy(args: argparse.Namespace) -> int:
+    """Run the build on this GPU, print the energy of one iteration, and return the exit code."""
+    from . import Spec
+
+    if args.toolchain != "tensorrt":
+        print(
+            f"error: energy runs only with the toolchain tensorrt, not {args.toolchain!r}",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        from .trt import gpu_energy
+
+        spec = Spec.load(args.spec)
+        with np.load(args.inputs) as z:
+            inputs = {k: z[k] for k in z.files}
+        run = gpu_energy(spec, args.build, inputs, args.precision, args.engine, args.iterations)
+    except Exception as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    print(f"engine {run.engine}  tensorrt {run.toolchain_version} on {run.gpu}")
+    for r, (mj, ms, w) in enumerate(
+        zip(run.mj_per_iteration, run.ms_per_iteration, run.watts), start=1
+    ):
+        print(
+            f"repeat {r}: {mj:.2f} mJ per iteration  {ms:.3f} ms per iteration  {w:.1f} W  "
+            f"({run.iterations} iterations)"
+        )
+    mj = sorted(run.mj_per_iteration)
+    print(
+        f"energy {float(np.median(mj)):.2f} mJ per iteration, median of {len(mj)} repeats "
+        f"(spread {mj[0]:.2f} to {mj[-1]:.2f}); {float(np.median(run.ms_per_iteration)):.3f} ms, "
+        f"{float(np.median(run.watts)):.1f} W"
+    )
+    return 0
+
+
 def _repair(args: argparse.Namespace) -> int:
     """Continue the device run with fp32 iterations, print the accuracy, return the exit code."""
     import onnxruntime
@@ -494,6 +565,8 @@ def main(argv: list[str] | None = None) -> int:
         args.inputs = str(Path(args.spec).parent / "inputs.npz")
     if name == "device":
         return _device(args)
+    if name == "energy":
+        return _energy(args)
     if name == "repair":
         if not (args.answers or args.output):
             cmd.error("give --answers, -o, or both")

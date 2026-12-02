@@ -196,6 +196,19 @@ If a build fails the check, do these steps:
 instead (not yet tested on a GPU). The steps, the options and a broken Galaxy S25 build to check
 (`examples/hrm_maze_s25/`) are in [docs/device.md](docs/device.md).
 
+## Energy of an iteration
+
+`firstlight energy` builds a graph with TensorRT on the local NVIDIA GPU, runs N iterations at batch size 1 three
+times, and reads the GPU's energy counter (NVML) before and after each repeat:
+
+```
+firstlight energy SPEC BUILD --toolchain tensorrt --precision fp16 -n 40000
+```
+
+It gives the energy of one iteration in mJ for each repeat and their spread, the time of one iteration and the mean
+power. The energy is the whole card's, with no idle power subtracted, as in the paper. `--engine FILE` runs an engine
+file in place of a build. Other toolchains are refused.
+
 ## In CI
 
 `action.yml` runs the same check in a GitHub workflow and fails the job when the build fails.
