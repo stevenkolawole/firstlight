@@ -1,21 +1,15 @@
 # FirstLight
 
-A compiled build of a looped model (one block applied again and again to a hidden state, as in TRM and
-DeepThinking) can run without an error and answer nothing correctly. 94 of our 280 builds did, under QNN, TensorRT
-and ONNX Runtime. Every iteration repeats the same operations on the state it is handed, so a faulty operation errs
-at every iteration, and a broken build leaves the fp32 model's path within two iterations. FirstLight measures that
-departure with one number, the cosine between the build's hidden state and the fp32 model's after two iterations
-on the device. Each toolchain gets one threshold, set once from builds of known accuracy; after that, the check
-needs no labels for a new build. The paper's thresholds carried to new models, precisions and devices: on 72
-held-out phone builds the QNN threshold caught 47 of 47 broken builds and flagged 0 of 24 correct ones, and on an
-A100 the TensorRT threshold of an L40S caught 16 of 16 and flagged 0 of 28 (63 broken and 52 correct builds in
-all). Output agreement, with a threshold set the same way, missed 13 of the 63, and host simulation of the
-quantized graph passed 30 of 46 broken phone builds. FirstLight ships the paper's thresholds as defaults for QNN at
-QAIRT 2.45 and TensorRT 10.13.3.9; for another toolchain version, `firstlight calibrate` sets them once.
-
-The check costs two iterations and no labels for the build, ~2 s on a laptop CPU for the 10-maze DeepThinking
-example. A run to the iteration limit, scored against correct answers, takes 24× the iterations for 48-iteration
-Sudoku models and 150× for DeepThinking's 300.
+A compiled looped model can run without an error and answer nothing correctly: 94 of our 280 builds did, under
+QNN, TensorRT and ONNX Runtime. A loop repeats one block, so a faulty operation errs again at every iteration, and
+the hidden state leaves the fp32 model's path within two iterations. FirstLight runs two iterations of a build and
+compares its hidden state with the fp32 one: 24 to 150 times fewer iterations than a run scored against answers (48
+for the Sudoku models, 300 for DeepThinking), and no labels for the build. Each toolchain version needs one
+threshold, set once from builds of known accuracy; we ship thresholds for QNN at QAIRT 2.45 and TensorRT 10.13.3.9,
+and they carried to new models, precisions and devices with no miss: 63 of 63 broken builds caught, 0 of 52 correct
+flagged, where output agreement missed 13 and host simulation passed 30 of the 46 it simulated. ONNX Runtime has no
+shipped threshold: run `firstlight calibrate` once for it, and for any other toolchain version. A check takes ~2 s
+on a laptop CPU for the 10-maze DeepThinking example.
 
 | Signal, compared with the fp32 model | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
 |---|---|---|
@@ -41,18 +35,16 @@ state after iteration 1 separates most broken builds from correct ones but misse
 
 ## Where the check fits
 
-FirstLight comes from the paper *Intelligence per Iteration*, which measures looped models on edge devices with one
-iteration as the unit: the energy of an iteration gives the cost of a run, its time gives the accuracy within a
-latency budget, and the hidden state after two iterations gives correctness. This release ships correctness
-(`firstlight check`) and the time of an iteration on a phone (`firstlight device` prints it). Pricing a run from
-the energy of one iteration, and repairing a broken build with iterations at a higher precision, are not in this
-release.
+FirstLight comes from the paper *Intelligence per Iteration*, which uses one iteration as the unit of cost,
+accuracy within a latency budget, and correctness. This release ships the check and the time of an iteration on a
+phone (`firstlight device` prints it); pricing a run and repairing a broken build are not released yet.
 
 ## First run: a broken phone build that output agreement passes
 
 `examples/hrm_maze_s25/` holds the hidden states and the answers that a Galaxy S25 returned after iterations 1 and 2
 for `w8a8_t`, a w8a8 build of the Maze HRM model under QNN (8-bit weights per tensor), on 5 of the 50 mazes. On all
-50 mazes the build solves none. The check of the recorded states needs no device and no AI Hub account.
+50 mazes the build solves none. The check of the recorded states needs no device and no AI Hub account, and the
+first run downloads the 37 MB fp32 Maze graph.
 
 <!-- ste: procedural -->
 1. Clone the repository and install the package. The quickstart does not need torch:
@@ -83,6 +75,10 @@ for `w8a8_t`, a w8a8 build of the Maze HRM model under QNN (8-bit weights per te
    output agreement 0.8998 (iteration 2, all positions)  threshold 0.7998  margin +0.1000
    ```
 <!-- ste: end -->
+
+A states file that `firstlight device` writes records its toolchain version, so `check` applies the shipped
+default without `-t`. The states of this example were recorded before `firstlight device` wrote that record, so
+the command gives the thresholds explicitly.
 
 On these 5 mazes the cosine, 0.7753, is below the QNN threshold 0.8207, so the build fails. Its output agreement,
 0.8998, is above 0.7998, the lowest output agreement of the 65 correct phone builds that set the thresholds, so
@@ -231,11 +227,10 @@ dataset `firstlight-raw` and are not released.
   turns the hidden state into `logits`, leaves the cosine at 1.0: one such build passed with cosine 1.0000 and
   solved 11 of 200 inputs, against 193 for the fp32 model. The output agreement that `check` prints on each run
   shows such a fault, `--agreement` fails the build on it, and `--answers` fails a build whose accuracy is broken.
-- Degraded builds, between 50% and 95% of the fp32 model's accuracy, pass the check. In the paper, the hidden
-  state of a degraded build matches that of a correct build of the same graph to the third decimal, and the result
-  of no miss covers broken builds. `--answers` names a degraded build.
-- The paper set thresholds for QNN and TensorRT, and none for ONNX Runtime. The quickstart applies the TensorRT
-  threshold to two ONNX Runtime builds, whose cosines (0.0558 and 0.9984) lie far on either side of it.
+- Degraded builds (50 to 95% of fp32 accuracy) match correct ones in hidden state and pass; `--answers` names
+  them.
+- ONNX Runtime has no shipped threshold; run `firstlight calibrate` for it. The DeepThinking example applies the
+  TensorRT threshold to two ONNX Runtime builds, whose cosines (0.0558 and 0.9984) lie far on either side of it.
 - The quickstart example's broken build is far enough from the fp32 model that its output agreement shows the
   fault too (0.1749 against 0.9897). For a miss of output agreement, see the Galaxy S25 Maze build `w8a8_t` in
   [docs/device.md](docs/device.md), one of the 5 broken held-out phone builds that output agreement misses.

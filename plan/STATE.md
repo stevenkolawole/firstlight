@@ -179,6 +179,11 @@ the source text. They are simulations; none speaks for the person.
   code against remote jobs).
 
 ## Waiting on Steven
+- Decided (Steven, 2026-12-02, "i approve all"): the README changes from both PI reviews (opening with the 24 to
+  150 times lever and the shipped thresholds; one-sentence place in Intelligence per Iteration; degraded-build limit
+  in one line; ONNX Runtime has no shipped threshold; the first run downloads the 37 MB Maze graph). The first run
+  keeps -t 0.8207 --agreement 0.7998: its states predate the toolchain record, and no inferred QAIRT version is
+  written into a record. Deferred: releasing the hidden states; a spec with thresholds for several toolchains.
 - Decided (Steven, 2026-12-01, "do your recs"): the six README changes from the PI reviews (new opening; the lever in
   the opening; the S25 w8a8_t case as the first run; the shipped records presented as the benchmark with how to score a
   detector; the check placed inside the cost idea, pricing and repair named as outside this release; cut "The arXiv link

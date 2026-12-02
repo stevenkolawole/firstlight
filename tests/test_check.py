@@ -165,3 +165,19 @@ def test_the_defaults_are_the_thresholds_of_the_paper():
     gpu = calibrate(builds(l40s, lambda r: r["agree_loop2"], "verdict"))
     assert DEFAULTS["qnn"].agreement == pytest.approx(phone, abs=1e-12)
     assert DEFAULTS["tensorrt"].agreement == pytest.approx(gpu, abs=1e-12)
+
+
+# The job records of real AI Hub runs, with the default that each recorded version must get.
+RECORDED_VERSIONS = [
+    ("examples/hrm_maze_s25/device/s25_w8a8rope16.jobs.json", "qnn"),  # QAIRT 2.45.0
+    ("examples/tiny_looped/device/s25_qnn.jobs.json", None),  # QAIRT 2.51.0
+]
+
+
+@pytest.mark.parametrize(("record", "default"), RECORDED_VERSIONS)
+def test_the_default_matches_the_version_that_ai_hub_records(record, default):
+    from firstlight import DEFAULTS, default_threshold
+
+    job = json.loads((Path(__file__).parents[1] / record).read_text())
+    got = default_threshold(job["toolchain"], job["toolchain_version"])
+    assert got is (DEFAULTS[default] if default else None), job["toolchain_version"]

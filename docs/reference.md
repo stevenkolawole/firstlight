@@ -159,3 +159,10 @@ print(f"threshold {threshold:.4f}  broken missed {missed} of 47  correct flagged
 
 When the start state is zero, a broken recurrent weight multiplies zero in iteration 1 and cannot show before
 iteration 2. How much it shows then depends on the model.
+
+## Degraded builds
+
+A degraded build reaches 50% to 95% of the fp32 model's accuracy. In the paper, the hidden state of a degraded
+build matches that of a correct build of the same graph to the third decimal, so the check passes it; the result
+of no miss covers broken builds.
+
