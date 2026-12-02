@@ -63,7 +63,7 @@ parts:
   - name: repair
     weight: 5
     subparts:
-      - {kind: number, what: "s25_maze_repair (5 fp32 iterations reach 88%)", done: true, evidence: "plan/experiments/s25_maze_repair.md (2026-12-02): recorded acct3 compile jp1nk97kg on the Galaxy S25, 16 iterations (j571164v5 and jprmm977g reused, 14 new jobs in s25_maze_repair.jobs.json), the paper's exit rule, then fp32 iterations under ONNX Runtime on the laptop: 2, 30, 39, 43, 44, 44 of 50, equal to the paper's fin_curve; 44 of 50 (0.88) after 5; branch repair, not merged"}
+      - {kind: number, what: "s25_maze_repair (5 fp32 iterations reach 88%)", done: true, evidence: "plan/experiments/s25_maze_repair.md (2026-12-02): recorded acct3 compile jp1nk97kg on the Galaxy S25, 16 iterations (j571164v5 and jprmm977g reused, 14 new jobs in s25_maze_repair.jobs.json), the paper's exit rule, then fp32 iterations under ONNX Runtime on the laptop: 2, 30, 39, 43, 44, 44 of 50, equal to the paper's fin_curve; 44 of 50 (0.88) after 5; merged in d00001c"}
       - {kind: number, what: "AGX INT8 Maze repaired with fp16 iterations reaches 92%", done: false, evidence: ""}
   - name: "pricing (budget accuracy, NVML energy)"
     weight: 6

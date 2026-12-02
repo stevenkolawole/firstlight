@@ -328,6 +328,7 @@ FLAG_CASES = [
     (["--toolchain", "tensorrt", "--precision", "fp16", "--compile-job", "j1"], "--compile-job"),
     (["--toolchain", "qnn", "--precision", "fp16"], "--precision"),
     (["--toolchain", "qnn", "--engine", "a.engine"], "--engine"),
+    (["--toolchain", "tensorrt", "--precision", "fp16", "--iterations", "16"], "--iterations"),
 ]
 
 
