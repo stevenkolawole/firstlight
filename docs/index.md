@@ -28,5 +28,9 @@ The command needs no device, no network and no GPU.
 readme
 device
 reference
+dataset
+energy
+pricing
+repair
 glossary
 ```

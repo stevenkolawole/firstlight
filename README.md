@@ -1,15 +1,13 @@
 # FirstLight
 
-A compiled looped model can run without an error and answer nothing correctly: 94 of our 280 builds did, under
-QNN, TensorRT and ONNX Runtime. A loop repeats one block, so a faulty operation errs again at every iteration, and
-the hidden state leaves the fp32 model's path within two iterations. FirstLight runs two iterations of a build and
-compares its hidden state with the fp32 one: 24 to 150 times fewer iterations than a run scored against answers (48
-for the Sudoku models, 300 for DeepThinking), and no labels for the build. Each toolchain version needs one
-threshold, set once from builds of known accuracy; we ship thresholds for QNN at QAIRT 2.45 and TensorRT 10.13.3.9,
-and they carried to new models, precisions and devices with no miss: 63 of 63 broken builds caught, 0 of 52 correct
-flagged, where output agreement missed 13 and host simulation passed 30 of the 46 it simulated. ONNX Runtime has no
-shipped threshold: run `firstlight calibrate` once for it, and for any other toolchain version. A check takes ~2 s
-on a laptop CPU for the 10-maze DeepThinking example.
+A compiled looped model can run without an error and answer nothing correctly: 94 of the paper's 280 builds did,
+under QNN, TensorRT and ONNX Runtime. A loop repeats one block, so a faulty operation errs again at every
+iteration, and the hidden state leaves the fp32 model's path within two iterations. FirstLight runs 2 iterations of
+a build on the device and compares its hidden state with the fp32 model's by cosine, with no labels and 24 to 150
+times fewer iterations than scoring answers (48 for the Sudoku models, 300 for DeepThinking). On held-out builds it
+caught 63 of 63 broken builds and flagged 0 of 52 correct ones, where output agreement missed 13. Each toolchain
+version needs one threshold: two ship, for QNN at QAIRT 2.45 and TensorRT 10.13.3.9, and `firstlight calibrate`
+sets one for any other version.
 
 | Signal, compared with the fp32 model | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
 |---|---|---|
@@ -32,12 +30,6 @@ After iteration 2 on the datacenter GPUs, the median cosine is 0.15 for broken b
 and a broken build does not come back. The reference must be the fp32 run, because a host simulation of the
 quantized graph shares the graph's faults and misses the device's. One iteration is too early, because the hidden
 state after iteration 1 separates most broken builds from correct ones but misses 2 of the 16 on the A100.
-
-## Where the check fits
-
-FirstLight comes from the paper *Intelligence per Iteration*, which uses one iteration as the unit of cost,
-accuracy within a latency budget, and correctness. This release ships the check, the time of an iteration on a
-phone (`firstlight device` prints it) and the paper's pricing (`firstlight replay pricing`); repair is not released yet.
 
 ## First run: a broken phone build that output agreement passes
 
@@ -86,14 +78,26 @@ output agreement alone passes it. On all 50 mazes the cosine is 0.7677 and the o
 (`firstlight/data/phone_held_out.json`): the build is one of the 5 broken held-out phone builds that output
 agreement misses.
 
-## Second example: calibrate on two INT8 builds
-
-`examples/deepthinking_maze/` holds a DeepThinking maze solver with two INT8 builds made by different quantizers,
-one correct and one broken. Its steps, the check of each build at the TensorRT threshold 0.8557, and a
-`calibrate --answers` run that sets a threshold from the two builds are in
-[docs/reference.md](docs/reference.md#the-deepthinking-example).
-
 ## Check your own model
+
+Run the build on the device with the shipping toolchain, then check the states that it returns:
+
+```
+firstlight device SPEC BUILD -o STATES.npz --device "Samsung Galaxy S25"
+firstlight check SPEC --states STATES.npz
+```
+
+`firstlight device` compiles the build through Qualcomm AI Hub (QNN by default), runs 2 iterations on the phone, and
+writes the states with the toolchain version, so `check` applies the shipped threshold of that version when there is
+one. AI Hub compiles with its current QAIRT (2.51 on 2026-12-01), which has none: set it with `calibrate` (below).
+With `--toolchain tensorrt` it builds the graph with TensorRT on the local NVIDIA GPU instead (not yet tested on a
+GPU). The steps, the options and the run of a broken Galaxy S25 build are in [docs/device.md](docs/device.md).
+
+`firstlight check SPEC BUILD` without `--states` runs the build on the host under ONNX Runtime. It tests the graph,
+not the device: a host simulation of the quantized graph passed 30 of the 46 broken phone builds that it simulated
+(the table above).
+
+### The model files
 
 A model is a `spec.json` file next to an ONNX graph of one iteration. The graph takes each tensor of the hidden
 state and each task input by name, and gives `<name>_out` for each tensor of the hidden state. It gives `logits`
@@ -126,7 +130,61 @@ iteration 2 in each case.
 ([docs/reference.md](docs/reference.md#export-from-pytorch)).
 `examples/tiny_looped/` holds the smallest complete model, h_out = tanh(W h + U x): `spec.json`, `step.onnx`,
 `start.npz`, `inputs.npz`, and two builds made by `make_example.py` from PyTorch. `builds/fp16_weights.onnx` is
-correct and passes the check; `builds/negated_weights.onnx` is broken and fails it.
+correct and `builds/negated_weights.onnx` is broken. ONNX Runtime has no shipped threshold, so the example sets one
+with `calibrate` from the fp16 build before the check.
+
+<!-- ste: procedural -->
+1. Copy the example folder to a working folder. `calibrate` writes into the spec file, and the copy keeps the
+   example in the repository unchanged:
+
+   ```
+   cp -r examples/tiny_looped looped
+   ```
+
+2. Set the thresholds from the fp16 build:
+
+   ```
+   .venv/bin/firstlight calibrate looped/spec.json looped/builds/fp16_weights.onnx
+   ```
+
+   With one build, `calibrate` gives two warnings and the threshold 0.9999:
+
+   ```
+   cosine 1.0000  agreement 1.0000  looped/builds/fp16_weights.onnx
+   agreement threshold 1.0000  (builds: 1; lowest 1.000000, highest 1.000000; iteration 2, 10 inputs)
+   threshold 0.9999  (builds: 1; lowest 1.000000, highest 1.000000; iteration 2, 10 inputs)  written to looped/spec.json
+   ```
+
+3. Do the check on the broken build:
+
+   ```
+   .venv/bin/firstlight check looped/spec.json looped/builds/negated_weights.onnx
+   ```
+
+   The build fails the check (exit code 1):
+
+   ```
+   fail  cosine -0.2368  threshold 0.9999  margin -1.2367  (iteration 2, 10 inputs)  fails on: cosine, output agreement
+   iteration 1 cosine -1.0000  lowest input cosine -0.8393 (iteration 2)
+   output agreement 0.2000 (iteration 2, all positions)  threshold 1.0000  margin -0.8000
+   thresholds from looped/spec.json, set on: looped/builds/fp16_weights.onnx (run)
+   ```
+
+4. Do the check on the fp16 build:
+
+   ```
+   .venv/bin/firstlight check looped/spec.json looped/builds/fp16_weights.onnx
+   ```
+
+   The build passes the check (exit code 0):
+
+   ```
+   pass  cosine 1.0000  threshold 0.9999  margin +0.0001  (iteration 2, 10 inputs)
+   ```
+<!-- ste: end -->
+
+The fp16 build passes a threshold that it set itself. A threshold for real use comes from 10 or more correct
+builds (the steps below).
 
 <!-- ste: descriptive -->
 A correct build is a real build of your model that your toolchain compiled and that gives correct answers. The
@@ -189,26 +247,10 @@ If a build fails the check, do these steps:
 3. Make a new build with a different quantizer or a different precision, and do the check again.
 <!-- ste: end -->
 
-## Check on a device
+## Other commands
 
-`firstlight device` runs a build on a phone through Qualcomm AI Hub for 2 iterations and writes the file that
-`check --states` reads. With `--toolchain tensorrt` it builds the graph with TensorRT on the local NVIDIA GPU
-instead (not yet tested on a GPU). The steps, the options and a broken Galaxy S25 build to check
-(`examples/hrm_maze_s25/`) are in [docs/device.md](docs/device.md).
-
-## Energy of an iteration
-
-`firstlight energy` builds a graph with TensorRT on the local NVIDIA GPU, runs N iterations at batch size 1 three
-times, and reads the GPU's energy counter (NVML) before and after each repeat:
-
-```
-firstlight energy SPEC BUILD --toolchain tensorrt --precision fp16 -n 40000
-```
-
-It gives the energy of one iteration in mJ for each repeat and their spread, the time of one iteration and the mean
-power. The energy is the whole card's, with no idle power subtracted, as in the paper. `--engine FILE` runs an engine
-file in place of a build. Other toolchains are refused. An iteration is one call of the graph, as in `check`; a graph
-that updates its state k times per call gives the energy of k updates.
+The energy of an iteration ([docs/energy.md](docs/energy.md)), the paper's pricing
+([docs/pricing.md](docs/pricing.md)) and repair ([docs/repair.md](docs/repair.md)) have their own pages.
 
 ## In CI
 
@@ -226,7 +268,6 @@ The records in `firstlight/data/` are the benchmark: each build's label and the 
 | `gpu_builds.json` (`rows` with a `verdict`) | 50 L40S builds; set the GPU threshold | 29, 5, 16 | `cos_l1`, `cos_l2` (cosine), `agree_loop2` (agreement) |
 | `gpu_builds.json` (`rows` with a `verdict`) | 50 held-out A100 builds | 28, 6, 16 | as for the L40S |
 | `host_simulation.json` (`rows`) | 15 graphs of the held-out phone builds | | `sim_exact_s8`, the accuracy of the graph simulated on the host |
-| `pricing.json` (`cost`, `budget`) | 211 energy runs on the Jetson Nano, Jetson AGX and L40S; 36 devices timed on Sudoku-MLP | | `mean_steps`, `acc`, `J_per_correct` per run and the anchor's `mJ_per_step`; the host curve and `ms_per_iteration` per device. `firstlight replay pricing` reads it |
 | `build_census.json` (`rows`) | all 280 builds of the paper, 94 of them broken | 169, 17, 94 | `signals`: the scores above under one set of names ([docs/dataset.md](docs/dataset.md)) |
 
 The label (`label` or `verdict`: `PASS`, `WARN`, `FAIL`) is the paper's rule on the accuracy at the last
@@ -236,9 +277,10 @@ held-out builds that pass and the correct ones that fail. [docs/reference.md](do
 script of 12 lines that does this for output agreement on the phones and prints
 `threshold 0.7998  broken missed 5 of 47  correct flagged 0 of 24`. `firstlight bench file.py:function` does the same for
 any function of a build's signals, on the phones and on the A100, and
-[docs/dataset.md](docs/dataset.md) gives the schema and the built-in detectors. The records hold scores, not hidden states. A
-detector that reads the hidden states needs the raw states, which are in the private Hugging Face
-dataset `firstlight-raw` and are not released.
+[docs/dataset.md](docs/dataset.md) gives the schema and the built-in detectors. The records hold scores. The hidden
+states after iterations 1 and 2 are public in the Hugging Face dataset
+[stevenkolawole/firstlight-raw](https://huggingface.co/datasets/stevenkolawole/firstlight-raw), with the download
+steps in [docs/dataset.md](docs/dataset.md#hidden-states).
 
 ## Limits
 
@@ -248,11 +290,12 @@ dataset `firstlight-raw` and are not released.
   shows such a fault, `--agreement` fails the build on it, and `--answers` fails a build whose accuracy is broken.
 - Degraded builds (50 to 95% of fp32 accuracy) match correct ones in hidden state and pass; `--answers` names
   them.
-- ONNX Runtime has no shipped threshold; run `firstlight calibrate` for it. The DeepThinking example applies the
-  TensorRT threshold to two ONNX Runtime builds, whose cosines (0.0558 and 0.9984) lie far on either side of it.
-- The quickstart example's broken build is far enough from the fp32 model that its output agreement shows the
-  fault too (0.1749 against 0.9897). For a miss of output agreement, see the Galaxy S25 Maze build `w8a8_t` in
-  [docs/device.md](docs/device.md), one of the 5 broken held-out phone builds that output agreement misses.
+- ONNX Runtime has no shipped threshold; run `firstlight calibrate` for it. The DeepThinking example
+  ([docs/reference.md](docs/reference.md#the-deepthinking-example)) applies the TensorRT threshold to two ONNX
+  Runtime builds, whose cosines (0.0558 and 0.9984) lie far on either side of it.
+- Output agreement misses some broken builds and catches others. The quickstart build `w8a8_t` is one of the 5
+  broken held-out phone builds that it misses. The broken DeepThinking build is far enough from the fp32 model that
+  output agreement shows its fault too (0.1749 against 0.9897 for the correct build).
 
 ## Citation, credit and licence
 
