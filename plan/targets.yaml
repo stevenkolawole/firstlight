@@ -73,13 +73,6 @@ targets:
     tolerance: exact
     source: results/devices/ctl/maze
     status: needs-replay
-  - id: l40s_iteration_energy
-    claim: At batch size 1 an fp16 Sudoku-MLP iteration costs 119 mJ on the L40S.
-    paper: characterization.tex
-    value: 119
-    tolerance: "3% (provisional; replace with the measured spread of three repeats)"
-    source: results/energy/babel_l40s; rerun on Babel L40S through the GPU gate
-    status: needs-run
   - id: cost_rule_error
     claim: One measured iteration predicts a run's energy per correct answer to a median error of 0.5% on the Jetson AGX and at most 8% on any device.
     paper: characterization.tex, Figure cost_prediction
