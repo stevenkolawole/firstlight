@@ -1,7 +1,7 @@
-"""Upload the extracted states to the private Hugging Face dataset firstlight-raw.
+"""Upload the extracted states to the public Hugging Face dataset firstlight-raw.
 
-Writes README.md into the folder first, creates the dataset as private if it does not exist,
-uploads the folder, and fails if the dataset is not private afterwards.
+Writes README.md into the folder first, creates the dataset if it does not exist, and uploads
+the folder.
 """
 
 from __future__ import annotations
@@ -11,13 +11,19 @@ from pathlib import Path
 
 from huggingface_hub import HfApi
 
-README = """# firstlight-raw (private)
+README = """---
+license: cc-by-4.0
+---
+
+# firstlight-raw
 
 Hidden states after iterations 1 and 2 of the device builds behind "Intelligence per Iteration",
 in fp16, cut from the research chain files by `scripts/extract_states.py` of the FirstLight repo.
-`manifest.json` gives each file's source, sha256, shapes and the rule that cut it.
+`manifest.json` gives each file's source path in the research store, sha256, shapes and the rule
+that cut it. The states are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
-- `aihub_faults/<model>/dev_<precision>_<device>_<account>.npz`: Qualcomm AI Hub phone builds.
+- `aihub_faults/<model>/dev_<precision>_<device>_<account>.npz`: Qualcomm AI Hub phone builds;
+  `<account>` labels the AI Hub account that ran the build.
   `zH_steps`, `zL_steps` hold iterations 1 and 2 (axis 0). `host_fp32_n8.npz` is the host reference.
 - `trt_faults/work/<gpu>/<model>/carry_<build>.npz`: TensorRT builds on the L40S and the A100.
   `keep` lists the iterations kept (counted from 1).
@@ -40,16 +46,12 @@ def main() -> None:
     (a.folder / "README.md").write_text(README)
     api = HfApi()
     repo = f"{api.whoami()['name']}/{a.repo}"
-    api.create_repo(repo, repo_type="dataset", private=True, exist_ok=True)
-    if not api.dataset_info(repo).private:
-        raise RuntimeError(f"{repo} is not private; nothing was uploaded.")
+    api.create_repo(repo, repo_type="dataset", exist_ok=True)
     # With huggingface_hub 1.5.0's default worker count, hashing ran out of memory in an 8 GB job.
     api.upload_large_folder(
         repo_id=repo, repo_type="dataset", folder_path=str(a.folder), num_workers=2
     )
-    if not api.dataset_info(repo).private:
-        raise RuntimeError(f"{repo} is not private after the upload.")
-    print("UPLOAD_DONE private", flush=True)
+    print("UPLOAD_DONE", flush=True)
 
 
 if __name__ == "__main__":

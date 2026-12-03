@@ -122,7 +122,7 @@ def main() -> None:
             np.savez(dst, **arrays)
             digest = hashlib.sha256(dst.read_bytes()).hexdigest()
             manifest[str(dst.relative_to(a.out))] = {
-                "source": str(path),
+                "source": str(path.relative_to(root.parent)),
                 "file": str(dst.relative_to(a.out)),
                 "sha256": digest,
                 "bytes": dst.stat().st_size,
