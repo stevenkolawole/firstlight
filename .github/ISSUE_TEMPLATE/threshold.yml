@@ -1,0 +1,40 @@
+name: Threshold for a toolchain version
+description: Submit a threshold for a toolchain version that FirstLight does not ship, or labelled builds of a new device.
+title: "Threshold: <toolchain> <version> on <device>"
+body:
+  - type: input
+    id: toolchain
+    attributes:
+      label: Toolchain and exact version string
+      description: As the toolchain or `firstlight device` records it, for example `qnn 2.51.0.260929181845`.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: The device name, for example `Samsung Galaxy S25` or `L40S`.
+    validations:
+      required: true
+  - type: textarea
+    id: builds
+    attributes:
+      label: Labelled builds
+      description: One line for each build, 10 or more correct ones. Give the model, the precision, the quantizer and the accuracy at the last iteration against the fp32 model's.
+    validations:
+      required: true
+  - type: textarea
+    id: calibrate
+    attributes:
+      label: Output of firstlight calibrate
+      description: The full output of `firstlight calibrate` on the correct builds.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: states
+    attributes:
+      label: States files
+      description: A link to the states files of the builds (after iterations 1 and 2), or how to get them.
+    validations:
+      required: true

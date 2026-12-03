@@ -9,12 +9,11 @@ This card describes the benchmark records that ship with FirstLight and how to s
 - `firstlight bench module:function` scores any detector on the held-out phones and on the A100, with no change to
   the package. The paper's check, output agreement and DiFR are built-in detectors, and each reproduces its cells
   of the paper's check table.
-- The records hold scores, not hidden states. The hidden states stay in a private dataset; a group can ask for them
-  or add a device as described below.
+- The records hold scores. The hidden states after iterations 1 and 2 are public on Hugging Face, and a group adds
+  a device through an issue and a pull request, as described below.
 - The A100 set has gaps: 12 of its builds have no hidden states, it does not record output agreement after
   iteration 1 or the DiFR distance, and one of its builds has no label.
-- The records are licensed under CC BY 4.0, in the package and in any separate release; the code is under the
-  Apache License 2.0.
+- The records and the hidden states are licensed under CC BY 4.0; the code is under the Apache License 2.0.
 
 ## What a detector sees
 
@@ -94,19 +93,42 @@ It writes no hidden state, no path on a research machine and no account name.
 
 The records in `firstlight/data/` are licensed under the Creative Commons Attribution 4.0 International License
 (CC BY 4.0, [LICENSE-data](../LICENSE-data)), in the package and in any separate release of the benchmark. The code
-is under the Apache License 2.0 ([LICENSE](../LICENSE)). The README gives the licences of the two example models.
+is under the Apache License 2.0 ([LICENSE](../LICENSE)). The hidden states of `firstlight-raw` are under CC BY 4.0
+too. The README gives the licences of the two example models.
 
-## Hidden states, and how to get or add them
+## Hidden states
 
-The hidden states after iterations 1 and 2 of the phone and GPU builds are in the private Hugging Face dataset
-`firstlight-raw`, in fp16, and are not released. A group that needs them for a detector that reads hidden states
-can ask for them by opening an issue on the
-[FirstLight repository](https://github.com/stevenkolawole/firstlight/issues), so the request and its answer stay public.
+The hidden states after iterations 1 and 2 of the phone and GPU builds, in fp16, are in the public Hugging Face
+dataset [stevenkolawole/firstlight-raw](https://huggingface.co/datasets/stevenkolawole/firstlight-raw), under CC BY
+4.0. Download them with `huggingface_hub`, as the Galaxy S25 example downloads its graph:
 
-The way to add a device below is proposed, not decided. A group runs the paper's models on the device with `firstlight device` or its own toolchain,
-does the check against the host run, measures the accuracy of each build at its last iteration, and sends one row
-for each build in the schema above, with the hidden states after iterations 1 and 2 if it can share them. The way
-to send such rows is not yet decided either.
+```python
+from huggingface_hub import snapshot_download
+
+folder = snapshot_download("stevenkolawole/firstlight-raw", repo_type="dataset")
+```
+
+Give `allow_patterns="aihub_faults/*"` to download only the phone builds. The folders are:
+
+- `aihub_faults/<model>/dev_<precision>_<device>_<account>.npz`: the phone builds through Qualcomm AI Hub. `zH_steps`
+  and `zL_steps` hold iterations 1 and 2 on axis 0. `host_fp32_n8.npz` is the host reference.
+- `trt_faults/work/<gpu>/<model>/carry_<build>.npz`: the TensorRT builds on the L40S and the A100. `keep` lists the
+  iterations kept, counted from 1.
+- `trt_gate/work/<model>/carry_<build>.npz`: the TRM and HRM builds of the older TensorRT script. These hold the L40S
+  builds' states only (see the A100 gap below).
+
+`manifest.json` gives each file's source, sha256 and shapes. Every iteration-2 cosine of the 72 held-out phone builds
+and the 50 builds on each GPU recomputes from these files to within 1e-5 of the record (5e-3 for the 12 A100 builds
+of the gap), and the check's verdicts do not change (`scripts/replay_check.py`).
+
+## Add a device or a toolchain version
+
+A group runs the paper's models on the device with `firstlight device` or its own toolchain, does the check against
+the host run, and measures the accuracy of each build at its last iteration. It then opens an issue with the
+template "Threshold for a toolchain version" on the
+[FirstLight repository](https://github.com/stevenkolawole/firstlight/issues/new/choose), and a pull request that adds
+one row for each build to `firstlight/data/build_census.json` in the schema above, with the threshold when it sets
+one. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the steps.
 
 ## The A100 gap
 
