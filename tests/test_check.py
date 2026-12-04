@@ -171,7 +171,7 @@ def test_the_defaults_are_the_thresholds_of_the_paper():
 # The job records of real AI Hub runs, with the default that each recorded version must get.
 RECORDED_VERSIONS = [
     ("examples/hrm_maze_s25/device/s25_w8a8rope16.jobs.json", ("qnn", "2.45.0")),
-    ("examples/tiny_looped/device/s25_qnn.jobs.json", None),  # QAIRT 2.51.0
+    ("examples/tiny_looped/device/s25_qnn.jobs.json", ("qnn", "2.51.0")),
 ]
 
 

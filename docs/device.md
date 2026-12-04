@@ -225,9 +225,11 @@ include the copies to and from the host.
 ## Limits
 
 - 0.8207 and 0.7998 were set on the paper's phone builds, compiled with QAIRT 2.45, and are the default thresholds
-  of `check` for QAIRT 2.45.0. They apply to `jp1nk97kg`, which is QAIRT 2.45. A build that AI Hub compiles today
-  uses its default QAIRT (2.51 on 2026-12-01), which the job file records and which has no default, so set its
-  thresholds with `calibrate`.
+  of `check` for QAIRT 2.45.0. They apply to `jp1nk97kg`, which is QAIRT 2.45. They are also the default for QAIRT
+  2.51.0, the version AI Hub compiled with on 2026-12-04: on 9 S24 and S25 builds compiled with it, the 4 correct
+  builds scored cosine 0.8753 or more and the 5 broken builds 0.7697 or less
+  ([qairt_251_threshold.md](../plan/experiments/qairt_251_threshold.md)). A build of another QAIRT version has no
+  default, so set its thresholds with `calibrate`.
 - TFLite has no threshold, and AI Hub gives no toolchain version for a TFLite compile job. To check a TFLite build,
   give the states of TFLite builds that you know are correct to `firstlight calibrate SPEC --states FILE ...`.
   Then do the check with the thresholds that it sets.

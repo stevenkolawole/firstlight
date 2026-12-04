@@ -199,6 +199,12 @@ the source text. They are simulations; none speaks for the person.
   the 29 correct L40S builds), unrounded. `check` takes -t, then the spec's thresholds, then the default of the
   toolchain and release recorded with the --states file (a QAIRT build stamp after the release is allowed), and
   otherwise exits 2 with the calibrate command. readme-pitch merged with it.
+- Defaults keyed by (toolchain, release) since 2026-12-04 (f592dc6). Thresholds that `calibrate` writes record the
+  toolchain and version; `check` exits 2 on states of another one, warns when either side records none, and `-t`
+  skips the comparison. QAIRT 2.51.0 has the 2.45.0 values as its default: on 9 S24 and S25 builds compiled with
+  2.51 (4 correct, 5 broken, labels measured at iteration 8), correct builds scored cosine 0.8753 or more and broken
+  ones 0.7697 or less; agreement alone does not separate them (broken maze builds reach 0.886). Record:
+  `plan/experiments/qairt_251_threshold.md`.
 - Device backend persona reviews (2026-12-01): both NOT YET. Shared fixes are in progress on branch device-review.
   Steven's call: the S25 Maze demo cannot run for an outsider while the HRM graph is private (its checkpoint states no
   license). Options: ask Sapient and publish; or ship a broken build of a model whose license allows release.

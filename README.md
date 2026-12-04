@@ -89,7 +89,8 @@ firstlight check SPEC --states STATES.npz
 
 `firstlight device` compiles the build through Qualcomm AI Hub (QNN by default), runs 2 iterations on the phone, and
 writes the states with the toolchain version, so `check` applies the shipped threshold of that version when there is
-one. AI Hub compiles with its current QAIRT (2.51 on 2026-12-01), which has none: set it with `calibrate` (below).
+one. QNN has defaults for QAIRT 2.45 and 2.51, the version AI Hub compiled with on 2026-12-04; for another version, set
+the threshold with `calibrate` (below).
 With `--toolchain tensorrt` it builds the graph with TensorRT on the local NVIDIA GPU instead (it ran live on an L40S:
 [plan/experiments/l40s_int8_check.md](plan/experiments/l40s_int8_check.md)). The steps, the options and the run of a broken Galaxy S25 build are in [docs/device.md](docs/device.md).
 
@@ -232,8 +233,10 @@ version, set the thresholds with these steps.
 `firstlight check` takes its thresholds from `-t`, then from the `thresholds` that `calibrate` wrote into the spec,
 then from the default of the toolchain version recorded with the `--states` file. The defaults are the paper's:
 cosine 0.8207 and output agreement 0.7998 for QNN at QAIRT 2.45.0, set on 65 correct phone builds, and cosine
-0.8557 and output agreement 0.3850 for TensorRT 10.13.3.9, set on 29 correct L40S builds. The release must match:
-QAIRT 2.51 has no default. With `-t`, the agreement threshold comes only from `--agreement`. The last line of
+0.8557 and output agreement 0.3850 for TensorRT 10.13.3.9, set on 29 correct L40S builds. QAIRT 2.51.0 has the same
+QNN values: on 9 phone builds compiled with it, every correct build scored at least 0.8753 and every broken build at
+most 0.7697 ([plan/experiments/qairt_251_threshold.md](plan/experiments/qairt_251_threshold.md)). The release must
+match: another QAIRT version has no default. With `-t`, the agreement threshold comes only from `--agreement`. The last line of
 `check` names the source of the thresholds. With no threshold, `check` stops with exit code 2, names the
 toolchain version that it found, and gives the `calibrate` command. Thresholds that `calibrate` wrote record the
 toolchain and version of the states that set them: `check` exits with code 2 on states of another toolchain or

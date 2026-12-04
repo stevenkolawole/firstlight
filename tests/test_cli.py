@@ -721,10 +721,10 @@ def test_check_uses_the_default_of_a_matching_toolchain_version(tmp_path, capsys
 
 
 def test_check_names_a_toolchain_version_with_no_default(tmp_path, capsys):
-    spec, states, inputs = recorded_states(tmp_path, "2.51.0.251127121327")
+    spec, states, inputs = recorded_states(tmp_path, "2.52.0.251127121327")
     code, out, err = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
     assert code == 2 and out == ""
-    assert "qnn 2.51.0.251127121327" in err and f"firstlight calibrate {spec}" in err
+    assert "qnn 2.52.0.251127121327" in err and f"firstlight calibrate {spec}" in err
 
 
 def test_the_thresholds_of_the_spec_come_before_the_default(tmp_path, capsys):
@@ -758,30 +758,30 @@ def calibrated_on_qnn(tmp_path: Path, capsys, version: str):
 
 
 def test_calibrate_records_the_toolchain_and_version_of_the_states(tmp_path, capsys):
-    spec, _, _ = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    spec, _, _ = calibrated_on_qnn(tmp_path, capsys, "2.52.0.251127121327")
     thresholds = Spec.load(spec).thresholds
-    assert (thresholds["toolchain"], thresholds["version"]) == ("qnn", "2.51.0.251127121327")
+    assert (thresholds["toolchain"], thresholds["version"]) == ("qnn", "2.52.0.251127121327")
 
 
 def test_check_applies_thresholds_to_states_of_the_same_toolchain_version(tmp_path, capsys):
-    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.52.0.251127121327")
     code, out, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
     assert code == 0 and out.splitlines()[-1].startswith("thresholds from")
 
 
 def test_check_refuses_thresholds_set_on_another_toolchain_version(tmp_path, capsys):
-    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.52.0.251127121327")
     other = Path(states).with_name("other.npz")
     with np.load(states) as z:
         arrays = {k: z[k] for k in z.files}
     np.savez(other, **{**arrays, "toolchain_version": np.array("2.45.0")})
     code, out, err = run(["check", str(spec), "--states", str(other), "-i", str(inputs)], capsys)
     assert code == 2 and out == ""
-    assert "qnn 2.51.0.251127121327" in err and "qnn 2.45.0" in err
+    assert "qnn 2.52.0.251127121327" in err and "qnn 2.45.0" in err
 
 
 def test_t_skips_the_toolchain_check_of_the_thresholds(tmp_path, capsys):
-    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.52.0.251127121327")
     other = Path(states).with_name("other.npz")
     with np.load(states) as z:
         arrays = {k: z[k] for k in z.files}
@@ -792,7 +792,7 @@ def test_t_skips_the_toolchain_check_of_the_thresholds(tmp_path, capsys):
 
 
 def test_thresholds_without_a_toolchain_are_applied_with_a_warning(tmp_path, capsys):
-    spec, states, inputs = recorded_states(tmp_path, "2.51.0.251127121327")
+    spec, states, inputs = recorded_states(tmp_path, "2.52.0.251127121327")
     run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
     assert "toolchain" not in Spec.load(spec).thresholds
     code, _, err = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
@@ -800,7 +800,7 @@ def test_thresholds_without_a_toolchain_are_applied_with_a_warning(tmp_path, cap
 
 
 def test_calibrate_refuses_states_of_different_toolchain_versions(tmp_path, capsys):
-    spec, states, inputs = recorded_states(tmp_path, "2.51.0")
+    spec, states, inputs = recorded_states(tmp_path, "2.52.0")
     other = Path(states).with_name("other.npz")
     with np.load(states) as z:
         arrays = {k: z[k] for k in z.files}

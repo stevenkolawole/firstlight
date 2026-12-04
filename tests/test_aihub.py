@@ -85,7 +85,7 @@ class FakeHub(types.ModuleType):
         self.in_spec: dict[str, tuple] = {}
         self.out_spec: dict[str, tuple] = {}
         self.report_out_spec = True
-        self.metadata = {"ModelMetadataKey.QAIRT_SDK_VERSION": "2.51.0.260929181845"}
+        self.metadata = {"ModelMetadataKey.QAIRT_SDK_VERSION": "2.52.0.260929181845"}
 
     def Device(self, name: str) -> str:
         return name
@@ -166,10 +166,10 @@ def test_device_writes_the_states_that_check_reads(names, hub, tmp_path, capsys)
 def test_device_records_and_prints_the_qairt_version_of_the_compile_job(hub, tmp_path, capsys):
     assert run(tmp_path) == 0
     out = capsys.readouterr().out
-    assert "compile job j0  qnn 2.51.0.260929181845 for Samsung Galaxy S25" in out
-    assert "iteration 2: 1.234 ms on the device, qnn 2.51.0.260929181845" in out
+    assert "compile job j0  qnn 2.52.0.260929181845 for Samsung Galaxy S25" in out
+    assert "iteration 2: 1.234 ms on the device, qnn 2.52.0.260929181845" in out
     record = json.loads(jobs_path(tmp_path / "s25.npz").read_text())
-    assert record["toolchain_version"] == "2.51.0.260929181845"
+    assert record["toolchain_version"] == "2.52.0.260929181845"
 
 
 def test_a_rerun_with_changed_external_weights_does_not_use_the_jobs(hub, tmp_path, capsys):
