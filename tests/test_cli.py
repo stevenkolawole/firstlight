@@ -747,3 +747,64 @@ def test_t_comes_before_the_spec_and_the_default(tmp_path, capsys):
     code, out, _ = run(argv, capsys)
     assert code == 0 and "threshold 0.5000" in out.splitlines()[0]
     assert "default for" not in out and "thresholds from" not in out
+
+
+def calibrated_on_qnn(tmp_path: Path, capsys, version: str):
+    """Calibrate the head case on a states file recorded by QNN at ``version``."""
+    spec, states, inputs = recorded_states(tmp_path, version)
+    code, _, _ = run(["calibrate", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert code == 0
+    return spec, states, inputs
+
+
+def test_calibrate_records_the_toolchain_and_version_of_the_states(tmp_path, capsys):
+    spec, _, _ = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    thresholds = Spec.load(spec).thresholds
+    assert (thresholds["toolchain"], thresholds["version"]) == ("qnn", "2.51.0.251127121327")
+
+
+def test_check_applies_thresholds_to_states_of_the_same_toolchain_version(tmp_path, capsys):
+    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    code, out, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert code == 0 and out.splitlines()[-1].startswith("thresholds from")
+
+
+def test_check_refuses_thresholds_set_on_another_toolchain_version(tmp_path, capsys):
+    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    other = Path(states).with_name("other.npz")
+    with np.load(states) as z:
+        arrays = {k: z[k] for k in z.files}
+    np.savez(other, **{**arrays, "toolchain_version": np.array("2.45.0")})
+    code, out, err = run(["check", str(spec), "--states", str(other), "-i", str(inputs)], capsys)
+    assert code == 2 and out == ""
+    assert "qnn 2.51.0.251127121327" in err and "qnn 2.45.0" in err
+
+
+def test_t_skips_the_toolchain_check_of_the_thresholds(tmp_path, capsys):
+    spec, states, inputs = calibrated_on_qnn(tmp_path, capsys, "2.51.0.251127121327")
+    other = Path(states).with_name("other.npz")
+    with np.load(states) as z:
+        arrays = {k: z[k] for k in z.files}
+    np.savez(other, **{**arrays, "toolchain": np.array("tensorrt")})
+    argv = ["check", str(spec), "--states", str(other), "-i", str(inputs), "-t", "0.5"]
+    code, _, err = run(argv, capsys)
+    assert code == 0 and err == ""
+
+
+def test_thresholds_without_a_toolchain_are_applied_with_a_warning(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.51.0.251127121327")
+    run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
+    assert "toolchain" not in Spec.load(spec).thresholds
+    code, _, err = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert code in (0, 1) and "do not record the toolchain" in err
+
+
+def test_calibrate_refuses_states_of_different_toolchain_versions(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.51.0")
+    other = Path(states).with_name("other.npz")
+    with np.load(states) as z:
+        arrays = {k: z[k] for k in z.files}
+    np.savez(other, **{**arrays, "toolchain_version": np.array("2.45.0")})
+    argv = ["calibrate", str(spec), "--states", states, str(other), "-i", str(inputs)]
+    code, _, err = run(argv, capsys)
+    assert code == 2 and "different toolchain versions" in err

@@ -158,18 +158,19 @@ def test_the_defaults_are_the_thresholds_of_the_paper():
 
     first, _ = phone_sets()
     l40s, _ = gpu_sets()
+    key_of = {"qnn": ("qnn", "2.45.0"), "tensorrt": ("tensorrt", "10.13.3.9")}
     for name, key in (("qnn", "phone_threshold"), ("tensorrt", "gpu_threshold")):
         t = TARGETS[key]
-        assert DEFAULTS[name].cosine == pytest.approx(t["value"], abs=float(t["tolerance"]))
+        assert DEFAULTS[key_of[name]].cosine == pytest.approx(t["value"], abs=float(t["tolerance"]))
     phone = calibrate(builds(first, lambda x: 1 - x["scores"]["pred_agree_s2"], "label"))
     gpu = calibrate(builds(l40s, lambda r: r["agree_loop2"], "verdict"))
-    assert DEFAULTS["qnn"].agreement == pytest.approx(phone, abs=1e-12)
-    assert DEFAULTS["tensorrt"].agreement == pytest.approx(gpu, abs=1e-12)
+    assert DEFAULTS[("qnn", "2.45.0")].agreement == pytest.approx(phone, abs=1e-12)
+    assert DEFAULTS[("tensorrt", "10.13.3.9")].agreement == pytest.approx(gpu, abs=1e-12)
 
 
 # The job records of real AI Hub runs, with the default that each recorded version must get.
 RECORDED_VERSIONS = [
-    ("examples/hrm_maze_s25/device/s25_w8a8rope16.jobs.json", "qnn"),  # QAIRT 2.45.0
+    ("examples/hrm_maze_s25/device/s25_w8a8rope16.jobs.json", ("qnn", "2.45.0")),  # QAIRT 2.45.0
     ("examples/tiny_looped/device/s25_qnn.jobs.json", None),  # QAIRT 2.51.0
 ]
 
@@ -181,3 +182,13 @@ def test_the_default_matches_the_version_that_ai_hub_records(record, default):
     job = json.loads((Path(__file__).parents[1] / record).read_text())
     got = default_threshold(job["toolchain"], job["toolchain_version"])
     assert got is (DEFAULTS[default] if default else None), job["toolchain_version"]
+
+
+def test_two_versions_of_one_toolchain_have_their_own_defaults(monkeypatch):
+    from firstlight import DEFAULTS, DefaultThreshold, default_threshold
+
+    newer = DefaultThreshold("qnn", "2.99.0", 0.5, None, "a test entry")
+    monkeypatch.setitem(DEFAULTS, ("qnn", "2.99.0"), newer)
+    assert default_threshold("qnn", "2.99.0.260101000000") is newer
+    assert default_threshold("qnn", "2.45.0.260326154327") is DEFAULTS[("qnn", "2.45.0")]
+    assert default_threshold("qnn", "2.9.0") is None

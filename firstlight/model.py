@@ -38,7 +38,9 @@ class Spec:
     thresholds : dict | None
         The thresholds that the last ``firstlight calibrate`` wrote: ``cosine``, ``agreement``
         when the graph gives ``logits``, and ``set_on``, the files of the correct builds and
-        whether each was run or read from ``--states``. None before a calibration.
+        whether each was run or read from ``--states``. ``toolchain`` and ``version`` name the
+        toolchain and version that the states were recorded with, when ``calibrate`` read them.
+        None before a calibration.
     """
 
     graph: Path
@@ -79,7 +81,11 @@ class Spec:
         if thresholds is not None:
             ranges = {"cosine": (-1, 1), "agreement": (0, 1)}
             values = (
-                {k: v for k, v in thresholds.items() if k != "set_on"}
+                {
+                    k: v
+                    for k, v in thresholds.items()
+                    if k not in ("set_on", "toolchain", "version")
+                }
                 if isinstance(thresholds, dict)
                 else {}
             )
@@ -89,6 +95,10 @@ class Spec:
                 or set(values) - set(ranges)
                 or not isinstance(thresholds.get("set_on", []), list)
                 or any(
+                    not isinstance(thresholds.get(k, ""), str) for k in ("toolchain", "version")
+                )
+                or ("version" in thresholds) != ("toolchain" in thresholds)
+                or any(
                     not isinstance(v, (int, float))
                     or isinstance(v, bool)
                     or not ranges[k][0] <= v <= ranges[k][1]
@@ -97,7 +107,8 @@ class Spec:
             ):
                 raise ValueError(
                     f"The thresholds in {path} must hold 'cosine' from -1 to 1 and optionally "
-                    f"'agreement' from 0 to 1 and a list 'set_on', not {thresholds!r}."
+                    f"'agreement' from 0 to 1, a list 'set_on', and the strings 'toolchain' and "
+                    f"'version' together, not {thresholds!r}."
                 )
         return cls(
             graph=path.parent / raw["graph"],

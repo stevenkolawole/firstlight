@@ -584,6 +584,7 @@ def main(argv: list[str] | None = None) -> int:
     import onnxruntime
 
     from . import DEFAULTS, Spec, calibrate, check, default_threshold, host_run
+    from .check import same_version
 
     # ONNX Runtime 1.23.2 warns once for each unused initializer of a quantized graph (26 lines).
     onnxruntime.set_default_logger_severity(3)
@@ -598,6 +599,29 @@ def main(argv: list[str] | None = None) -> int:
             if args.threshold is None:
                 args.threshold = stored.get("cosine")
             found = _recorded_toolchain(args.states) if args.states else None
+            if from_spec and "toolchain" in stored:
+                if found is None:
+                    if args.states:
+                        print(
+                            f"warning: no toolchain recorded with {args.states}; its thresholds "
+                            f"were set on {stored['toolchain']} {stored['version']}.",
+                            file=sys.stderr,
+                        )
+                elif found[0] != stored["toolchain"] or not (
+                    same_version(found[1], stored["version"])
+                    or same_version(stored["version"], found[1])
+                ):
+                    raise ValueError(
+                        f"The thresholds in {args.spec} were set on {stored['toolchain']} "
+                        f"{stored['version']}, but {args.states} was recorded with {found[0]} "
+                        f"{found[1]}. Run calibrate on builds of that toolchain, or give -t."
+                    )
+            elif from_spec and args.states:
+                print(
+                    f"warning: the thresholds in {args.spec} do not record the toolchain they "
+                    "were set on, so they are not compared with the states.",
+                    file=sys.stderr,
+                )
             default = None
             if args.threshold is None and found is not None:
                 default = default_threshold(*found)
@@ -612,7 +636,7 @@ def main(argv: list[str] | None = None) -> int:
                     where = f"no toolchain recorded with {args.states}, so no default threshold"
                 else:
                     where = "no default threshold for a build run under ONNX Runtime"
-                known = ", ".join(f"{d.toolchain} {d.version}" for d in DEFAULTS.values())
+                known = ", ".join(f"{name} {release}" for name, release in DEFAULTS)
                 raise ValueError(
                     f"The spec {args.spec} has no threshold, no -t is given, and there is {where} "
                     f"(defaults exist for {known}). Set the threshold with calibrate on builds "
@@ -717,6 +741,24 @@ def main(argv: list[str] | None = None) -> int:
         if None not in agreed:
             raw["thresholds"]["agreement"] = a_threshold
         how = ["run"] * len(builds) + ["states"] * len(files)
+        recorded = {
+            found
+            for f, lab in zip(files, labels[len(builds) :])
+            if lab == "correct" and (found := _recorded_toolchain(f)) is not None
+        }
+        release = min((v for _, v in recorded), key=len, default="")
+        if len({name for name, _ in recorded}) > 1 or not all(
+            same_version(v, release) for _, v in recorded
+        ):
+            print(
+                "error: the correct builds were recorded with different toolchain versions: "
+                + ", ".join(f"{name} {v}" for name, v in sorted(recorded)),
+                file=sys.stderr,
+            )
+            return 2
+        if recorded:
+            raw["thresholds"]["toolchain"] = next(iter(recorded))[0]
+            raw["thresholds"]["version"] = release
         raw["thresholds"]["set_on"] = [
             {"file": f, "how": h} for f, h, lab in zip(sources, how, labels) if lab == "correct"
         ]

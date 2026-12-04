@@ -142,15 +142,15 @@ class DefaultThreshold:
 
 # The values are the lowest scores of the correct builds in firstlight/data, unrounded, so that
 # each default equals the paper's threshold (plan/targets.yaml: phone_threshold, gpu_threshold).
-DEFAULTS = {
-    "qnn": DefaultThreshold(
+DEFAULTS: dict[tuple[str, str], DefaultThreshold] = {
+    ("qnn", "2.45.0"): DefaultThreshold(
         toolchain="qnn",
         version="2.45.0",
         cosine=0.8206705575659003,
         agreement=0.7997530864197531,
         source="65 correct phone builds of the paper (phone_first_set.json)",
     ),
-    "tensorrt": DefaultThreshold(
+    ("tensorrt", "10.13.3.9"): DefaultThreshold(
         toolchain="tensorrt",
         version="10.13.3.9",
         cosine=0.8557187052779881,
@@ -158,6 +158,14 @@ DEFAULTS = {
         source="29 correct L40S builds of the paper (gpu_builds.json)",
     ),
 }
+
+
+def same_version(recorded: str, release: str) -> bool:
+    """Return True when a recorded version is the release, or the release and a build stamp.
+
+    The build stamp follows a dot (QAIRT gives ``2.45.0.260326154327``).
+    """
+    return recorded == release or recorded.startswith(release + ".")
 
 
 def default_threshold(toolchain: str, version: str) -> DefaultThreshold | None:
@@ -173,9 +181,12 @@ def default_threshold(toolchain: str, version: str) -> DefaultThreshold | None:
     Returns
     -------
     DefaultThreshold | None
-        The entry whose toolchain and release match exactly.
+        The entry of the toolchain whose release matches the version; the longest release when
+        several match.
     """
-    entry = DEFAULTS.get(toolchain)
-    if entry is None or not (version == entry.version or version.startswith(entry.version + ".")):
-        return None
-    return entry
+    matches = [
+        (release, entry)
+        for (name, release), entry in DEFAULTS.items()
+        if name == toolchain and same_version(version, release)
+    ]
+    return max(matches, key=lambda m: len(m[0]))[1] if matches else None
