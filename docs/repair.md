@@ -4,8 +4,10 @@ Repair runs more iterations of the fp32 graph after the run of a build that fail
 reads the state that the device gave after its last iteration, runs K more iterations of the graph of the spec in
 fp32 under ONNX Runtime on the host, one input at a time, and gives the accuracy after each of them.
 
-Status: tested against a fake AI Hub (`tests/test_aihub.py::test_repair_continues_the_device_run_in_fp32`). No
-device run is recorded in this repository, so this page quotes no result.
+Status: tested against a fake AI Hub (`tests/test_aihub.py::test_repair_continues_the_device_run_in_fp32`). The
+repair of the broken S25 Maze build ran live: the device iterations ran on a Galaxy S25 through AI Hub, and 5 fp32
+iterations on the host brought it from 0 to 44 of 50 mazes (88%), as in the paper. The record is
+[plan/experiments/s25_maze_repair.md](../plan/experiments/s25_maze_repair.md).
 
 <!-- ste: procedural -->
 1. Run the build on the device to the limit of the spec. `--iterations` is the number of iterations on the device:

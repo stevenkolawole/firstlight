@@ -172,9 +172,10 @@ the tiny run and of a TFLite run at 0.044 ms and 0.046 ms for each iteration.
 ## On an NVIDIA GPU
 
 `firstlight device --toolchain tensorrt` builds the graph with TensorRT on the GPU of the computer that runs it,
-runs 2 iterations, and writes the same states file as the AI Hub run. Status: not tested on a GPU. The tests run it
-against a fake TensorRT on the host; the first live run, on an L40S, is planned in
-`plan/experiments/l40s_int8_check.sbatch`. So this section quotes no output.
+runs 2 iterations, and writes the same states file as the AI Hub run. Status: the tests run it against a fake
+TensorRT on the host, and it ran live on an L40S: the fp16 build of the DeepThinking maze passed the check and its
+explicit INT8 build failed it, at the default thresholds of TensorRT 10.13.3.9
+([plan/experiments/l40s_int8_check.md](../plan/experiments/l40s_int8_check.md)). This section quotes no output.
 
 <!-- ste: procedural -->
 1. Install TensorRT and cuda-python:

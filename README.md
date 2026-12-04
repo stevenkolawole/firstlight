@@ -90,8 +90,8 @@ firstlight check SPEC --states STATES.npz
 `firstlight device` compiles the build through Qualcomm AI Hub (QNN by default), runs 2 iterations on the phone, and
 writes the states with the toolchain version, so `check` applies the shipped threshold of that version when there is
 one. AI Hub compiles with its current QAIRT (2.51 on 2026-12-01), which has none: set it with `calibrate` (below).
-With `--toolchain tensorrt` it builds the graph with TensorRT on the local NVIDIA GPU instead (not yet tested on a
-GPU). The steps, the options and the run of a broken Galaxy S25 build are in [docs/device.md](docs/device.md).
+With `--toolchain tensorrt` it builds the graph with TensorRT on the local NVIDIA GPU instead (it ran live on an L40S:
+[plan/experiments/l40s_int8_check.md](plan/experiments/l40s_int8_check.md)). The steps, the options and the run of a broken Galaxy S25 build are in [docs/device.md](docs/device.md).
 
 `firstlight check SPEC BUILD` without `--states` runs the build on the host under ONNX Runtime. It tests the graph,
 not the device: a host simulation of the quantized graph passed 30 of the 46 broken phone builds that it simulated
@@ -113,7 +113,7 @@ only if you measure the accuracy with `--answers`. The check needs the first fiv
 | `halt` | Optional. The output that halts an input when it is more than 0, or `null`. |
 | `limit` | Optional. The maximum number of iterations, at least 2. `--answers` needs it. |
 | `classes_axis` | Optional. The axis of `logits` that holds the classes (default -1; 1 for DeepThinking). |
-| `thresholds` | Written by `calibrate`: `cosine`, `agreement` when the graph gives `logits`, and `set_on`, the builds that set them. |
+| `thresholds` | Written by `calibrate`: `cosine`, `agreement` when the graph gives `logits`, `toolchain` and `version` of the states that set them, and `set_on`, the builds that set them. |
 
 <!-- ste: descriptive -->
 The build is a second ONNX graph with the same tensor names. FirstLight gives the inputs to each graph one at a
@@ -180,6 +180,9 @@ with `calibrate` from the fp16 build before the check.
 
    ```
    pass  cosine 1.0000  threshold 0.9999  margin +0.0001  (iteration 2, 10 inputs)
+   iteration 1 cosine 1.0000  lowest input cosine 1.0000 (iteration 2)
+   output agreement 1.0000 (iteration 2, all positions)  threshold 1.0000  margin +0.0000
+   thresholds from looped/spec.json, set on: looped/builds/fp16_weights.onnx (run)
    ```
 <!-- ste: end -->
 
@@ -232,7 +235,9 @@ cosine 0.8207 and output agreement 0.7998 for QNN at QAIRT 2.45.0, set on 65 cor
 0.8557 and output agreement 0.3850 for TensorRT 10.13.3.9, set on 29 correct L40S builds. The release must match:
 QAIRT 2.51 has no default. With `-t`, the agreement threshold comes only from `--agreement`. The last line of
 `check` names the source of the thresholds. With no threshold, `check` stops with exit code 2, names the
-toolchain version that it found, and gives the `calibrate` command. A build fails the check when its cosine is
+toolchain version that it found, and gives the `calibrate` command. Thresholds that `calibrate` wrote record the
+toolchain and version of the states that set them: `check` exits with code 2 on states of another toolchain or
+version, and warns when the spec or the states record none. `-t` skips this comparison. A build fails the check when its cosine is
 below the threshold. It also fails when its output agreement is below the agreement threshold, when both runs
 give answers. Without `-i`, `check`, `calibrate` and `device` read `inputs.npz` next to the spec.
 
