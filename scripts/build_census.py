@@ -2,7 +2,9 @@
 
 A port of builds() in EdgeTTC_MLSys/scripts/fault_census.py (the paper's census table) that keeps,
 for each build, its label, its accuracy ratio and the label-free signals of the check table.
-It writes no hidden state, no host path and no account name.
+It writes no hidden state, no host path and no account name. A row with a ``source`` field was
+contributed through an issue and a pull request (CONTRIBUTING.md); the script keeps those rows
+and rebuilds the others.
 
 Run: python scripts/build_census.py ~/workspace/emnlp-26/EdgeTRM
 """
@@ -31,6 +33,13 @@ def verdict(acc: float, ref: float) -> str:
     """Return the paper's label of a build from its accuracy and the accuracy of its reference."""
     q = acc / ref if ref else 0.0
     return "correct" if q >= 0.95 else ("broken" if q < 0.5 else "degraded")
+
+
+def contributed_rows(path: Path) -> list[dict]:
+    """Return the rows of a census file that have a ``source`` field, or none if it is missing."""
+    if not path.exists():
+        return []
+    return [r for r in json.loads(path.read_text())["rows"] if "source" in r]
 
 
 def row(set_, device, toolchain, model, precision, label, ratio, reference, signals):
@@ -171,13 +180,15 @@ def main() -> None:
 
     counts = Counter(r["label"] for r in rows)
     assert len(rows) == 280 and counts["broken"] == 94, (len(rows), counts)
+    contributed = contributed_rows(OUT)
+    rows += contributed
     OUT.write_text(
         json.dumps(
             {
                 "description": "The label and the label-free signals of each build of the "
-                "paper's census (Intelligence per Iteration, Table tab:faults). Written by "
-                "scripts/build_census.py from the research records; docs/dataset.md gives "
-                "the schema.",
+                "paper's census (Intelligence per Iteration, Table tab:faults), then the rows "
+                "that groups contributed. Written by scripts/build_census.py from the research "
+                "records; docs/dataset.md gives the schema.",
                 "rule": "label from accuracy_ratio, the build's accuracy at the last iteration "
                 "over its reference's: correct >= 0.95, broken < 0.5, degraded between",
                 "rows": rows,
@@ -186,7 +197,10 @@ def main() -> None:
         )
         + "\n"
     )
-    print(f"wrote {OUT}: {len(rows)} builds, {counts['broken']} broken")
+    print(
+        f"wrote {OUT}: {len(rows) - len(contributed)} builds of the paper, "
+        f"{counts['broken']} broken, and {len(contributed)} contributed"
+    )
 
 
 if __name__ == "__main__":

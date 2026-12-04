@@ -76,6 +76,8 @@ The file is one JSON object. `rows` is a list with one object for each build. Ea
 - `reference`: the run that gives the reference accuracy. `host fp32` is the host run. `board fp32` is the fp32
   build on the same board. `best board fp32` is the highest accuracy of an fp32 board build of the same model.
 - `signals`: the signals that a detector can read. A signal that is not recorded for the build is not in the dict.
+- `source`: only on a row that a group contributed: the issue that it came with, for example `issue 12`. The rows of
+  the paper have no `source`. `scripts/build_census.py` keeps the rows with a `source` when it rebuilds the file.
 
 The signals are:
 
@@ -86,7 +88,8 @@ The signals are:
   mean norm of the projected reference. A higher value is farther from the reference.
 <!-- ste: end -->
 
-`scripts/build_census.py` writes the file from the research records, with the rules of the paper's census script.
+`scripts/build_census.py` writes the rows of the paper from the research records, with the rules of the paper's
+census script, and keeps the rows that groups contributed.
 It writes no hidden state, no path on a research machine and no account name.
 
 ## Licence
@@ -127,8 +130,8 @@ A group runs the paper's models on the device with `firstlight device` or its ow
 the host run, and measures the accuracy of each build at its last iteration. It then opens an issue with the
 template "Threshold for a toolchain version" on the
 [FirstLight repository](https://github.com/stevenkolawole/firstlight/issues/new/choose), and a pull request that adds
-one row for each build to `firstlight/data/build_census.json` in the schema above, with the threshold when it sets
-one. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the steps.
+one row for each build to `firstlight/data/build_census.json` in the schema above, each with its `source`, and the
+threshold when it sets one as a new `(toolchain, release)` entry of `DEFAULTS`. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the steps.
 
 ## The A100 gap
 

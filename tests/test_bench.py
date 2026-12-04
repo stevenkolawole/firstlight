@@ -74,7 +74,7 @@ def test_bench_gives_exit_code_2_for_a_detector_that_does_not_exist(capsys):
 
 
 def test_the_census_has_the_builds_and_the_broken_builds_of_the_paper():
-    rows = census()
+    rows = [r for r in census() if "source" not in r]
     target = TARGETS["build_census"]["value"]
     assert len(rows) == target["builds"]
     assert sum(r["label"] == "broken" for r in rows) == target["broken"]
@@ -124,3 +124,19 @@ def test_the_signals_hold_no_field_that_gives_the_label():
         "projected_distance_8",
     }
     assert set().union(*(r["signals"] for r in census())) == allowed
+
+
+def test_the_census_script_keeps_the_rows_that_groups_contributed(tmp_path):
+    import importlib.util
+    import json
+
+    path = Path(__file__).parents[1] / "scripts" / "build_census.py"
+    spec = importlib.util.spec_from_file_location("build_census", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    mine = {"set": "phones_threshold", "label": "correct", "signals": {}}
+    contributed = {**mine, "set": "qnn_2_51", "source": "issue 12"}
+    file = tmp_path / "census.json"
+    file.write_text(json.dumps({"rows": [mine, contributed]}))
+    assert module.contributed_rows(file) == [contributed]
+    assert module.contributed_rows(tmp_path / "missing.json") == []

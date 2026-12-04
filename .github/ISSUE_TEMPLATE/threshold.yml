@@ -20,7 +20,7 @@ body:
     id: builds
     attributes:
       label: Labelled builds
-      description: One line for each build, 10 or more correct ones. Give the model, the precision, the quantizer and the accuracy at the last iteration against the fp32 model's.
+      description: One line for each build, 10 or more correct ones. Give the model, the precision, the quantizer and the accuracy at the last iteration against the fp32 model's. Rows that join the census get the field `source` with the number of this issue.
     validations:
       required: true
   - type: textarea

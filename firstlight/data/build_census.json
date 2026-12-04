@@ -1,5 +1,5 @@
 {
- "description": "The label and the label-free signals of each build of the paper's census (Intelligence per Iteration, Table tab:faults). Written by scripts/build_census.py from the research records; docs/dataset.md gives the schema.",
+ "description": "The label and the label-free signals of each build of the paper's census (Intelligence per Iteration, Table tab:faults), then the rows that groups contributed. Written by scripts/build_census.py from the research records; docs/dataset.md gives the schema.",
  "rule": "label from accuracy_ratio, the build's accuracy at the last iteration over its reference's: correct >= 0.95, broken < 0.5, degraded between",
  "rows": [
   {
