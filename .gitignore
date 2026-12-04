@@ -10,3 +10,11 @@ examples/hrm_maze_s25/device/*.npz
 docs/_build/
 plan/experiments/s25_maze_repair_work/
 plan/experiments/qairt_251_threshold_work/
+
+# Working notes, kept locally
+plan/reviewers/
+plan/STATE.md
+plan/LOOP.md
+plan/gaps.yaml
+plan/progress.yaml
+plan/progress.py

@@ -13,11 +13,11 @@ Every sentence in this repository is written one of two ways. The test is what t
 | Command-line help, error messages, warnings | STE |
 | Record schema and configuration reference (field definitions) | STE, descriptive |
 | Glossary, change log entries | STE, descriptive |
-| `plan/LOOP.md`, `plan/STANDARDS.md` rules, agent briefs | STE, procedural |
+| `plan/STANDARDS.md` rules, agent briefs | STE, procedural |
 | Docstrings: the first sentence and the argument, return and error lines | STE |
 | Landing page, the opening of `README.md` | writing guide |
 | Benchmark description and motivation | writing guide |
-| Design notes and the reasoning in `plan/STATE.md` | writing guide |
+| Design notes and the reasoning of a change | writing guide |
 | Code comments that give a reason | writing guide |
 | Experiment specs in `plan/experiments/` | writing guide; the procedure steps in STE |
 

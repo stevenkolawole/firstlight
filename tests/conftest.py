@@ -1,8 +1,7 @@
 """Register the slow and aihub markers and keep the record of which slow tests passed.
 
-The record, plan/slow_passed.json, is committed on purpose: plan/progress.py counts a slow
-target from it without rerunning the slow tests. Each entry holds the digest of the sources it
-passed on, and progress.py counts an entry only while the sources still have that digest.
+The record, plan/slow_passed.json, is committed on purpose: it shows which slow tests passed
+without rerunning them. Each entry holds the digest of the sources it passed on.
 """
 
 from __future__ import annotations
