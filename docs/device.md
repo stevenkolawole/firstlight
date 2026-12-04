@@ -38,7 +38,7 @@ To run the `w8a8rope16` build on the device again, do these steps:
 1. Download the fp32 graph from Hugging Face into the example folder:
 
    ```
-   .venv/bin/pip install huggingface_hub
+   .venv/bin/pip install -e '.[examples]'
    .venv/bin/python examples/hrm_maze_s25/fetch_graph.py
    ```
 
@@ -97,8 +97,9 @@ To do the check on the recorded states of the `w8a8_t` build without an AI Hub a
 
 ## Your own build
 
-The example is the tiny looped model, h_out = tanh(W h + U x). The paper's thresholds do not apply to it, so set
-its thresholds with `calibrate` from a build that you know is correct.
+The example is the tiny looped model, h_out = tanh(W h + U x). The default thresholds apply to any model that
+is compiled with their toolchain version, but they were set on the paper's models, and `check` prints a note when
+the graph is not one of them. To set thresholds on this model, use `calibrate` on a build that you know is correct.
 
 <!-- ste: procedural -->
 1. Install the AI Hub client and write your AI Hub account file. Get the API token from the settings page of AI
@@ -226,10 +227,8 @@ include the copies to and from the host.
 
 - 0.8207 and 0.7998 were set on the paper's phone builds, compiled with QAIRT 2.45, and are the default thresholds
   of `check` for QAIRT 2.45.0. They apply to `jp1nk97kg`, which is QAIRT 2.45. They are also the default for QAIRT
-  2.51.0, the version AI Hub compiled with on 2026-12-04: on 9 S24 and S25 builds compiled with it, the 4 correct
-  builds scored cosine 0.8753 or more and the 5 broken builds 0.7697 or less
-  ([qairt_251_threshold.md](../plan/experiments/qairt_251_threshold.md)). A build of another QAIRT version has no
-  default, so set its thresholds with `calibrate`.
+  2.51.0, the version AI Hub compiled with on 2026-12-04 (the evidence is in the README, under "The check"). A build
+  of another QAIRT version has no default, so set its thresholds with `calibrate`.
 - TFLite has no threshold, and AI Hub gives no toolchain version for a TFLite compile job. To check a TFLite build,
   give the states of TFLite builds that you know are correct to `firstlight calibrate SPEC --states FILE ...`.
   Then do the check with the thresholds that it sets.

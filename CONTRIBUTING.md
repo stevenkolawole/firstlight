@@ -5,7 +5,7 @@ for new builds or devices. Both start with an issue and end with a pull request.
 
 ## A threshold for a toolchain version
 
-The check needs one threshold for each toolchain version. Two ship, for QNN at QAIRT 2.45.0 and TensorRT 10.13.3.9
+The check needs one threshold for each toolchain version. Three ship, for QNN at QAIRT 2.45.0 and 2.51.0 and TensorRT 10.13.3.9
 (`DEFAULTS` in `firstlight/check.py`, keyed by toolchain and release).
 
 1. Make 10 or more builds of one model with the toolchain version, at different precisions and with different

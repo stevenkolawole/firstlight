@@ -1,7 +1,7 @@
 The Maze HRM model and the states of its w8a8_t build on a Samsung Galaxy S25 (QNN through Qualcomm AI Hub),
 for 5 mazes. Paths of the research files are relative to emnlp-26/EdgeTRM.
 
-s25_states.npz  Hugging Face dataset stevenkolawole/firstlight-raw (private),
+s25_states.npz  Hugging Face dataset stevenkolawole/firstlight-raw (public),
                 aihub_faults/maze/dev_w8a8_t_Samsung_Galaxy_S25_acct3.npz, md5 9175b1593c549922bc440629c809cad5.
                 iteration_1 = zH_steps[0, 0:5, 0], iteration_2 = zH_steps[1, 0:5, 0] (fp16, as recorded);
                 predictions = preds[0:2, 0:5]. Mazes 0-4 of the 50.

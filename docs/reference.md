@@ -47,7 +47,7 @@ warning: the cosines lie within 0.0000 of each other (less than 0.01). The thres
 The paper's thresholds are 0.8207 for QNN through Qualcomm AI Hub with QAIRT 2.45, set on 65 correct phone builds,
 and 0.8557 for TensorRT 10.13.3.9, set on 29 correct L40S builds. They are FirstLight's defaults for these two toolchain
 versions (`firstlight.DEFAULTS`), with the output agreement thresholds 0.7998 for QNN and 0.3850 for TensorRT: the
-lowest output agreement of the same correct builds.
+lowest output agreement of the same correct builds. QNN at QAIRT 2.51.0 is a third default, with the QNN values.
 
 ## Files
 

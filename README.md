@@ -6,8 +6,12 @@ iteration, and the hidden state leaves the fp32 model's path within two iteratio
 a build on the device and compares its hidden state with the fp32 model's by cosine, with no labels and 24 to 150
 times fewer iterations than scoring answers (48 for the Sudoku models, 300 for DeepThinking). On held-out builds it
 caught 63 of 63 broken builds and flagged 0 of 52 correct ones, where output agreement missed 13. Each toolchain
-version needs one threshold: two ship, for QNN at QAIRT 2.45 and TensorRT 10.13.3.9, and `firstlight calibrate`
-sets one for any other version.
+version needs one threshold: three ship, for QNN at QAIRT 2.45 and 2.51 and for TensorRT 10.13.3.9, and
+`firstlight calibrate` sets one for any other version.
+
+QAIRT 2.51 broke Sudoku-MLP w8a8: correct under QAIRT 2.45, it solves 0 puzzles under 2.51, and the check caught it
+at iteration 2 (cosine 0.26; [record](plan/experiments/qairt_251_threshold.md)). Run the check again on each
+compiler upgrade.
 
 | Signal, compared with the fp32 model | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
 |---|---|---|
@@ -43,7 +47,7 @@ first run downloads the 37 MB fp32 Maze graph.
 
    ```
    git clone https://github.com/stevenkolawole/firstlight && cd firstlight
-   python -m venv .venv && .venv/bin/pip install -e . huggingface_hub
+   python -m venv .venv && .venv/bin/pip install -e '.[examples]'
    ```
 
 2. Download the fp32 graph (37 MB) from Hugging Face into the example folder:
@@ -52,25 +56,25 @@ first run downloads the 37 MB fp32 Maze graph.
    .venv/bin/python examples/hrm_maze_s25/fetch_graph.py
    ```
 
-3. Do the check on the recorded states, at the paper's QNN thresholds:
+3. Do the check on the recorded states, at the default thresholds of QNN at QAIRT 2.45:
 
    ```
    .venv/bin/firstlight check examples/hrm_maze_s25/spec.json \
-       --states examples/hrm_maze_s25/s25_states.npz -t 0.8207 --agreement 0.7998
+       --states examples/hrm_maze_s25/s25_states.npz
    ```
 
    The build fails the check (exit code 1):
 
    ```
-   fail  cosine 0.7753  threshold 0.8207  margin -0.0454  (iteration 2, 5 inputs)  fails on: cosine
+   fail  cosine 0.7753  threshold 0.8207  margin -0.0453  (iteration 2, 5 inputs)  fails on: cosine
    iteration 1 cosine 0.8128  lowest input cosine 0.7420 (iteration 2)
    output agreement 0.8998 (iteration 2, all positions)  threshold 0.7998  margin +0.1000
+   threshold 0.8207, agreement threshold 0.7998: default for qnn 2.45.0 (set on 65 correct phone builds of the paper (phone_first_set.json))
    ```
 <!-- ste: end -->
 
-A states file that `firstlight device` writes records its toolchain version, so `check` applies the shipped
-default without `-t`. The states of this example were recorded before `firstlight device` wrote that record, so
-the command gives the thresholds explicitly.
+A states file records its toolchain and version (here QNN, QAIRT 2.45.0), so `check` applies the shipped default
+without `-t`.
 
 On these 5 mazes the cosine, 0.7753, is below the QNN threshold 0.8207, so the build fails. Its output agreement,
 0.8998, is above 0.7998, the lowest output agreement of the 65 correct phone builds that set the thresholds, so
@@ -89,8 +93,7 @@ firstlight check SPEC --states STATES.npz
 
 `firstlight device` compiles the build through Qualcomm AI Hub (QNN by default), runs 2 iterations on the phone, and
 writes the states with the toolchain version, so `check` applies the shipped threshold of that version when there is
-one. QNN has defaults for QAIRT 2.45 and 2.51, the version AI Hub compiled with on 2026-12-04; for another version, set
-the threshold with `calibrate` (below).
+one. For another version, set the threshold with `calibrate` (below).
 With `--toolchain tensorrt` it builds the graph with TensorRT on the local NVIDIA GPU instead (it ran live on an L40S:
 [plan/experiments/l40s_int8_check.md](plan/experiments/l40s_int8_check.md)). The steps, the options and the run of a broken Galaxy S25 build are in [docs/device.md](docs/device.md).
 
@@ -199,7 +202,7 @@ does not set the threshold.
 
 ### The thresholds
 
-QNN at QAIRT 2.45 and TensorRT 10.13.3.9 have default thresholds (see the check below). For another toolchain
+QNN at QAIRT 2.45 and 2.51 and TensorRT 10.13.3.9 have default thresholds (see the check below). For another toolchain
 version, set the thresholds with these steps.
 
 <!-- ste: procedural -->
@@ -234,9 +237,13 @@ version, set the thresholds with these steps.
 then from the default of the toolchain version recorded with the `--states` file. The defaults are the paper's:
 cosine 0.8207 and output agreement 0.7998 for QNN at QAIRT 2.45.0, set on 65 correct phone builds, and cosine
 0.8557 and output agreement 0.3850 for TensorRT 10.13.3.9, set on 29 correct L40S builds. QAIRT 2.51.0 has the same
-QNN values: on 9 phone builds compiled with it, every correct build scored at least 0.8753 and every broken build at
-most 0.7697 ([plan/experiments/qairt_251_threshold.md](plan/experiments/qairt_251_threshold.md)). The release must
-match: another QAIRT version has no default. With `-t`, the agreement threshold comes only from `--agreement`. The last line of
+QNN values. On the 9 S24 and S25 builds compiled with it, 4 are correct (cosine 0.8753 or more) and 5 are broken
+(0.7697 or less), and no build lies between 0.77 and 0.87; two of the broken maze builds, w8a8 and w8a8_nofuse2,
+give bit-identical states and answers
+([plan/experiments/qairt_251_threshold.md](plan/experiments/qairt_251_threshold.md)). A default applies to any
+model compiled with that toolchain version, but it was set on the paper's models, so `check` prints a note when the
+graph of the spec is not one of them (Maze, Sudoku-MLP, Sudoku-attention, DeepThinking maze); `calibrate` sets a
+threshold on your own builds. The release must match: another QAIRT version has no default. With `-t`, the agreement threshold comes only from `--agreement`. The last line of
 `check` names the source of the thresholds. With no threshold, `check` stops with exit code 2, names the
 toolchain version that it found, and gives the `calibrate` command. Thresholds that `calibrate` wrote record the
 toolchain and version of the states that set them: `check` exits with code 2 on states of another toolchain or
@@ -311,7 +318,9 @@ steps in [docs/dataset.md](docs/dataset.md#hidden-states).
 @misc{kolawole2026intelligence,
   title  = {Intelligence per Iteration: Auditing the Cost of Looped Models on Edge Devices},
   author = {Kolawole, Steven and Jim, Pearse and Busoye, Opegbemi M. and Smith, Virginia},
-  year   = {2026}
+  year   = {2026},
+  eprint = {2611.39471},
+  archivePrefix = {arXiv}
 }
 ```
 
