@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -634,7 +635,13 @@ def test_calibrate_says_why_it_gives_no_agreement_threshold(tmp_path, capsys):
 def test_calibrate_writes_both_thresholds_and_check_applies_them_with_no_flags(tmp_path, capsys):
     spec, build, _, _ = head_case(tmp_path, [1, 1, 1, -1])
     code, _, _ = run(["calibrate", str(spec), str(tmp_path / "step.onnx")], capsys)
-    assert code == 0 and set(Spec.load(spec).thresholds) == {"cosine", "agreement", "set_on"}
+    assert code == 0 and set(Spec.load(spec).thresholds) == {
+        "cosine",
+        "agreement",
+        "set_on",
+        "toolchain",
+        "version",
+    }
     code, out, _ = run(["check", str(spec), str(build)], capsys)
     assert code == 1 and out.splitlines()[0].endswith("fails on: output agreement")
 
@@ -731,7 +738,7 @@ def test_the_thresholds_of_the_spec_come_before_the_default(tmp_path, capsys):
     spec, states, inputs = recorded_states(tmp_path, "2.45.0")
     _, out, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
     assert "default for qnn 2.45.0" in out
-    run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
+    run(["calibrate", str(spec), "--states", states, "-i", str(inputs)], capsys)
     _, out, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
     assert "default for" not in out and out.splitlines()[-1].startswith("thresholds from")
 
@@ -794,7 +801,9 @@ def test_t_skips_the_toolchain_check_of_the_thresholds(tmp_path, capsys):
 def test_thresholds_without_a_toolchain_are_applied_with_a_warning(tmp_path, capsys):
     spec, states, inputs = recorded_states(tmp_path, "2.52.0.251127121327")
     run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
-    assert "toolchain" not in Spec.load(spec).thresholds
+    raw = json.loads(spec.read_text())
+    del raw["thresholds"]["toolchain"], raw["thresholds"]["version"]
+    spec.write_text(json.dumps(raw))
     code, _, err = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
     assert code in (0, 1) and "do not record the toolchain" in err
 
@@ -808,3 +817,49 @@ def test_calibrate_refuses_states_of_different_toolchain_versions(tmp_path, caps
     argv = ["calibrate", str(spec), "--states", states, str(other), "-i", str(inputs)]
     code, _, err = run(argv, capsys)
     assert code == 2 and "different toolchain versions" in err
+
+
+def test_calibrate_on_a_build_records_onnx_runtime(tmp_path, capsys):
+    import onnxruntime
+
+    spec, _, inputs = recorded_states(tmp_path, "2.51.0")
+    run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
+    thresholds = Spec.load(spec).thresholds
+    assert (thresholds["toolchain"], thresholds["version"]) == (
+        "onnxruntime",
+        onnxruntime.__version__,
+    )
+
+
+def test_check_refuses_qnn_states_with_thresholds_set_under_onnx_runtime(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.51.0")
+    run(["calibrate", str(spec), str(tmp_path / "step.onnx"), "-i", str(inputs)], capsys)
+    code, out, err = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert code == 2 and out == ""
+    assert "onnxruntime" in err and "qnn 2.51.0" in err
+
+
+def test_check_refuses_a_build_with_thresholds_set_on_a_device(tmp_path, capsys):
+    spec, _, inputs = calibrated_on_qnn(tmp_path, capsys, "2.51.0")
+    build = tmp_path / "build.onnx"
+    code, _, err = run(["check", str(spec), str(build), "-i", str(inputs)], capsys)
+    assert code == 2 and "qnn 2.51.0" in err and "onnxruntime" in err
+
+
+def test_calibrate_accepts_builds_of_one_release_with_different_build_stamps(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.51.0.260929181845")
+    other = Path(states).with_name("other.npz")
+    with np.load(states) as z:
+        arrays = {k: z[k] for k in z.files}
+    np.savez(other, **{**arrays, "toolchain_version": np.array("2.51.0.261001000000")})
+    argv = ["calibrate", str(spec), "--states", states, str(other), "-i", str(inputs)]
+    code, _, _ = run(argv, capsys)
+    assert code == 0 and Spec.load(spec).thresholds["version"] == "2.51.0"
+    code, _, _ = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert code in (0, 1)
+
+
+def test_the_default_notes_that_the_graph_is_not_one_of_the_papers(tmp_path, capsys):
+    spec, states, inputs = recorded_states(tmp_path, "2.45.0")
+    _, _, err = run(["check", str(spec), "--states", states, "-i", str(inputs)], capsys)
+    assert "is not one of them" in err and "qnn 2.45.0" in err

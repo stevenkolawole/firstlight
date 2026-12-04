@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -155,8 +159,8 @@ DEFAULTS: dict[tuple[str, str], DefaultThreshold] = {
         version="2.51.0",
         cosine=0.8206705575659003,
         agreement=0.7997530864197531,
-        source="the QAIRT 2.45.0 values, which separate 4 correct from 5 broken S24 and S25 builds compiled "
-        "with QAIRT 2.51 (plan/experiments/qairt_251_threshold.md)",
+        source="the QAIRT 2.45.0 values, which separate 4 correct from 5 broken S24 and S25 builds "
+        "compiled with QAIRT 2.51 (plan/experiments/qairt_251_threshold.md)",
     ),
     ("tensorrt", "10.13.3.9"): DefaultThreshold(
         toolchain="tensorrt",
@@ -174,6 +178,26 @@ def same_version(recorded: str, release: str) -> bool:
     The build stamp follows a dot (QAIRT gives ``2.45.0.260326154327``).
     """
     return recorded == release or recorded.startswith(release + ".")
+
+
+def release_of(version: str) -> str:
+    """Return a version without its build stamp, a last component of 10 or more digits."""
+    return re.sub(r"\.\d{10,}$", "", version)
+
+
+def same_release(a: str, b: str) -> bool:
+    """Return True when two recorded versions are of one release, whatever their build stamps."""
+    return release_of(a) == release_of(b) or same_version(a, b) or same_version(b, a)
+
+
+def paper_model(graph: str | Path) -> str | None:
+    """Return the name of the paper's model that a graph is, or None for any other graph.
+
+    The graph is recognised by the sha256 of its file, listed in ``data/paper_graphs.json``.
+    """
+    listed = json.loads((Path(__file__).parent / "data" / "paper_graphs.json").read_text())
+    digest = hashlib.sha256(Path(graph).read_bytes()).hexdigest()
+    return listed["graphs"].get(digest)
 
 
 def default_threshold(toolchain: str, version: str) -> DefaultThreshold | None:

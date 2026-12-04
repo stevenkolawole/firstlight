@@ -192,3 +192,20 @@ def test_two_versions_of_one_toolchain_have_their_own_defaults(monkeypatch):
     assert default_threshold("qnn", "2.99.0.260101000000") is newer
     assert default_threshold("qnn", "2.45.0.260326154327") is DEFAULTS[("qnn", "2.45.0")]
     assert default_threshold("qnn", "2.9.0") is None
+
+
+def test_the_paper_graph_is_recognised_by_its_hash_and_another_graph_is_not():
+    from firstlight.check import paper_model
+
+    root = Path(__file__).parents[1] / "examples"
+    assert paper_model(root / "deepthinking_maze" / "step.onnx") == "DeepThinking maze"
+    assert paper_model(root / "tiny_looped" / "step.onnx") is None
+
+
+def test_build_stamps_do_not_make_two_versions_of_one_release_differ():
+    from firstlight.check import same_release
+
+    assert same_release("2.51.0.260929181845", "2.51.0.261001000000")
+    assert same_release("2.51.0", "2.51.0.260929181845")
+    assert not same_release("10.13.3.9", "10.13.3.10")
+    assert not same_release("2.51.0.260929181845", "2.45.0.260326154327")

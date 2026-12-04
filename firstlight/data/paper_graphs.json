@@ -1,0 +1,9 @@
+{
+ "description": "The sha256 of the fp32 one-iteration graph of each model that set the default thresholds, with its name. check reads it to tell a paper model from another model.",
+ "graphs": {
+  "2306805a1015ff449e1e7e1904ecd0bd95bfaec5a74b311769678c7810494eb5": "Maze (HRM)",
+  "5ae03195acfe005696247537d9c5f71c31147756a63a8e431f959fe210d683e9": "Sudoku-MLP",
+  "0bfc8d25f6192f5e92893011d3c90552ff414b84fc4244ea19b6e75bc0cd5970": "Sudoku-attention",
+  "e594b5056ef607e5bc14cd66c1efb71ab177654f66f4211277785a67f682dda6": "DeepThinking maze"
+ }
+}

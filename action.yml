@@ -11,8 +11,9 @@ inputs:
     description: The .npz file with one array for each task input.
     required: true
   threshold:
-    description: The threshold. A build with a cosine below it fails the check.
-    required: true
+    description: The threshold. A build with a cosine below it fails the check. With none, the check uses the thresholds in the spec, as firstlight check does.
+    required: false
+    default: ""
 outputs:
   exit-code:
     description: 0 when the build passes the check, 1 when it fails, 2 on an error.
@@ -28,7 +29,9 @@ runs:
       shell: bash
       run: |
         set +e
-        firstlight check "$SPEC" "$BUILD" -i "$INPUTS" -t "$THRESHOLD"
+        args=()
+        if [ -n "$THRESHOLD" ]; then args=(-t "$THRESHOLD"); fi
+        firstlight check "$SPEC" "$BUILD" -i "$INPUTS" "${args[@]}"
         code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         exit $code

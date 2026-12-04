@@ -283,6 +283,17 @@ def _recorded_toolchain(path: str) -> tuple[str, str] | None:
     return None
 
 
+def _same_toolchain(a: tuple[str, str], b: tuple[str, str]) -> bool:
+    """Return True when two (toolchain, version) pairs are one toolchain and release.
+
+    Host runs under ONNX Runtime compare by name only: a new ONNX Runtime does not change the
+    host's fp32 result enough to need a new threshold.
+    """
+    from .check import same_release
+
+    return a[0] == b[0] and (a[0] == "onnxruntime" or same_release(a[1], b[1]))
+
+
 def _read_states(
     path: str, reference: np.ndarray, answers: np.ndarray | None
 ) -> tuple[np.ndarray, np.ndarray | None]:
@@ -446,7 +457,12 @@ def _device(args: argparse.Namespace) -> int:
         tool = f"{args.toolchain} {version}"
         print(f"iteration {it}: {ms:.3f} ms on the device, {tool}  (inference job {job})")
     print(f"wrote {run.states} and {run.jobs}")
-    flag = "" if spec.thresholds else " -t T"
+    from . import default_threshold
+
+    known = spec.thresholds or (
+        run.toolchain_version and default_threshold(args.toolchain, run.toolchain_version)
+    )
+    flag = "" if known else " -t T"
     print(f"check with: firstlight check {args.spec} -i {args.inputs} --states {run.states}{flag}")
     return 0
 
@@ -584,7 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     import onnxruntime
 
     from . import DEFAULTS, Spec, calibrate, check, default_threshold, host_run
-    from .check import same_version
+    from .check import paper_model, release_of
 
     # ONNX Runtime 1.23.2 warns once for each unused initializer of a quantized graph (26 lines).
     onnxruntime.set_default_logger_severity(3)
@@ -599,22 +615,19 @@ def main(argv: list[str] | None = None) -> int:
             if args.threshold is None:
                 args.threshold = stored.get("cosine")
             found = _recorded_toolchain(args.states) if args.states else None
+            ran = found or (("onnxruntime", onnxruntime.__version__) if builds else None)
             if from_spec and "toolchain" in stored:
-                if found is None:
-                    if args.states:
-                        print(
-                            f"warning: no toolchain recorded with {args.states}; its thresholds "
-                            f"were set on {stored['toolchain']} {stored['version']}.",
-                            file=sys.stderr,
-                        )
-                elif found[0] != stored["toolchain"] or not (
-                    same_version(found[1], stored["version"])
-                    or same_version(stored["version"], found[1])
-                ):
+                if ran is None:
+                    print(
+                        f"warning: no toolchain recorded with {args.states}; its thresholds "
+                        f"were set on {stored['toolchain']} {stored['version']}.",
+                        file=sys.stderr,
+                    )
+                elif not _same_toolchain(ran, (stored["toolchain"], stored["version"])):
                     raise ValueError(
                         f"The thresholds in {args.spec} were set on {stored['toolchain']} "
-                        f"{stored['version']}, but {args.states} was recorded with {found[0]} "
-                        f"{found[1]}. Run calibrate on builds of that toolchain, or give -t."
+                        f"{stored['version']}, but {args.states or builds[0]} was recorded with "
+                        f"{ran[0]} {ran[1]}. Run calibrate on builds of that toolchain, or give -t."
                     )
             elif from_spec and args.states:
                 print(
@@ -627,6 +640,13 @@ def main(argv: list[str] | None = None) -> int:
                 default = default_threshold(*found)
             if default is not None:
                 args.threshold = default.cosine
+                if paper_model(spec.graph) is None:
+                    print(
+                        f"note: the default threshold for {default.toolchain} {default.version} "
+                        "was set on the paper's models and this graph is not one of them; "
+                        "calibrate sets a threshold on your own builds.",
+                        file=sys.stderr,
+                    )
             if args.threshold is None:
                 if found is not None:
                     where = (
@@ -746,10 +766,11 @@ def main(argv: list[str] | None = None) -> int:
             for f, lab in zip(files, labels[len(builds) :])
             if lab == "correct" and (found := _recorded_toolchain(f)) is not None
         }
-        release = min((v for _, v in recorded), key=len, default="")
-        if len({name for name, _ in recorded}) > 1 or not all(
-            same_version(v, release) for _, v in recorded
-        ):
+        if "correct" in labels[: len(builds)]:
+            recorded.add(("onnxruntime", onnxruntime.__version__))
+        names = {name for name, _ in recorded}
+        releases = {v if name == "onnxruntime" else release_of(v) for name, v in recorded}
+        if len(names) > 1 or (names != {"onnxruntime"} and len(releases) > 1):
             print(
                 "error: the correct builds were recorded with different toolchain versions: "
                 + ", ".join(f"{name} {v}" for name, v in sorted(recorded)),
@@ -757,8 +778,11 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
         if recorded:
-            raw["thresholds"]["toolchain"] = next(iter(recorded))[0]
-            raw["thresholds"]["version"] = release
+            versions = sorted({v for _, v in recorded})
+            raw["thresholds"]["toolchain"] = names.pop()
+            raw["thresholds"]["version"] = versions[0] if len(versions) == 1 else release_of(
+                versions[0]
+            )
         raw["thresholds"]["set_on"] = [
             {"file": f, "how": h} for f, h, lab in zip(sources, how, labels) if lab == "correct"
         ]
