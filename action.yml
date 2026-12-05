@@ -1,5 +1,8 @@
 name: FirstLight check
-description: Do the check on a build of a looped model under ONNX Runtime. The step fails when the build fails the check or when the check cannot run.
+description: Check a compiled looped model in two iterations. The step fails when the build fails the check.
+branding:
+  icon: sunrise
+  color: blue
 inputs:
   spec:
     description: The spec file of the looped model.

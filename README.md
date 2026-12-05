@@ -9,10 +9,12 @@
 
 [![paper](https://img.shields.io/badge/arXiv-2611.39471-b31b1b)](https://arxiv.org/abs/2611.39471)
 [![data](https://img.shields.io/badge/data-Hugging%20Face-ffcc4d)](https://huggingface.co/datasets/stevenkolawole/firstlight-raw)
+[![docs](https://img.shields.io/badge/docs-online-2B7A8C)](https://stevenkolawole.github.io/firstlight/)
+[![PyPI](https://img.shields.io/pypi/v/firstlight)](https://pypi.org/project/firstlight/)
 [![python](https://img.shields.io/badge/python-3.10%2B-12877F)](pyproject.toml)
 [![license](https://img.shields.io/badge/license-Apache%202.0-1F4E79)](LICENSE)
 
-[Quickstart](#quickstart) · [Your own build](#check-your-own-build) · [Docs](docs/README.md) · [Benchmark](docs/dataset.md) · [Paper](https://arxiv.org/abs/2611.39471)
+[Quickstart](#quickstart) · [Your own build](#check-your-own-build) · [Docs](https://stevenkolawole.github.io/firstlight/) · [Benchmark](docs/dataset.md) · [Paper](https://arxiv.org/abs/2611.39471)
 
 </div>
 
