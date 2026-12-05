@@ -19,7 +19,7 @@
 
 ## Why
 
-Looped models such as TRM, HRM and DeepThinking apply one block many times. When a compiler or a
+Looped models such as TRM, HRM and DeepThinking apply one block many times, and each pass (an iteration) updates a hidden state. When a compiler or a
 quantizer gets one operation of that block wrong, the error repeats at every iteration. The build
 still runs without an error, and it answers nothing correctly: 94 of the 280 builds in
 [our study](https://arxiv.org/abs/2611.39471) did, under QNN, TensorRT and ONNX Runtime.
@@ -69,11 +69,16 @@ python -m venv .venv
     examples/deepthinking_maze/builds/w8a8_sym.onnx -t 0.8557
 ```
 
-The check reports `fail` (exit code 1):
+The check reports `fail` and exits with code 1. Its first line:
 
 ```text
 fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
 ```
+
+The build's hidden state has a cosine of 0.0558 with the fp32 model's, far below the threshold, so
+the build is broken. `-t` sets the threshold by hand: a host run under ONNX Runtime has no shipped
+one, so this example borrows the TensorRT value. The fp32 graph
+`examples/deepthinking_maze/step.onnx` passes the same check.
 
 ## Check your own build
 
