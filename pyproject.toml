@@ -1,9 +1,9 @@
 [project]
 name = "firstlight"
-version = "0.1.1"
+version = "0.1.2"
 description = "Check, price and repair looped models."
 readme = {content-type = "text/markdown", text = """
-<p align="center"><img src="https://raw.githubusercontent.com/stevenkolawole/firstlight/v0.1.1/docs/_static/logo-light.svg" alt="FirstLight" width="380"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/stevenkolawole/firstlight/v0.1.2/docs/_static/logo-light.svg" alt="FirstLight" width="380"></p>
 
 **Check, price and repair looped models.**
 
@@ -19,7 +19,7 @@ the states returned by the device and uses per-iteration measurements to estimat
 | **Price** | What will a run cost? | Measure energy and time per iteration on a local NVIDIA GPU with TensorRT. Estimate energy per correct answer or accuracy within a time budget. |
 | **Repair** | Can a broken build still be used? | Resume from the device's last state in full precision on the host. Five host iterations took a broken Galaxy S25 build from 0 to 44 of 50 mazes solved. |
 
-<p align="center"><img src="https://raw.githubusercontent.com/stevenkolawole/firstlight/v0.1.1/docs/figures/check_trajectory.png" alt="Cosine of a build's hidden state with the fp32 model's, by iteration" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/stevenkolawole/firstlight/v0.1.2/docs/figures/check_trajectory.png" alt="Cosine of a build's hidden state with the fp32 model's, by iteration" width="520"></p>
 
 On held-out phone and A100 builds, the check caught 63 of 63 broken builds and flagged 0 of 52
 correct ones. Output agreement missed 13 of the broken builds.
