@@ -15,26 +15,18 @@ README = """---
 license: cc-by-4.0
 ---
 
-# firstlight-raw
+# FirstLight hidden states
 
-Hidden states after iterations 1 and 2 of the device builds behind "Intelligence per Iteration",
-in fp16, cut from the research chain files by `scripts/extract_states.py` of the FirstLight repo.
-`manifest.json` gives each file's source path in the research store, sha256, shapes and the rule
-that cut it. The states are licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+FP16 hidden states after iterations 1 and 2 of phone and GPU builds from
+[Intelligence per Iteration](https://arxiv.org/abs/2611.39471).
+The manifest lists each file's shapes and checksum.
 
-- `aihub_faults/<model>/dev_<precision>_<device>_<account>.npz`: Qualcomm AI Hub phone builds;
-  `<account>` labels the AI Hub account that ran the build.
-  `zH_steps`, `zL_steps` hold iterations 1 and 2 (axis 0). `host_fp32_n8.npz` is the host reference.
-- `trt_faults/work/<gpu>/<model>/carry_<build>.npz`: TensorRT builds on the L40S and the A100.
-  `keep` lists the iterations kept (counted from 1).
-- `trt_gate/work/<model>/carry_<build>.npz`: the TRM and HRM builds of the older TensorRT script.
-  **These are the L40S builds' states.** The script wrote both GPUs' states to the same path, and
-  the A100's were overwritten: recomputed from these files, the L40S cosines match the records to
-  1e-7 and the A100 cosines only to 5e-3. The A100's states for these 12 builds do not exist.
+- `aihub_faults/` contains phone runs and host references. The first axis of
+  `zH_steps` and `zL_steps` indexes the iterations.
+- `trt_faults/work/` contains L40S and A100 runs. The `keep` array lists the iterations.
+- `trt_gate/work/` contains L40S runs for 12 builds whose A100 states are missing.
 
-Replay (`scripts/replay_check.py`): every iteration-2 cosine of the 72 held-out phone builds and the
-50 builds on each GPU recomputes from these files to within 1e-5 of the record (5e-3 for the 12
-A100 builds above), and the check's verdicts do not change.
+The states are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
 """
 
 

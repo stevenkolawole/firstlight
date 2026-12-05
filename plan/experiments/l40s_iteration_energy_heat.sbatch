@@ -7,7 +7,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=00:40:00
-#SBATCH --output=/home/skolawol/fl_energy_heat_%j.out
+#SBATCH --output=fl_energy_heat_%j.out
 # Diagnostic for l40s_iteration_energy.md: does a heat-soaked card explain the gap (104 against the
 # paper's 119 mJ per iteration)? The paper's harness ran TensorRT fp32 (5 windows of 60 s after
 # 10 s of warm-up, about 5 min at about 300-320 W) right before the fp16 windows. Here: build the

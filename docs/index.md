@@ -1,36 +1,28 @@
 # FirstLight
 
-FirstLight checks whether a compiled build of a looped model is silently broken. It runs two
-iterations of the build and compares the hidden state with the fp32 model's.
+FirstLight checks a compiled looped model by comparing its hidden state with a full-precision
+reference after two iterations.
 
-## Result
+Run `firstlight replay` from an installed copy to reproduce the paper's held-out comparison.
+FirstLight caught 63 of 63 broken phone and A100 builds and flagged 0 of 52 correct ones.
 
-On the paper's records, the check caught 63 of 63 broken builds and flagged 0 of 52 correct builds.
-`firstlight replay` prints these numbers. Evidence status: replayed from the records in
-`firstlight/data/`.
+- [Check on a device](device.md)
+- [Model export, file formats, and thresholds](reference.md)
+- [Benchmark and hidden states](dataset.md)
+- [Energy](energy.md), [pricing](pricing.md), and [repair](repair.md)
 
-## Command
+## Papers
 
-```
-firstlight replay
-```
-
-The command needs no device, no network and no GPU.
-
-## Links
-
-- Write-up: [Intelligence per Iteration: Auditing the Cost of Looped Models on Edge Devices](https://arxiv.org/abs/2611.39471)
-- Companion work: [A Tilted Bowl Is Not a Slippery Slope: Compressing Looped Models](https://arxiv.org/abs/2609.39277)
+- [Intelligence per Iteration: Auditing the Inference Cost of Looped Models on Edge Devices](https://arxiv.org/abs/2611.39471)
+- [A Tilted Bowl Is Not a Slippery Slope: Compressing Looped Models](https://arxiv.org/abs/2609.39277)
 
 ```{toctree}
-:maxdepth: 1
+:hidden:
 
-readme
 device
 reference
 dataset
 energy
 pricing
 repair
-glossary
 ```

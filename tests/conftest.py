@@ -6,14 +6,12 @@ without rerunning them. Each entry holds the digest of the sources it passed on.
 
 from __future__ import annotations
 
+import hashlib
 import json
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
-sys.path.insert(0, str(ROOT / "plan"))
-
-from progress import RECORD, source_digest  # noqa: E402
+RECORD = ROOT / "plan" / "slow_passed.json"
 
 _passed: set[str] = set()
 _failed: set[str] = set()
@@ -35,7 +33,10 @@ def pytest_sessionfinish(session):
     if not (_passed or _failed):
         return
     old = json.loads(RECORD.read_text()) if RECORD.exists() else {}
-    digest = source_digest()
+    digest = hashlib.sha256()
+    sources = [*(ROOT / "firstlight").glob("*.py"), *(ROOT / "tests").glob("*.py")]
+    for source in sorted(sources):
+        digest.update(source.name.encode() + source.read_bytes())
     new = {k: v for k, v in old.items() if k not in _failed}
-    new.update({k: digest for k in _passed})
+    new.update({k: digest.hexdigest() for k in _passed})
     RECORD.write_text(json.dumps(dict(sorted(new.items())), indent=1) + "\n")

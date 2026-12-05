@@ -18,7 +18,7 @@ FEW_BUILDS = 10
 NARROW_SPREAD = 0.01
 # The paper's correct builds never fell below about 0.82, so a build below this is rarely correct.
 LOW_COSINE = 0.5
-# The label rule of the paper (docs/glossary.md): the share of the reference's accuracy.
+# The paper labels each build by its accuracy relative to the reference.
 CORRECT_SHARE = 0.95
 BROKEN_SHARE = 0.5
 
@@ -780,8 +780,8 @@ def main(argv: list[str] | None = None) -> int:
         if recorded:
             versions = sorted({v for _, v in recorded})
             raw["thresholds"]["toolchain"] = names.pop()
-            raw["thresholds"]["version"] = versions[0] if len(versions) == 1 else release_of(
-                versions[0]
+            raw["thresholds"]["version"] = (
+                versions[0] if len(versions) == 1 else release_of(versions[0])
             )
         raw["thresholds"]["set_on"] = [
             {"file": f, "how": h} for f, h, lab in zip(sources, how, labels) if lab == "correct"
@@ -798,7 +798,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"check with: {command} -t {threshold:.4f}")
         risk = (
             "The threshold is only as wide as these builds: a correct build that differs more "
-            "from fp32 than any of them can fail. See the threshold section of README.md."
+            "from fp32 than any of them can fail. See docs/reference.md#calibrate."
         )
         if count < FEW_BUILDS:
             noun = "build" if count == 1 else "builds"

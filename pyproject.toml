@@ -1,11 +1,21 @@
 [project]
 name = "firstlight"
 version = "0.1.0.dev0"
-description = "Check whether a compiled looped model computes the right answer on a device."
+description = "Check a compiled looped model in two iterations."
+readme = {content-type = "text/markdown", text = """
+FirstLight compares a compiled model's hidden state after two iterations with a full-precision
+reference. Run `firstlight replay` to reproduce the held-out comparison from
+[Intelligence per Iteration](https://arxiv.org/abs/2611.39471).
+"""}
 requires-python = ">=3.10"
 license = "Apache-2.0 AND CC-BY-4.0"
 license-files = ["LICENSE", "LICENSE-data"]
 dependencies = ["numpy", "onnx", "onnxruntime"]
+
+[project.urls]
+Source = "https://github.com/stevenkolawole/firstlight"
+Paper = "https://arxiv.org/abs/2611.39471"
+Dataset = "https://huggingface.co/datasets/stevenkolawole/firstlight-raw"
 
 [project.scripts]
 firstlight = "firstlight.__main__:main"

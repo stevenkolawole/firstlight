@@ -18,7 +18,7 @@ TARGETS = {
         "targets"
     ]
 }
-# The research records label builds PASS, WARN and FAIL; the glossary calls them correct,
+# The research records label builds PASS, WARN and FAIL; the docs call them correct,
 # degraded and broken.
 LABEL = {"PASS": "correct", "WARN": "degraded", "FAIL": "broken"}
 

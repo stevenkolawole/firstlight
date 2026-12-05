@@ -355,7 +355,7 @@ def test_calibrate_warns_when_the_cosines_lie_close_together(tmp_path, capsys):
     code, _, err = calibrate_run(tmp_path, capsys, [0.001 * k for k in range(10)])
     lines = err.splitlines()
     assert code == 0 and len(lines) == 1 and "fewer than" not in err
-    assert "lie within 0.00" in lines[0] and "README.md" in lines[0]
+    assert "lie within 0.00" in lines[0] and "docs/reference.md#calibrate" in lines[0]
 
 
 def test_calibrate_does_not_warn_on_ten_builds_that_spread(tmp_path, capsys):

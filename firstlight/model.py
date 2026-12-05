@@ -81,11 +81,7 @@ class Spec:
         if thresholds is not None:
             ranges = {"cosine": (-1, 1), "agreement": (0, 1)}
             values = (
-                {
-                    k: v
-                    for k, v in thresholds.items()
-                    if k not in ("set_on", "toolchain", "version")
-                }
+                {k: v for k, v in thresholds.items() if k not in ("set_on", "toolchain", "version")}
                 if isinstance(thresholds, dict)
                 else {}
             )
@@ -94,9 +90,7 @@ class Spec:
                 or "cosine" not in thresholds
                 or set(values) - set(ranges)
                 or not isinstance(thresholds.get("set_on", []), list)
-                or any(
-                    not isinstance(thresholds.get(k, ""), str) for k in ("toolchain", "version")
-                )
+                or any(not isinstance(thresholds.get(k, ""), str) for k in ("toolchain", "version"))
                 or ("version" in thresholds) != ("toolchain" in thresholds)
                 or any(
                     not isinstance(v, (int, float))

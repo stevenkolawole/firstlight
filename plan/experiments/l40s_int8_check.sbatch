@@ -7,7 +7,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=00:30:00
-#SBATCH --output=/home/skolawol/fl_trt_l40s_%j.out
+#SBATCH --output=fl_trt_l40s_%j.out
 # The live run of the TensorRT backend (plan/progress.yaml, "TensorRT backend"): on one L40S, the
 # DeepThinking example at fp16 (step.onnx) and as an explicit INT8 build (builds/w8a8_sym.onnx, the
 # paper's qdq_fp16 flags), 2 iterations each on its 10 inputs, then `check` with no -t, so the

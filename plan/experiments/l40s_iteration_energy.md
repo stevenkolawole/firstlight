@@ -123,13 +123,13 @@ trt 10.13.3.9 ort 1.22.0 numpy 2.4.2
 gpu NVIDIA L40S nvml GPU-f7606bb9-bb9d-dedf-2853-9526a00e7b77 205381259982 mJ
 NVIDIA L40S, GPU-f7606bb9-bb9d-dedf-2853-9526a00e7b77, 610.43.02, 350.00 W, 2520 MHz
 commit 57ef5638380dd5136cd3d66ca8928b54cb588dc9
-spec /home/skolawol/firstlight_runs/l40s_energy_11363828/spec/spec.json: 100 puzzles; fp32 on ONNX Runtime solves 3 of 5
+spec firstlight_runs/l40s_energy_11363828/spec/spec.json: 100 puzzles; fp32 on ONNX Runtime solves 3 of 5
 engine step_b1_fp16.engine  tensorrt 10.13.3.9 on NVIDIA L40S
 repeat 1: 303.62 mJ per iteration  1.593 ms per iteration  190.6 W  (37500 iterations)
 repeat 2: 312.67 mJ per iteration  1.592 ms per iteration  196.4 W  (37500 iterations)
 repeat 3: 314.28 mJ per iteration  1.592 ms per iteration  197.4 W  (37500 iterations)
 energy 312.67 mJ per iteration, median of 3 repeats (spread 303.62 to 314.28); 1.592 ms, 196.4 W
-engine /data/user_data/skolawol/e1/work/sudoku_mlp/dyn_H3_b1_fp16.engine  tensorrt 10.13.3.9 on NVIDIA L40S
+engine e1/work/sudoku_mlp/dyn_H3_b1_fp16.engine  tensorrt 10.13.3.9 on NVIDIA L40S
 repeat 1: 312.88 mJ per iteration  1.586 ms per iteration  197.3 W  (37500 iterations)
 repeat 2: 313.73 mJ per iteration  1.586 ms per iteration  197.9 W  (37500 iterations)
 repeat 3: 313.46 mJ per iteration  1.586 ms per iteration  197.6 W  (37500 iterations)
@@ -144,7 +144,7 @@ before heat: 31.66 W, 29, 315 MHz
 energy 702.15 mJ per iteration, median of 3 repeats (spread 677.31 to 707.35); 2.600 ms, 270.0 W
 after heat: 159.33 W, 54, 2520 MHz
 energy 306.94 mJ per iteration, median of 3 repeats (spread 306.67 to 309.96); 1.574 ms, 195.0 W
-engine /data/user_data/skolawol/e1/work/sudoku_mlp/dyn_H3_b1_fp16.engine  tensorrt 10.13.3.9 on NVIDIA L40S
+engine e1/work/sudoku_mlp/dyn_H3_b1_fp16.engine  tensorrt 10.13.3.9 on NVIDIA L40S
 energy 298.82 mJ per iteration, median of 3 repeats (spread 298.67 to 299.19); 1.578 ms, 189.3 W
 ```
 

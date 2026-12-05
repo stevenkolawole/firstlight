@@ -9,10 +9,10 @@ from pathlib import Path
 from .check import calibrate
 
 DATA = Path(__file__).parent / "data"
-# The research records label builds PASS, WARN and FAIL; the glossary calls them correct,
+# The research records label builds PASS, WARN and FAIL; the docs call them correct,
 # degraded and broken.
 LABEL = {"PASS": "correct", "WARN": "degraded", "FAIL": "broken"}
-# The label rule of the paper (docs/glossary.md), applied to the host simulation's accuracy.
+# Apply the paper's label rule to the host simulation.
 CORRECT_SHARE = 0.95
 
 

@@ -7,7 +7,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --time=00:40:00
-#SBATCH --output=/home/skolawol/fl_energy_l40s_%j.out
+#SBATCH --output=fl_energy_l40s_%j.out
 # The live run of `firstlight energy` (plan/targets.yaml, l40s_iteration_energy): the paper's
 # Sudoku-MLP graph (stepc_dyn_H3.onnx, one supervision step = 3 iterations of the paper's figure),
 # fp16, batch 1, on one L40S. -n 37500 makes each repeat about 60 s, the paper's window length

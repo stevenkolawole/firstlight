@@ -31,7 +31,7 @@
     ]
    },
    "engine_md5": "2012294c0398",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/hrm_sudoku_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/hrm_sudoku_fp16_preds.npz",
    "ratio": 1.048780487804878,
    "verdict": "PASS"
   },
@@ -64,7 +64,7 @@
     ]
    },
    "engine_md5": "97bfc0769bdb",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/hrm_sudoku_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/hrm_sudoku_int8mm_preds.npz",
    "ratio": 0.5853658536585366,
    "verdict": "WARN"
   },
@@ -97,7 +97,7 @@
     ]
    },
    "engine_md5": "cf1423062d36",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/hrm_sudoku_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/hrm_sudoku_int8proj_preds.npz",
    "ratio": 1.0975609756097562,
    "verdict": "PASS"
   },
@@ -130,7 +130,7 @@
     ]
    },
    "engine_md5": "d2716f9197cb",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/maze_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/maze_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -163,7 +163,7 @@
     ]
    },
    "engine_md5": "df1e9b13d1d2",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/maze_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/maze_int8mm_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -196,7 +196,7 @@
     ]
    },
    "engine_md5": "abe41f988335",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/maze_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/maze_int8proj_preds.npz",
    "ratio": 1.0227272727272727,
    "verdict": "PASS"
   },
@@ -229,7 +229,7 @@
     ]
    },
    "engine_md5": "8d35c0a91299",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/sudoku_attn_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/sudoku_attn_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -262,7 +262,7 @@
     ]
    },
    "engine_md5": "09b246fe06d2",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/sudoku_attn_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/sudoku_attn_int8mm_preds.npz",
    "ratio": 0.0196078431372549,
    "verdict": "FAIL"
   },
@@ -295,7 +295,7 @@
     ]
    },
    "engine_md5": "b619be2a1173",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/sudoku_attn_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/sudoku_attn_int8proj_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -328,7 +328,7 @@
     ]
    },
    "engine_md5": "22476df352f0",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/sudoku_mlp_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/sudoku_mlp_fp16_preds.npz",
    "ratio": 0.9655172413793105,
    "verdict": "PASS"
   },
@@ -361,7 +361,7 @@
     ]
    },
    "engine_md5": "13c2f95e3a0c",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/sudoku_mlp_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/sudoku_mlp_int8mm_preds.npz",
    "ratio": 0.8448275862068966,
    "verdict": "WARN"
   },
@@ -394,7 +394,7 @@
     ]
    },
    "engine_md5": "fbf6dc618ea7",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate_a100/sudoku_mlp_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate_a100/sudoku_mlp_int8proj_preds.npz",
    "ratio": 0.8448275862068966,
    "verdict": "WARN",
    "dup_of": "int8mm"
@@ -425,7 +425,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "1a97fbadda51",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/dt_maze33_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/dt_maze33_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -455,7 +455,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "0d774cb70784",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/dt_maze33_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/dt_maze33_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -485,7 +485,7 @@
    "n_int8_out_layers": 10,
    "engine_md5": "ffb2adc7550c",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/dt_maze33_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/dt_maze33_int8_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -515,7 +515,7 @@
    "n_int8_out_layers": 10,
    "engine_md5": "ffb2adc7550c",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/dt_maze33_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/dt_maze33_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "int8"
@@ -559,7 +559,7 @@
    "n_int8_out_layers": 10,
    "engine_md5": "ffb2adc7550c",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/dt_maze33_int8strict_prefer_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/dt_maze33_int8strict_prefer_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "int8"
@@ -590,7 +590,7 @@
    "n_int8_out_layers": 11,
    "engine_md5": "cd8840c47e7d",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/dt_maze33_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/dt_maze33_qdq_fp16_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -625,7 +625,7 @@
    "n_int8_out_layers": 11,
    "engine_md5": "bb5c3c0f5d16",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/dt_maze33_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/dt_maze33_qdq_fp32_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -671,7 +671,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "36a449ed6454",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/hrm_sudoku_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/hrm_sudoku_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -711,7 +711,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "1646a257e0ef",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/hrm_sudoku_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/hrm_sudoku_int8_preds.npz",
    "ratio": 1.048780487804878,
    "verdict": "PASS",
    "dup_of": "fp16"
@@ -752,7 +752,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "8b6e8d8fa474",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/hrm_sudoku_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/hrm_sudoku_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -793,7 +793,7 @@
    "n_int8_out_layers": 591,
    "engine_md5": "f3e2bc287d91",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/hrm_sudoku_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/hrm_sudoku_int8strict_preds.npz",
    "ratio": 0.6341463414634146,
    "verdict": "WARN"
   },
@@ -833,7 +833,7 @@
    "n_int8_out_layers": 339,
    "engine_md5": "11290b77800f",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/hrm_sudoku_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/hrm_sudoku_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -873,7 +873,7 @@
    "n_int8_out_layers": 339,
    "engine_md5": "95eb786fb891",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/hrm_sudoku_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/hrm_sudoku_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"
@@ -914,7 +914,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "dcaba31d28d6",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/maze_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/maze_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -954,7 +954,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "ce97e3dea828",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/maze_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/maze_int8_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -994,7 +994,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "84d404a23aed",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/maze_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/maze_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -1035,7 +1035,7 @@
    "n_int8_out_layers": 261,
    "engine_md5": "93be73e5752c",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/maze_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/maze_int8strict_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -1075,7 +1075,7 @@
    "n_int8_out_layers": 144,
    "engine_md5": "c3553b6bec43",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/maze_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/maze_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -1115,7 +1115,7 @@
    "n_int8_out_layers": 144,
    "engine_md5": "f2d286859075",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/maze_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/maze_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"
@@ -1166,7 +1166,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "d618458756aa",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/mdeq_small_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/mdeq_small_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -1216,7 +1216,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "ddfd07e8521b",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/mdeq_small_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/mdeq_small_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -1266,7 +1266,7 @@
    "n_int8_out_layers": 17,
    "engine_md5": "3ada09484efb",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/mdeq_small_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/mdeq_small_int8_preds.npz",
    "ratio": 0.9923664122137404,
    "verdict": "PASS"
   },
@@ -1316,7 +1316,7 @@
    "n_int8_out_layers": 16,
    "engine_md5": "bf8196a71450",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/mdeq_small_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/mdeq_small_int8f32_preds.npz",
    "ratio": 0.9923664122137404,
    "verdict": "PASS"
   },
@@ -1366,7 +1366,7 @@
    "n_int8_out_layers": 47,
    "engine_md5": "5407be2b5ae7",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/mdeq_small_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/mdeq_small_int8strict_preds.npz",
    "ratio": 0.9465648854961831,
    "verdict": "WARN"
   },
@@ -1416,7 +1416,7 @@
    "n_int8_out_layers": 46,
    "engine_md5": "2350e87b39aa",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/mdeq_small_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/mdeq_small_qdq_fp16_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -1471,7 +1471,7 @@
    "n_int8_out_layers": 48,
    "engine_md5": "cad31a1cf117",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/mdeq_small_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/mdeq_small_qdq_fp32_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -1516,7 +1516,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "9277c1e22ff2",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_attn_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_attn_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -1556,7 +1556,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "ff00fd4b8ec1",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_attn_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_attn_int8_preds.npz",
    "ratio": 1.0196078431372548,
    "verdict": "PASS"
   },
@@ -1596,7 +1596,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "9ed41875c84d",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_attn_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_attn_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -1637,7 +1637,7 @@
    "n_int8_out_layers": 369,
    "engine_md5": "13bb4a98d716",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_attn_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_attn_int8strict_preds.npz",
    "ratio": 0.0392156862745098,
    "verdict": "FAIL"
   },
@@ -1677,7 +1677,7 @@
    "n_int8_out_layers": 200,
    "engine_md5": "a587a67df75c",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_attn_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_attn_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -1717,7 +1717,7 @@
    "n_int8_out_layers": 200,
    "engine_md5": "751b455eea31",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_attn_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_attn_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"
@@ -1758,7 +1758,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "9a704d2c03b0",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_mlp_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_mlp_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -1798,7 +1798,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "9e68b72b7c93",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_mlp_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_mlp_int8_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -1838,7 +1838,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "69085cf66195",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_mlp_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_mlp_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -1879,7 +1879,7 @@
    "n_int8_out_layers": 271,
    "engine_md5": "0024afd79bff",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_mlp_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_mlp_int8strict_preds.npz",
    "ratio": 0.7586206896551725,
    "verdict": "WARN"
   },
@@ -1919,7 +1919,7 @@
    "n_int8_out_layers": 116,
    "engine_md5": "c6da391cd079",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_mlp_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_mlp_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -1959,7 +1959,7 @@
    "n_int8_out_layers": 116,
    "engine_md5": "b127837b64c2",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/a100/sudoku_mlp_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/a100/sudoku_mlp_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"
@@ -1993,7 +1993,7 @@
     ]
    },
    "engine_md5": "6faeb4bfe32f",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/hrm_sudoku_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/hrm_sudoku_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2026,7 +2026,7 @@
     ]
    },
    "engine_md5": "c509063da925",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/hrm_sudoku_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/hrm_sudoku_int8mm_preds.npz",
    "ratio": 0.5609756097560976,
    "verdict": "WARN"
   },
@@ -2059,7 +2059,7 @@
     ]
    },
    "engine_md5": "20bdc8de50b8",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/hrm_sudoku_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/hrm_sudoku_int8proj_preds.npz",
    "ratio": 1.0975609756097562,
    "verdict": "PASS"
   },
@@ -2092,7 +2092,7 @@
     ]
    },
    "engine_md5": "65c2657eb559",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/maze_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/maze_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2125,7 +2125,7 @@
     ]
    },
    "engine_md5": "46b00804ea7a",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/maze_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/maze_int8mm_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -2158,7 +2158,7 @@
     ]
    },
    "engine_md5": "09c49e7851cd",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/maze_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/maze_int8proj_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2191,7 +2191,7 @@
     ]
    },
    "engine_md5": "3c1b59630b01",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/sudoku_attn_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/sudoku_attn_fp16_preds.npz",
    "ratio": 1.0196078431372548,
    "verdict": "PASS"
   },
@@ -2224,7 +2224,7 @@
     ]
    },
    "engine_md5": "d7b5a5b78ad9",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/sudoku_attn_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/sudoku_attn_int8mm_preds.npz",
    "ratio": 0.0392156862745098,
    "verdict": "FAIL"
   },
@@ -2257,7 +2257,7 @@
     ]
    },
    "engine_md5": "54277fab9fa7",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/sudoku_attn_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/sudoku_attn_int8proj_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2290,7 +2290,7 @@
     ]
    },
    "engine_md5": "cd20b339f874",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/sudoku_mlp_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/sudoku_mlp_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2323,7 +2323,7 @@
     ]
    },
    "engine_md5": "8b8030d671ae",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/sudoku_mlp_int8mm_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/sudoku_mlp_int8mm_preds.npz",
    "ratio": 0.8448275862068966,
    "verdict": "WARN"
   },
@@ -2356,7 +2356,7 @@
     ]
    },
    "engine_md5": "1605121dcf67",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_gate/sudoku_mlp_int8proj_preds.npz",
+   "preds": "EdgeTRM/results/trt_gate/sudoku_mlp_int8proj_preds.npz",
    "ratio": 0.8448275862068966,
    "verdict": "WARN",
    "dup_of": "int8mm"
@@ -2387,7 +2387,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "65a95dc93acd",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/dt_maze33_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/dt_maze33_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2417,7 +2417,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "df563acee581",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/dt_maze33_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/dt_maze33_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2447,7 +2447,7 @@
    "n_int8_out_layers": 10,
    "engine_md5": "985c7999881e",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/dt_maze33_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/dt_maze33_int8_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2477,7 +2477,7 @@
    "n_int8_out_layers": 10,
    "engine_md5": "07b5a99cfa41",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/dt_maze33_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/dt_maze33_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "int8"
@@ -2521,7 +2521,7 @@
    "n_int8_out_layers": 10,
    "engine_md5": "b243108af709",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/dt_maze33_int8strict_prefer_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/dt_maze33_int8strict_prefer_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "int8"
@@ -2552,7 +2552,7 @@
    "n_int8_out_layers": 11,
    "engine_md5": "a14d3b434b22",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/dt_maze33_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/dt_maze33_qdq_fp16_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -2587,7 +2587,7 @@
    "n_int8_out_layers": 11,
    "engine_md5": "d49c7d3ac904",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/dt_maze33_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/dt_maze33_qdq_fp32_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -2632,8 +2632,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "af5f75fefc4a",
-   "reused_from": "/data/user_data/skolawol/e1/work/hrm_sudoku/dyn_H2_b1_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/hrm_sudoku_fp32_preds.npz",
+   "reused_from": "e1/work/hrm_sudoku/dyn_H2_b1_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/hrm_sudoku_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2672,8 +2672,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "944585c38427",
-   "reused_from": "/data/user_data/skolawol/e1/work/hrm_sudoku/dyn_H2_b1_int8.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/hrm_sudoku_int8_preds.npz",
+   "reused_from": "e1/work/hrm_sudoku/dyn_H2_b1_int8.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/hrm_sudoku_int8_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp16"
@@ -2713,8 +2713,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "a8567f006252",
-   "reused_from": "/data/user_data/skolawol/e1/work/hrm_sudoku/dyn_H2_b1_int8f32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/hrm_sudoku_int8f32_preds.npz",
+   "reused_from": "e1/work/hrm_sudoku/dyn_H2_b1_int8f32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/hrm_sudoku_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -2755,7 +2755,7 @@
    "n_int8_out_layers": 591,
    "engine_md5": "92b049c19367",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/hrm_sudoku_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/hrm_sudoku_int8strict_preds.npz",
    "ratio": 0.6341463414634146,
    "verdict": "WARN"
   },
@@ -2794,8 +2794,8 @@
    },
    "n_int8_out_layers": 339,
    "engine_md5": "19acd15ec356",
-   "reused_from": "/data/user_data/skolawol/e1/work/hrm_sudoku/qdq/trt_qdq_fp16.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/hrm_sudoku_qdq_fp16_preds.npz",
+   "reused_from": "e1/work/hrm_sudoku/qdq/trt_qdq_fp16.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/hrm_sudoku_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -2834,8 +2834,8 @@
    },
    "n_int8_out_layers": 339,
    "engine_md5": "7ff32fb4578e",
-   "reused_from": "/data/user_data/skolawol/e1/work/hrm_sudoku/qdq/trt_qdq_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/hrm_sudoku_qdq_fp32_preds.npz",
+   "reused_from": "e1/work/hrm_sudoku/qdq/trt_qdq_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/hrm_sudoku_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"
@@ -2875,8 +2875,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "8aeea55fea13",
-   "reused_from": "/data/user_data/skolawol/e1/work/maze/dyn_H1_b1_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/maze_fp32_preds.npz",
+   "reused_from": "e1/work/maze/dyn_H1_b1_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/maze_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -2915,8 +2915,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "44b87c174378",
-   "reused_from": "/data/user_data/skolawol/e1/work/maze/dyn_H1_b1_int8.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/maze_int8_preds.npz",
+   "reused_from": "e1/work/maze/dyn_H1_b1_int8.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/maze_int8_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp16"
@@ -2956,8 +2956,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "f62766829d42",
-   "reused_from": "/data/user_data/skolawol/e1/work/maze/dyn_H1_b1_int8f32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/maze_int8f32_preds.npz",
+   "reused_from": "e1/work/maze/dyn_H1_b1_int8f32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/maze_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -2998,7 +2998,7 @@
    "n_int8_out_layers": 351,
    "engine_md5": "411c324d7f4e",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/maze_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/maze_int8strict_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -3037,8 +3037,8 @@
    },
    "n_int8_out_layers": 144,
    "engine_md5": "236f5175bd54",
-   "reused_from": "/data/user_data/skolawol/e1/work/maze/qdq/trt_qdq_fp16.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/maze_qdq_fp16_preds.npz",
+   "reused_from": "e1/work/maze/qdq/trt_qdq_fp16.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/maze_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -3077,8 +3077,8 @@
    },
    "n_int8_out_layers": 144,
    "engine_md5": "105b56545c80",
-   "reused_from": "/data/user_data/skolawol/e1/work/maze/qdq/trt_qdq_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/maze_qdq_fp32_preds.npz",
+   "reused_from": "e1/work/maze/qdq/trt_qdq_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/maze_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"
@@ -3129,7 +3129,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "a04d3d0f7caf",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/mdeq_small_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/mdeq_small_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -3179,7 +3179,7 @@
    "n_int8_out_layers": 0,
    "engine_md5": "91a07988d382",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/mdeq_small_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/mdeq_small_fp16_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -3229,7 +3229,7 @@
    "n_int8_out_layers": 15,
    "engine_md5": "3fc4fa6299aa",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/mdeq_small_int8_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/mdeq_small_int8_preds.npz",
    "ratio": 1.0076335877862594,
    "verdict": "PASS"
   },
@@ -3279,7 +3279,7 @@
    "n_int8_out_layers": 19,
    "engine_md5": "91262e6c9400",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/mdeq_small_int8f32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/mdeq_small_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -3329,7 +3329,7 @@
    "n_int8_out_layers": 47,
    "engine_md5": "5d230fa3d6e6",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/mdeq_small_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/mdeq_small_int8strict_preds.npz",
    "ratio": 0.9618320610687022,
    "verdict": "PASS"
   },
@@ -3379,7 +3379,7 @@
    "n_int8_out_layers": 47,
    "engine_md5": "970cd9ca1ddd",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/mdeq_small_qdq_fp16_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/mdeq_small_qdq_fp16_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -3434,7 +3434,7 @@
    "n_int8_out_layers": 47,
    "engine_md5": "8fd00370ab59",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/mdeq_small_qdq_fp32_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/mdeq_small_qdq_fp32_preds.npz",
    "qdq_ort_control": {
     "ort_asym": 1.0,
     "ort_sym": 0.0
@@ -3478,8 +3478,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "6c0f11ddb5c0",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_attn/dyn_H1_b1_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_attn_fp32_preds.npz",
+   "reused_from": "e1/work/sudoku_attn/dyn_H1_b1_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_attn_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -3518,8 +3518,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "7173afeb461e",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_attn/dyn_H1_b1_int8.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_attn_int8_preds.npz",
+   "reused_from": "e1/work/sudoku_attn/dyn_H1_b1_int8.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_attn_int8_preds.npz",
    "ratio": 1.0196078431372548,
    "verdict": "PASS",
    "dup_of": "fp16"
@@ -3559,8 +3559,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "69bccda0d0e7",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_attn/dyn_H1_b1_int8f32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_attn_int8f32_preds.npz",
+   "reused_from": "e1/work/sudoku_attn/dyn_H1_b1_int8f32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_attn_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -3601,7 +3601,7 @@
    "n_int8_out_layers": 369,
    "engine_md5": "bc845597f5cc",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_attn_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_attn_int8strict_preds.npz",
    "ratio": 0.0392156862745098,
    "verdict": "FAIL"
   },
@@ -3640,8 +3640,8 @@
    },
    "n_int8_out_layers": 200,
    "engine_md5": "0ad66ce4d937",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_attn/qdq/trt_qdq_fp16.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_attn_qdq_fp16_preds.npz",
+   "reused_from": "e1/work/sudoku_attn/qdq/trt_qdq_fp16.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_attn_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -3680,8 +3680,8 @@
    },
    "n_int8_out_layers": 200,
    "engine_md5": "8d9e9317895a",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_attn/qdq/trt_qdq_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_attn_qdq_fp32_preds.npz",
+   "reused_from": "e1/work/sudoku_attn/qdq/trt_qdq_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_attn_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"
@@ -3721,8 +3721,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "90f1e21d5e8b",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_mlp/dyn_H1_b1_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_mlp_fp32_preds.npz",
+   "reused_from": "e1/work/sudoku_mlp/dyn_H1_b1_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_mlp_fp32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS"
   },
@@ -3761,8 +3761,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "5e7cb098cb1a",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_mlp/dyn_H1_b1_int8.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_mlp_int8_preds.npz",
+   "reused_from": "e1/work/sudoku_mlp/dyn_H1_b1_int8.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_mlp_int8_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp16"
@@ -3802,8 +3802,8 @@
    },
    "n_int8_out_layers": 0,
    "engine_md5": "328016e650eb",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_mlp/dyn_H1_b1_int8f32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_mlp_int8f32_preds.npz",
+   "reused_from": "e1/work/sudoku_mlp/dyn_H1_b1_int8f32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_mlp_int8f32_preds.npz",
    "ratio": 1.0,
    "verdict": "PASS",
    "dup_of": "fp32"
@@ -3844,7 +3844,7 @@
    "n_int8_out_layers": 270,
    "engine_md5": "b5aac0d8f506",
    "reused_from": null,
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_mlp_int8strict_preds.npz",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_mlp_int8strict_preds.npz",
    "ratio": 0.7586206896551725,
    "verdict": "WARN"
   },
@@ -3883,8 +3883,8 @@
    },
    "n_int8_out_layers": 116,
    "engine_md5": "fe86befdd97a",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_mlp/qdq/trt_qdq_fp16.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_mlp_qdq_fp16_preds.npz",
+   "reused_from": "e1/work/sudoku_mlp/qdq/trt_qdq_fp16.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_mlp_qdq_fp16_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL"
   },
@@ -3923,8 +3923,8 @@
    },
    "n_int8_out_layers": 116,
    "engine_md5": "386da16dcd1d",
-   "reused_from": "/data/user_data/skolawol/e1/work/sudoku_mlp/qdq/trt_qdq_fp32.engine",
-   "preds": "/home/stevenkolawole/workspace/emnlp-26/EdgeTRM/results/trt_faults/l40s/sudoku_mlp_qdq_fp32_preds.npz",
+   "reused_from": "e1/work/sudoku_mlp/qdq/trt_qdq_fp32.engine",
+   "preds": "EdgeTRM/results/trt_faults/l40s/sudoku_mlp_qdq_fp32_preds.npz",
    "ratio": 0.0,
    "verdict": "FAIL",
    "dup_of": "qdq_fp16"

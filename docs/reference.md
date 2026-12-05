@@ -1,223 +1,116 @@
-# Reference
+# Model and command reference
 
-Details of the commands that the [README](../README.md) leaves out.
+## Model spec
 
-## Replay
+Place `spec.json` beside an ONNX graph that runs one iteration. The graph takes each state
+and task input by name and returns each updated state as `<name>_out`. A build uses the same
+names. Graph tensors have a batch axis of size 1. In `inputs.npz`, stack the examples along a
+new first axis, before the graph's batch axis.
 
-Each threshold was set on other builds: the phone threshold on a first set of phone builds, the A100's on the
-builds of an L40S. The numbers are those of the paper (its check table and its section on silent faults).
-`firstlight replay` prints the check table of the README from the paper's records, which ship with the
-package, and `tests/test_check.py` and `tests/test_replay.py` replay the thresholds and the misses.
-
-The paper's pricing has its own page, [pricing.md](pricing.md).
-
-## Calibrate
-
-<!-- ste: descriptive -->
-With `--answers`, `calibrate` runs the reference and each build to `limit` and gives the accuracy and the label of
-each build. A build is correct when its accuracy is 95% or more of the accuracy of the reference (the label rule
-of the paper). The threshold is the lowest cosine of the correct builds, rounded down to 4 decimals.
-`calibrate` gives the name and the label of each build that it does not use. If no build is correct, it stops with
-exit code 2. Without `--answers`, `calibrate` uses each build that you give as a correct build.
-
-`calibrate` gives a warning in each of these conditions:
-
-- It has fewer than 10 correct builds.
-- All the cosines are within 0.01 of each other.
-- The lowest cosine is below 0.5.
-<!-- ste: end -->
-
-On the two builds of the DeepThinking example below, run from its working folder `maze/`,
-`calibrate --answers` leaves the broken build out, and warns that one correct build is too few. It runs both
-builds to iteration 300, which takes 2 to 3 minutes on a laptop CPU:
-
-```
-../.venv/bin/firstlight calibrate spec.json builds/w8a8_ort.onnx builds/w8a8_sym.onnx \
-    -i inputs.npz --answers answers.npz
-cosine 0.9984  agreement 0.9897  accuracy 10 of 10  correct  builds/w8a8_ort.onnx
-cosine 0.0558  agreement 0.1749  accuracy 0 of 10  broken  builds/w8a8_sym.onnx
-left out  builds/w8a8_sym.onnx  (broken: accuracy 0 of 10, below 95% of the reference's 10 of 10)
-agreement threshold 0.9897  (builds: 1; lowest 0.989738, highest 0.989738; iteration 2, 10 inputs)
-threshold 0.9984  (builds: 1; lowest 0.998436, highest 0.998436; iteration 2, 10 inputs)  written to spec.json
-check with: firstlight check spec.json BUILD -i inputs.npz --agreement 0.9897 -t 0.9984
-warning: only 1 build (fewer than 10). The threshold is only as wide as these builds: ...
-warning: the cosines lie within 0.0000 of each other (less than 0.01). The threshold is only as wide as ...
-```
-
-The paper's thresholds are 0.8207 for QNN through Qualcomm AI Hub with QAIRT 2.45, set on 65 correct phone builds,
-and 0.8557 for TensorRT 10.13.3.9, set on 29 correct L40S builds. They are FirstLight's defaults for these two toolchain
-versions (`firstlight.DEFAULTS`), with the output agreement thresholds 0.7998 for QNN and 0.3850 for TensorRT: the
-lowest output agreement of the same correct builds. QNN at QAIRT 2.51.0 is a third default, with the QNN values.
-
-## Files
-
-<!-- ste: descriptive -->
-To check states from a device, give `--states FILE.npz` in place of BUILD. The file holds two arrays,
-`iteration_1` and `iteration_2`: the check state after each iteration, with the N inputs on axis 0 and no batch
-axis. For the DeepThinking example, each array has the shape (10, 128, 72, 72). With `--states`, FirstLight does
-not run the build. `calibrate` also takes `--states` with one file for each build. To get the output agreement
-of states from a device, also put the array `predictions` in the file: the answers of the build after iterations
-1 and 2, with the shape (2, N, ...) of the answers of the reference. For a default threshold, also put the
-string arrays `toolchain` (`qnn` or `tensorrt`) and `toolchain_version` in the file. `firstlight device` writes
-them, and `check` also reads them from the file `<name>.jobs.json` beside the states.
-
-With `--answers FILE.npz`, `check` also runs the reference and the build to `limit` and gives the accuracy of each.
-The file holds one array: the correct answer of each input, with the inputs on axis 0. For a model that gives one
-class for each input, the array has the shape (N,). For DeepThinking, whose `logits` have the shape (1, 2, 72, 72)
-with the classes on axis 1, the array has the shape (N, 72, 72). A negative answer marks a position that is not
-scored, for example a wall of a maze.
-
-A build whose accuracy is less than 50% of the accuracy of the reference fails the check (`fails on: accuracy`),
-whatever its cosine. A build between 50% and 95% keeps the verdict of the cosine, and its first line says
-`accuracy: degraded`. For the broken DeepThinking build, `--answers examples/deepthinking_maze/answers.npz` adds
-the line `accuracy at iteration 300: reference 10 of 10, build 0 of 10`.
-<!-- ste: end -->
-
-## Save the reference
-
-`firstlight check --save-reference FILE.npz` writes the reference of the host run to a file:
-the check state after iterations 1 and 2, and the answers, the accuracy and the halting output
-after each iteration when the run gives them. The file also holds `record`, one line of JSON
-with the schema version, the versions of FirstLight and ONNX Runtime, the sha256 of the graph,
-the limit and the number of inputs. Without `--answers`, `check` runs 2 iterations, so the limit
-in the record is 2. `firstlight.Reference.load(FILE, spec)` reads the file back. It stops with an
-error when the schema version is not the current one, or when the graph or the limit of the spec
-differ from those in the record. For a file from `check` without `--answers`, give the spec with
-the limit 2: `Reference.load(FILE, dataclasses.replace(spec, limit=2))`.
-
-## The DeepThinking example
-
-The example is a DeepThinking maze solver with two INT8 builds made by different quantizers. One of the two builds
-is broken: it solves no mazes, and ONNX Runtime runs it without an error. The example also shows `calibrate`.
-
-<!-- ste: procedural -->
-1. Install the package as in the first run of the [README](../README.md). Copy the example folder to a working
-   folder. `calibrate` writes into the spec file, and the copy keeps the example in the repository unchanged:
-
-   ```
-   cp -r examples/deepthinking_maze maze
-   ```
-
-2. Do the check on the broken build:
-
-   ```
-   .venv/bin/firstlight check maze/spec.json maze/builds/w8a8_sym.onnx -t 0.8557
-   ```
-
-   The build fails the check (exit code 1):
-
-   ```
-   fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
-   iteration 1 cosine 0.1420  lowest input cosine 0.0529 (iteration 2)
-   output agreement 0.1749 (iteration 2, all positions)
-   ```
-
-3. Do the check on the build from ONNX Runtime's own quantizer. Replace `builds/w8a8_sym.onnx` with
-   `builds/w8a8_ort.onnx`. This build passes the check (exit code 0):
-
-   ```
-   pass  cosine 0.9984  threshold 0.8557  margin +0.1427  (iteration 2, 10 inputs)
-   iteration 1 cosine 0.9999  lowest input cosine 0.9984 (iteration 2)
-   output agreement 0.9897 (iteration 2, all positions)
-   ```
-<!-- ste: end -->
-
-The threshold 0.8557 is the one the paper set on its TensorRT builds on an L40S (0.856 in the paper).
-
-## The DeepThinking builds
-
-`w8a8_sym` is an explicit INT8 graph of the kind TensorRT takes: the graph from ONNX Runtime's quantizer
-(`w8a8_ort`), rewritten so that each activation sits on a symmetric signed 8-bit grid over the same range. In the
-paper, every explicit INT8 build on the datacenter GPUs is broken (24 of 24), and ONNX Runtime fails on the same
-DeepThinking graph, so the fault lies in the graph's quantization steps.
+| Key | Value |
+|---|---|
+| `graph` | Path to the full-precision ONNX graph. |
+| `states` | List of hidden-state tensor names. |
+| `inputs` | List of task input names. These inputs stay fixed across iterations. |
+| `check_state` | Name of the state compared with the reference. For HRM and TRM this is `z_H`. |
+| `start` | An NPZ file with the initial state or an ONNX graph that computes it from the inputs. |
+| `halt` | Optional output name. A value above zero stops that example. |
+| `limit` | Optional maximum iteration count, at least 2. Required with `--answers`. |
+| `classes_axis` | Class axis in the optional `logits` output. Defaults to `-1`. |
+| `thresholds` | Written by `calibrate`. Holds `cosine`, optional `agreement`, source builds in `set_on`, and the toolchain and version when available. |
 
 ## Export from PyTorch
 
-`firstlight.export` writes the graph, the start and the spec from a PyTorch function of one
-iteration. It needs torch: `pip install -e .[export]`. The function takes two dicts of tensors,
-the hidden state and the task inputs, and returns a dict with each tensor of the hidden state by
-its name, and optionally `logits` and the halting output:
+Install `.[export]` for PyTorch support. Return the updated state by name and, if available,
+`logits` and the halting output. Pass representative tensors with batch size 1.
 
 ```python
 import torch
+
 import firstlight
 
-W, U = torch.randn(16, 16) * 0.4, torch.randn(16, 8) * 0.4
+weights = torch.randn(16, 16) * 0.4
 
 def iteration(state, inputs):
-    h = torch.tanh(state["h"] @ W.T + inputs["x"] @ U.T)
+    h = torch.tanh(state["h"] @ weights.T + inputs["x"])
     return {"h": h, "logits": h[:, :4]}
 
-spec = firstlight.export(iteration, {"h": torch.zeros(1, 16)}, {"x": torch.randn(1, 8)},
-                         "my_model", limit=10)
+spec = firstlight.export(
+    iteration, {"h": torch.zeros(1, 16)}, {"x": torch.randn(1, 16)}, "my_model", limit=10
+)
 ```
 
-Each example tensor has the batch axis of 1. Give the task inputs real values, not zeros, so that
-the comparison below sees the computation. The example hidden state is the hidden state
-before iteration 1 and goes to `start.npz`. `export` writes `step.onnx`, `start.npz` and
-`spec.json` into the folder (the fourth argument, created if missing), validates them, and runs 2 iterations in PyTorch and in ONNX
-Runtime. It stops with an error that gives the largest difference when the two runs differ. A
-Python `if` on a tensor value or a random number in the iteration causes such a difference,
-because the graph keeps the value of the export.
+The helper writes `step.onnx`, `start.npz`, and `spec.json`, then compares two PyTorch and ONNX
+Runtime iterations. Pass `check_state` for a model with several state tensors. Pass a `start`
+function to export an input-dependent initial state.
 
-The keyword arguments:
+## Calibrate
 
-| Argument | Meaning |
+Use known-good builds from the toolchain version you will check. Calibration writes thresholds
+into the spec. It uses the lowest cosine and, when available for every build used, the lowest
+output agreement after two iterations, rounded down to four decimal places.
+
+| Where the build ran | Command |
 |---|---|
-| `check_state` | The tensor of the hidden state that the check compares. Needed when the hidden state has more than one tensor. |
-| `start` | A function from the task inputs to the hidden state before iteration 1, for a model whose start depends on its inputs (for example an embedding). `export` writes it to `start.onnx`. |
-| `halt` | The name of the halting output in the returned dict. |
-| `limit`, `classes_axis` | Written to the spec as they are. |
+| Device | `firstlight calibrate SPEC --states CORRECT_1.npz CORRECT_2.npz` |
+| ONNX Runtime | `firstlight calibrate SPEC GOOD_1.onnx GOOD_2.onnx --answers ANSWERS.npz` |
 
-A method of a `torch.nn.Module` is also an iteration, for example `model.iteration`; its weights
-go into the graph. A count of iterations that the model reads, such as the time step of a
-Universal Transformer, is a tensor of the hidden state that each iteration adds 1 to. A task
-input that only the start uses stays an input of `step.onnx`, because the contract needs it.
+With `--answers`, ONNX Runtime runs each build to measure accuracy. Calibration keeps builds
+that reach at least 95% of the reference accuracy. With no answers, every supplied build is
+treated as correct. Use at least 10 known-good builds and check additional builds held out from
+calibration.
 
-`torch.onnx.export` also gives the graph without the helper. Give it the names of the contract:
+## Default thresholds
 
-```python
-torch.onnx.export(step, (h, x), "step.onnx", dynamo=False,
-                  input_names=["h", "x"], output_names=["h_out", "logits"])
+`check` uses `-t` first, then thresholds saved in the spec, then a default for the toolchain
+release recorded in the device states. Use `--agreement` with `-t` to set an agreement cutoff.
+When a spec and a run both record a toolchain and release, `check` rejects a mismatch.
+
+| Toolchain | Release | Cosine | Output agreement | Evidence |
+|---|---|---:|---:|---|
+| QNN | QAIRT 2.45.0 | 0.8207 | 0.7998 | 65 correct phone builds |
+| QNN | QAIRT 2.51.0 | 0.8207 | 0.7998 | Same cutoffs tested on 4 correct and 5 broken Galaxy S24/S25 builds |
+| TensorRT | 10.13.3.9 | 0.8557 | 0.3850 | 29 correct L40S builds |
+
+The QAIRT 2.51.0 run flagged a Sudoku-MLP build that passed on the S24 under 2.45.0 and solved
+0 of 100 puzzles under 2.51.0. See `plan/experiments/qairt_251_threshold.md` for the nine builds.
+For your own model, calibrate on the builds you deploy. ONNX Runtime has no shipped default.
+
+## Files
+
+- **Inputs.** `-i` selects another NPZ file. The default is `inputs.npz` beside the spec.
+- **Recorded states.** `--states` takes an NPZ with `iteration_1` and `iteration_2` for the
+  selected state. Each array has examples on axis 0 and no graph batch axis. Include
+  `predictions` with shape `(2, N, ...)` to compute output agreement. The toolchain and version
+  can be stored as string arrays in the NPZ or in the companion `.jobs.json`.
+- **Answers.** For a build run in ONNX Runtime, `--answers` reads an NPZ with a single array
+  of correct answers. Negative entries mark positions to skip. Accuracy below 50% of reference
+  accuracy fails the check. Accuracy from 50% up to 95% is reported as degraded.
+- **Reference.** `--save-reference FILE.npz` saves the reference run. Read it with
+  `firstlight.Reference.load(path, spec)`. The graph and limit must match. For a two-iteration
+  check saved without answers, pass `dataclasses.replace(spec, limit=2)`.
+
+## GitHub Action
+
+The action runs `firstlight check` on a build under ONNX Runtime and fails the job when the build
+fails. Without `threshold`, it uses the thresholds saved in the spec.
+
+```yaml
+- uses: actions/setup-python@v5
+  with:
+    python-version: "3.10"
+- uses: stevenkolawole/firstlight@main
+  with:
+    spec: model/spec.json
+    build: model/build.onnx
+    inputs: model/inputs.npz
 ```
 
-Here `h` and `x` have the batch axis of 1.
+## Verdicts
 
-<!-- ste: descriptive -->
-In the DeepThinking example, the graph takes `x` with the shape (1, 3, 72, 72) and `thought` with the shape
-(1, 128, 72, 72). The file `inputs.npz` holds `x` with the shape (10, 1, 3, 72, 72).
-<!-- ste: end -->
+`check` exits with 0 for a pass, 1 for a failed check, or 2 for an error. Its cosine measures
+the selected state. For faults in later operations such as the output head, use output
+agreement when predictions are available, or measure accuracy with `--answers`.
 
-## Benchmark
-
-The script scores output agreement after iteration 2 on the held-out phones, with its threshold from the first
-phone set. Replace the two scores with the scores of your detector.
-
-```python
-import json
-from importlib.resources import files
-
-from firstlight import calibrate
-
-data = files("firstlight") / "data"
-first = json.loads((data / "phone_first_set.json").read_text())["builds"]
-held = json.loads((data / "phone_held_out.json").read_text())["rows"]
-label = {"PASS": "correct", "WARN": "degraded", "FAIL": "broken"}
-# The detector: output agreement after iteration 2 (the first set stores 1 - agreement).
-threshold = calibrate((1 - b["scores"]["pred_agree_s2"], label[b["label"]]) for b in first)
-missed = sum(r["pred_agree_s2"] >= threshold for r in held if r["label"] == "FAIL")
-flagged = sum(r["pred_agree_s2"] < threshold for r in held if r["label"] == "PASS")
-print(f"threshold {threshold:.4f}  broken missed {missed} of 47  correct flagged {flagged} of 24")
-```
-
-## Zero start state
-
-When the start state is zero, a broken recurrent weight multiplies zero in iteration 1 and cannot show before
-iteration 2. How much it shows then depends on the model.
-
-## Degraded builds
-
-A degraded build reaches 50% to 95% of the fp32 model's accuracy. In the paper, the hidden state of a degraded
-build matches that of a correct build of the same graph to the third decimal, so the check passes it; the result
-of no miss covers broken builds.
-
+Run `firstlight replay` to reproduce the [paper's](https://arxiv.org/abs/2611.39471)
+comparison on held-out phones and A100s. [Pricing replay](pricing.md) covers energy and time.

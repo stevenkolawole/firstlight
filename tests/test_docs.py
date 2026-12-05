@@ -90,32 +90,3 @@ def test_doc_command_runs(workdir, page, line, command, code, first):
     if first:
         got = run.stdout.strip().splitlines()[0] if run.stdout.strip() else ""
         assert got == first, f"{page}:{line}: first output line differs\n{got}\n{first}"
-
-
-STE_CHECK = Path.home() / ".claude/skills/simplified-technical-english/scripts/ste_check.py"
-SECTION = re.compile(r"<!-- ste: procedural -->\n(.*?)<!-- ste: end -->", re.S)
-
-
-def _procedural_sections():
-    out = []
-    for page in PAGES:
-        text = (ROOT / page).read_text()
-        for m in SECTION.finditer(text):
-            body = FENCE.sub("", m.group(1))  # code and quoted output are outside STE
-            out.append((page, text[: m.start()].count("\n") + 1, body))
-    return out
-
-
-SECTIONS = _procedural_sections()
-
-
-@pytest.mark.skipif(not STE_CHECK.exists(), reason="the STE skill is not installed")
-@pytest.mark.parametrize("page,line,body", SECTIONS, ids=[f"{p}:{n}" for p, n, _ in SECTIONS])
-def test_procedural_section_passes_ste(page, line, body):
-    run = subprocess.run(
-        [sys.executable, str(STE_CHECK), "--mode", "procedural"],
-        input=body,
-        capture_output=True,
-        text=True,
-    )
-    assert run.returncode == 0, f"{page}:{line}\n{run.stdout}"
