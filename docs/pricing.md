@@ -1,5 +1,7 @@
 # Pricing a run
 
+Compare builds and devices by what a correct answer costs, in energy and in time.
+
 Multiply the mean iterations per input by the energy per iteration to estimate energy per
 input. Divide by accuracy to estimate energy per correct answer.
 

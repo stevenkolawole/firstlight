@@ -1,21 +1,58 @@
-# FirstLight
+<div align="center">
 
-FirstLight checks a compiled looped model in two iterations. It compares the model's hidden state
-with a full-precision reference and can flag a broken build without labelled inputs.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo-dark.svg">
+  <img src="docs/_static/logo-light.svg" alt="FirstLight" width="380">
+</picture>
 
-[Paper](https://arxiv.org/abs/2611.39471) · [Docs](docs/index.md) · [Data](docs/dataset.md)
+**Catch a silently broken build of a looped model in two iterations, with no labels.**
 
-On held-out phone and A100 builds from the paper, the check caught 63 of 63 broken builds and
-flagged 0 of 52 correct ones. Output agreement alone missed 13 of the broken builds. Run
-`firstlight replay` to reproduce the comparison.
+[![tests](https://github.com/stevenkolawole/firstlight/actions/workflows/test.yml/badge.svg)](https://github.com/stevenkolawole/firstlight/actions/workflows/test.yml)
+[![paper](https://img.shields.io/badge/arXiv-2611.39471-b31b1b)](https://arxiv.org/abs/2611.39471)
+[![data](https://img.shields.io/badge/data-Hugging%20Face-ffcc4d)](https://huggingface.co/datasets/stevenkolawole/firstlight-raw)
+[![python](https://img.shields.io/badge/python-3.10%2B-12877F)](pyproject.toml)
+[![license](https://img.shields.io/badge/license-Apache%202.0-1F4E79)](LICENSE)
 
-It also catches compiler regressions: a Sudoku-MLP build that is correct under QAIRT 2.45 solves 0
-of 100 puzzles under QAIRT 2.51, and the check fails it
-([record](plan/experiments/qairt_251_threshold.md)).
+[Quickstart](#quickstart) · [Your own build](#check-your-own-build) · [Docs](docs/index.md) · [Benchmark](docs/dataset.md) · [Paper](https://arxiv.org/abs/2611.39471)
+
+</div>
+
+## Why
+
+Looped models such as TRM, HRM and DeepThinking apply one block many times. When a compiler or a
+quantizer gets one operation of that block wrong, the error repeats at every iteration. The build
+still runs without an error, and it answers nothing correctly: 94 of the 280 builds in
+[our study](https://arxiv.org/abs/2611.39471) did, under QNN, TensorRT and ONNX Runtime.
+
+Finding such a build by scoring its answers needs labels and the full loop, up to 300 iterations.
+FirstLight needs 2 iterations and no labels.
+
+## How it works
+
+<img src="docs/figures/check_trajectory.png" alt="Cosine of a build's hidden state with the fp32 model's, by iteration" width="520">
+
+FirstLight runs 2 iterations of the build on the device and compares its hidden state with the
+fp32 model's by cosine. After iteration 2, every broken build is farther from the fp32 model than
+any correct build, so one threshold per toolchain version separates them.
+
+On held-out builds from the paper:
+
+| Signal after iteration 2 | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
+|---|:---:|:---:|
+| **Hidden state (FirstLight)** | **0** | **0** |
+| Output agreement | 5 | 8 |
+
+No correct build was flagged (0 of 52). `firstlight replay` prints this comparison from the shipped
+records.
+
+> [!NOTE]
+> The check also catches compiler regressions. A Sudoku-MLP build that is correct under QAIRT 2.45
+> solves 0 of 100 puzzles under QAIRT 2.51, and the check fails it
+> ([record](plan/experiments/qairt_251_threshold.md)).
 
 ## Quickstart
 
-Try a broken INT8 build of the DeepThinking maze solver on a CPU. The model and inputs are in
+Check a broken INT8 build of the DeepThinking maze solver on your CPU. The model and inputs are in
 the checkout. Use Python 3.10 or later.
 
 ```bash
@@ -30,7 +67,7 @@ python -m venv .venv
     examples/deepthinking_maze/builds/w8a8_sym.onnx -t 0.8557
 ```
 
-The check should report `fail` (exit code 1).
+The check reports `fail` (exit code 1):
 
 ```text
 fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
@@ -38,23 +75,37 @@ fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs) 
 
 ## Check your own build
 
-[Export one iteration](docs/reference.md#export-from-pytorch) to ONNX, then follow the
-[device guide](docs/device.md) to run a build on an AI Hub phone or a local TensorRT GPU. The
-guide also shows a Galaxy S25 build that solved 0 of 50 mazes and passed the output agreement
-check.
+1. **Describe the model.** A `spec.json` next to an ONNX graph of one iteration;
+   [`firstlight.export`](docs/reference.md#export-from-pytorch) writes both from PyTorch.
+2. **Run the build on the device,** a phone through Qualcomm AI Hub or a local NVIDIA GPU with
+   TensorRT ([device guide](docs/device.md)):
 
-Use [calibration](docs/reference.md#calibrate) to set thresholds on known-good builds for your
-model and toolchain version. The [threshold reference](docs/reference.md#default-thresholds)
-lists the shipped QNN and TensorRT defaults.
+   ```bash
+   firstlight device SPEC BUILD -o STATES.npz --device "Samsung Galaxy S25"
+   ```
 
-## Benchmark and tools
+3. **Check the states it returned:**
 
-- [Benchmark and hidden states](docs/dataset.md).
-- [Energy](docs/energy.md), [pricing](docs/pricing.md), and [repair](docs/repair.md).
-- [GitHub Action](docs/reference.md#github-action) to fail a workflow when a build fails the check.
-- [Contributing build records and thresholds](CONTRIBUTING.md).
+   ```bash
+   firstlight check SPEC --states STATES.npz
+   ```
 
-## Citation and licenses
+Thresholds ship for QNN (QAIRT 2.45 and 2.51) and TensorRT 10.13.3.9
+([values](docs/reference.md#default-thresholds)). For any other toolchain version, set one from
+known-good builds with [`firstlight calibrate`](docs/reference.md#calibrate).
+
+## More
+
+| | |
+|---|---|
+| [Device guide](docs/device.md) | Run a build on a phone or a GPU, with a Galaxy S25 build that output agreement passes. |
+| [Reference](docs/reference.md) | Model spec, export, thresholds, file formats and exit codes. |
+| [Benchmark](docs/dataset.md) | Labels and scores of all 280 builds; score your own detector; download the hidden states. |
+| [GitHub Action](docs/reference.md#github-action) | Fail a workflow when a build fails the check. |
+| [Energy](docs/energy.md), [pricing](docs/pricing.md), [repair](docs/repair.md) | Energy per iteration, cost per correct answer, and recovery of a broken build. |
+| [Contributing](CONTRIBUTING.md) | Add a threshold for your toolchain version, or rows to the benchmark. |
+
+## Citation
 
 ```bibtex
 @misc{kolawole2026intelligence,

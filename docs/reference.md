@@ -1,5 +1,8 @@
 # Model and command reference
 
+What FirstLight reads and writes: the model spec, the export helper, the thresholds, the file
+formats and the exit codes.
+
 ## Model spec
 
 Place `spec.json` beside an ONNX graph that runs one iteration. The graph takes each state
@@ -111,6 +114,14 @@ fails. Without `threshold`, it uses the thresholds saved in the spec.
 `check` exits with 0 for a pass, 1 for a failed check, or 2 for an error. Its cosine measures
 the selected state. For faults in later operations such as the output head, use output
 agreement when predictions are available, or measure accuracy with `--answers`.
+
+When a build fails:
+
+1. Read the cosine after iteration 1 and the lowest cosine of one input, both printed by `check`.
+   A low cosine after iteration 1 means the build is wrong from its first iteration. A low cosine
+   on one input means only some inputs are wrong.
+2. Confirm with `--answers` if you have the correct answers.
+3. Rebuild with another quantizer or precision and check again, or [repair](repair.md) the run.
 
 Run `firstlight replay` to reproduce the [paper's](https://arxiv.org/abs/2611.39471)
 comparison on held-out phones and A100s. [Pricing replay](pricing.md) covers energy and time.

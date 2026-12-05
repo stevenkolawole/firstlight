@@ -1,6 +1,7 @@
 # Energy per iteration
 
-Measure the energy of a TensorRT build on the local NVIDIA GPU.
+Measure the energy of a TensorRT build on the local NVIDIA GPU. A looped model's cost is its
+iterations, so the energy of one iteration prices any run of it ([pricing](pricing.md)).
 
 ```bash
 firstlight energy SPEC BUILD --toolchain tensorrt --precision fp16 -n 40000

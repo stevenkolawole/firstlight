@@ -2,6 +2,8 @@
 
 FirstLight ships labels and detector scores for 280 builds from
 [Intelligence per Iteration](https://arxiv.org/abs/2611.39471), including 94 broken builds.
+Use them to test a detector of broken builds without a device: each build has its label and the
+signals a detector could read after 1 or 2 iterations.
 
 ## Score a detector
 
