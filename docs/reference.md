@@ -76,7 +76,7 @@ When a spec and a run both record a toolchain and release, `check` rejects a mis
 | TensorRT | 10.13.3.9 | 0.8557 | 0.3850 | 29 correct L40S builds |
 
 The QAIRT 2.51.0 run flagged a Sudoku-MLP build that passed on the S24 under 2.45.0 and solved
-0 of 100 puzzles under 2.51.0. See `plan/experiments/qairt_251_threshold.md` for the nine builds.
+0 of 100 puzzles under 2.51.0. See `records/qairt_251_threshold.md` for the nine builds.
 For your own model, calibrate on the builds you deploy. ONNX Runtime has no shipped default.
 
 ## Files

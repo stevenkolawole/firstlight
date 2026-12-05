@@ -16,7 +16,7 @@ inputs_50.npz   The 50 mazes of the live run of docs/device.md: inputs rows 0-49
                 puzzle_embedding from init.npz emb, repeated (float32); rows 0-4 equal inputs.npz.
 device/s25_w8a8rope16.jobs.json
                 The job record of that run: compile jp1nk97kg (acct3, QAIRT 2.45.0), inference j571164v5 and
-                jprmm977g. Copy of plan/experiments/s25_maze_check.jobs.json.
+                jprmm977g. Copy of records/s25_maze_check.jobs.json.
 Source, credit  step.onnx is an ONNX export of the checkpoint sapientinc/HRM-checkpoint-maze-30x30-hard by Sapient
                 Intelligence, from the Hierarchical Reasoning Model (code: github.com/sapientinc/HRM, Apache-2.0).
                 The checkpoint repository states no license. All credit for the model goes to its authors.

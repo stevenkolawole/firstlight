@@ -7,25 +7,61 @@
 
 **Catch a silently broken build of a looped model in two iterations, with no labels.**
 
-[![tests](https://github.com/stevenkolawole/firstlight/actions/workflows/test.yml/badge.svg)](https://github.com/stevenkolawole/firstlight/actions/workflows/test.yml)
 [![paper](https://img.shields.io/badge/arXiv-2611.39471-b31b1b)](https://arxiv.org/abs/2611.39471)
 [![data](https://img.shields.io/badge/data-Hugging%20Face-ffcc4d)](https://huggingface.co/datasets/stevenkolawole/firstlight-raw)
 [![python](https://img.shields.io/badge/python-3.10%2B-12877F)](pyproject.toml)
 [![license](https://img.shields.io/badge/license-Apache%202.0-1F4E79)](LICENSE)
 
-[Quickstart](#quickstart) · [Your own build](#check-your-own-build) · [Docs](docs/index.md) · [Benchmark](docs/dataset.md) · [Paper](https://arxiv.org/abs/2611.39471)
+[Quickstart](#quickstart) · [Your own build](#check-your-own-build) · [Docs](docs/README.md) · [Benchmark](docs/dataset.md) · [Paper](https://arxiv.org/abs/2611.39471)
 
 </div>
 
 ## Why
 
-Looped models such as TRM, HRM and DeepThinking apply one block many times, and each pass (an iteration) updates a hidden state. When a compiler or a
-quantizer gets one operation of that block wrong, the error repeats at every iteration. The build
-still runs without an error, and it answers nothing correctly: 94 of the 280 builds in
-[our study](https://arxiv.org/abs/2611.39471) did, under QNN, TensorRT and ONNX Runtime.
+A looped model reuses the same block of weights and carries an internal state from one iteration
+to the next. A compiled build can run without errors and still give wrong answers. In
+[our study](https://arxiv.org/abs/2611.39471), 94 of 280 builds fell below half their reference
+accuracy. Scoring final answers took up to 300 iterations. With a calibrated threshold,
+FirstLight can check a new build in two iterations without labels.
 
-Finding such a build by scoring its answers needs labels and the full loop, up to 300 iterations.
-FirstLight needs 2 iterations and no labels.
+## Quickstart
+
+Check two bundled INT8 builds of the DeepThinking maze solver on your CPU. Use Python 3.10 or
+later. The commands pass an explicit cutoff from the paper's TensorRT experiment. A host run
+under ONNX Runtime needs a supplied or calibrated threshold.
+
+```bash
+git clone https://github.com/stevenkolawole/firstlight.git
+cd firstlight
+python -m venv .venv
+.venv/bin/python -m pip install .
+```
+
+Check the build from ONNX Runtime's quantizer.
+
+```bash
+.venv/bin/firstlight check examples/deepthinking_maze/spec.json \
+    examples/deepthinking_maze/builds/w8a8_ort.onnx -t 0.8557
+```
+
+The build passes. Its state is close to the full-precision reference.
+
+```text
+pass  cosine 0.9984  threshold 0.8557  margin +0.1427  (iteration 2, 10 inputs)
+```
+
+Check the second build with the same cutoff.
+
+```bash
+.venv/bin/firstlight check examples/deepthinking_maze/spec.json \
+    examples/deepthinking_maze/builds/w8a8_sym.onnx -t 0.8557
+```
+
+The build fails the check (exit code 1). Its similarity to the reference falls below the cutoff.
+
+```text
+fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
+```
 
 ## How it works
 
@@ -33,11 +69,9 @@ FirstLight needs 2 iterations and no labels.
   <img src="docs/figures/check_trajectory.png" alt="Cosine of a build's hidden state with the fp32 model's, by iteration" width="520">
 </p>
 
-FirstLight runs 2 iterations of the build on the device and compares its hidden state with the
-fp32 model's by cosine. After iteration 2, every broken build is farther from the fp32 model than
-any correct build, so one threshold per toolchain version separates them.
-
-On held-out builds from the paper:
+FirstLight runs two iterations of a build on the target and scores how closely its internal
+state matches the full-precision model's state. The second-iteration cosine score separated
+broken and correct builds within each of the paper's held-out sets.
 
 | Signal after iteration 2 | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
 |---|:---:|:---:|
@@ -50,35 +84,7 @@ records.
 > [!NOTE]
 > The check also catches compiler regressions. A Sudoku-MLP build that is correct under QAIRT 2.45
 > solves 0 of 100 puzzles under QAIRT 2.51, and the check fails it
-> ([record](plan/experiments/qairt_251_threshold.md)).
-
-## Quickstart
-
-Check a broken INT8 build of the DeepThinking maze solver on your CPU. The model and inputs are in
-the checkout. Use Python 3.10 or later.
-
-```bash
-git clone https://github.com/stevenkolawole/firstlight.git
-cd firstlight
-python -m venv .venv
-.venv/bin/python -m pip install .
-```
-
-```bash
-.venv/bin/firstlight check examples/deepthinking_maze/spec.json \
-    examples/deepthinking_maze/builds/w8a8_sym.onnx -t 0.8557
-```
-
-The check reports `fail` (exit code 1). Its first line:
-
-```text
-fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
-```
-
-The build's hidden state has a cosine of 0.0558 with the fp32 model's, far below the threshold, so
-the build is broken. `-t` sets the threshold by hand: a host run under ONNX Runtime has no shipped
-one, so this example borrows the TensorRT value. The fp32 graph
-`examples/deepthinking_maze/step.onnx` passes the same check.
+> ([record](records/qairt_251_threshold.md)).
 
 ## Check your own build
 
@@ -91,15 +97,16 @@ one, so this example borrows the TensorRT value. The fp32 graph
    firstlight device SPEC BUILD -o STATES.npz --device "Samsung Galaxy S25"
    ```
 
-3. **Check the states it returned:**
+3. **Calibrate the check.** Use [known-good builds](docs/reference.md#calibrate) of your model made
+   with the same toolchain release.
+4. **Check the recorded states.**
 
    ```bash
    firstlight check SPEC --states STATES.npz
    ```
 
-Thresholds ship for QNN (QAIRT 2.45 and 2.51) and TensorRT 10.13.3.9
-([values](docs/reference.md#default-thresholds)). For any other toolchain version, set one from
-known-good builds with [`firstlight calibrate`](docs/reference.md#calibrate).
+FirstLight ships [default thresholds](docs/reference.md#default-thresholds) evaluated on the
+paper's models under QNN (QAIRT 2.45 and 2.51) and TensorRT 10.13.3.9.
 
 ## More
 

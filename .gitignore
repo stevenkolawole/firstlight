@@ -1,15 +1,15 @@
 .venv/
 .venv_install.log
 __pycache__/
-plan/experiments/non_looped_check_work/
+records/non_looped_check_work/
 *.egg-info/
 build/
 examples/hrm_maze_s25/step.onnx
 /maze/
 examples/hrm_maze_s25/device/*.npz
 docs/_build/
-plan/experiments/s25_maze_repair_work/
-plan/experiments/qairt_251_threshold_work/
+records/s25_maze_repair_work/
+records/qairt_251_threshold_work/
 
 # Working notes, kept locally
 plan/reviewers/
@@ -20,14 +20,14 @@ plan/progress.yaml
 plan/progress.py
 plan/STANDARDS.md
 # Working records and scripts that need the research tree, kept locally
-plan/experiments/*
-!plan/experiments/qairt_251_threshold.md
-!plan/experiments/qairt_251_threshold.json
-!plan/experiments/qairt_251_threshold.jobs.json
-!plan/experiments/l40s_int8_check.md
-!plan/experiments/l40s_int8_check/
-plan/experiments/l40s_int8_check/power.csv
-!plan/experiments/s25_maze_repair.md
-!plan/experiments/s25_maze_repair.json
-!plan/experiments/s25_maze_repair.jobs.json
-!plan/experiments/s25_maze_check.jobs.json
+records/*
+!records/qairt_251_threshold.md
+!records/qairt_251_threshold.json
+!records/qairt_251_threshold.jobs.json
+!records/l40s_int8_check.md
+!records/l40s_int8_check/
+records/l40s_int8_check/power.csv
+!records/s25_maze_repair.md
+!records/s25_maze_repair.json
+!records/s25_maze_repair.jobs.json
+!records/s25_maze_check.jobs.json

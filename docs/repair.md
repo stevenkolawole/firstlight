@@ -3,7 +3,7 @@
 Resume a failed build from its last device state and run more full-precision iterations on the
 host. The [Galaxy S25 run](device.md#galaxy-s25-example) demonstrates the failure mode. In a
 separate repair run, five host iterations raised a broken QNN Maze build from 0 to 44 of 50
-mazes solved. The measurements are in `plan/experiments/s25_maze_repair.md`.
+mazes solved. The measurements are in `records/s25_maze_repair.md`.
 
 ```bash
 firstlight device SPEC BUILD -o STATES.npz --device "Samsung Galaxy S25" --iterations LIMIT

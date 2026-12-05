@@ -34,7 +34,7 @@ firstlight device SPEC BUILD -o STATES.npz --toolchain tensorrt --precision fp16
 ```
 
 On an L40S, the DeepThinking fp16 build passed and the explicit INT8 build failed using TensorRT
-10.13.3.9. The run is recorded in `plan/experiments/l40s_int8_check.md`.
+10.13.3.9. The run is recorded in `records/l40s_int8_check.md`.
 
 ## Thresholds for your build
 

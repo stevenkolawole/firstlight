@@ -160,7 +160,7 @@ DEFAULTS: dict[tuple[str, str], DefaultThreshold] = {
         cosine=0.8206705575659003,
         agreement=0.7997530864197531,
         source="the QAIRT 2.45.0 values, which separate 4 correct from 5 broken S24 and S25 builds "
-        "compiled with QAIRT 2.51 (plan/experiments/qairt_251_threshold.md)",
+        "compiled with QAIRT 2.51 (records/qairt_251_threshold.md)",
     ),
     ("tensorrt", "10.13.3.9"): DefaultThreshold(
         toolchain="tensorrt",
