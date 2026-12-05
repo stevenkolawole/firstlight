@@ -102,7 +102,7 @@ fails. Without `threshold`, it uses the thresholds saved in the spec.
 - uses: actions/setup-python@v5
   with:
     python-version: "3.10"
-- uses: stevenkolawole/firstlight@v0.1.0
+- uses: stevenkolawole/firstlight@v0.1.1
   with:
     spec: model/spec.json
     build: model/build.onnx

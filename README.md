@@ -5,7 +5,7 @@
   <img src="docs/_static/logo-light.svg" alt="FirstLight" width="380">
 </picture>
 
-**Catch a silently broken build of a looped model in two iterations, with no labels.**
+**Check, price and repair a looped model on the device, in a few iterations.**
 
 [![paper](https://img.shields.io/badge/arXiv-2611.39471-b31b1b)](https://arxiv.org/abs/2611.39471)
 [![data](https://img.shields.io/badge/data-Hugging%20Face-ffcc4d)](https://huggingface.co/datasets/stevenkolawole/firstlight-raw)
@@ -23,9 +23,14 @@
 A looped model reuses the same block of weights and carries a hidden state from one iteration
 to the next. A compiled build can run without errors and still give wrong answers. In
 [our study](https://arxiv.org/abs/2611.39471), 94 of 280 builds fell below half their reference
-accuracy. Finding such a build by scoring its answers needs labels and the full loop, up to 300
-iterations. With a calibrated threshold, FirstLight checks a new build in two iterations without
-labels.
+accuracy, and neither a parameter count nor FLOPs say what a run costs on a device. FirstLight
+measures both on the device itself, from a few iterations of the build.
+
+| | The question | How FirstLight answers it |
+|---|---|---|
+| **[Check](docs/device.md)** | Does this build compute the right thing? | It runs 2 iterations and compares the hidden state with the original model's. No labelled data is needed. |
+| **[Price](docs/pricing.md)** | What will a run cost on this device? | It measures the energy and time of one iteration. Multiplied by the iterations the model needs, that gives the energy per answer and the accuracy within a time budget. |
+| **[Repair](docs/repair.md)** | Can a broken build still be used? | It continues the run from the device's state with a few full-precision iterations. On a Galaxy S25 this took a broken Maze build from 0 to 44 of 50 mazes solved. |
 
 ## Quickstart
 

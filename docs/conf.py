@@ -8,7 +8,7 @@ exclude_patterns = ["_build", "README.md"]
 html_theme = "furo"
 html_title = "FirstLight"
 html_static_path = ["_static"]
-html_css_files = ["cpu-demo.css"]
+html_css_files = ["home.css"]
 html_theme_options = {
     "light_logo": "logo-light.svg",
     "dark_logo": "logo-dark.svg",
