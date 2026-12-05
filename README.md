@@ -29,7 +29,9 @@ FirstLight needs 2 iterations and no labels.
 
 ## How it works
 
-<img src="docs/figures/check_trajectory.png" alt="Cosine of a build's hidden state with the fp32 model's, by iteration" width="520">
+<p align="center">
+  <img src="docs/figures/check_trajectory.png" alt="Cosine of a build's hidden state with the fp32 model's, by iteration" width="520">
+</p>
 
 FirstLight runs 2 iterations of the build on the device and compares its hidden state with the
 fp32 model's by cosine. After iteration 2, every broken build is farther from the fp32 model than
