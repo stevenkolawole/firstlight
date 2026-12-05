@@ -69,7 +69,7 @@ python -m venv .venv
     examples/deepthinking_maze/builds/w8a8_sym.onnx -t 0.8557
 ```
 
-The check reports `fail` and exits with code 1. Its first line:
+The check reports `fail` (exit code 1). Its first line:
 
 ```text
 fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs)  fails on: cosine
