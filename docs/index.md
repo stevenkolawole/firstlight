@@ -4,8 +4,9 @@ hide-toc: true
 
 # Check, price and repair looped models
 
-<p class="fl-lede">A compiled looped model can run and still give wrong answers. FirstLight
-checks two device iterations against a full-precision reference.</p>
+<p class="fl-lede">A compiled looped model can run and still give wrong answers, and its FLOPs do
+not say what a run costs on a device. From a few iterations on the device, FirstLight checks the
+build against a full-precision reference, prices a run, and repairs a build that fails.</p>
 
 (the-check-on-a-real-maze)=
 ## Check and repair, on a real maze
