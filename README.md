@@ -18,11 +18,12 @@
 
 ## Why
 
-A looped model reuses the same block of weights and carries an internal state from one iteration
+A looped model reuses the same block of weights and carries a hidden state from one iteration
 to the next. A compiled build can run without errors and still give wrong answers. In
 [our study](https://arxiv.org/abs/2611.39471), 94 of 280 builds fell below half their reference
-accuracy. Scoring final answers took up to 300 iterations. With a calibrated threshold,
-FirstLight can check a new build in two iterations without labels.
+accuracy. Finding such a build by scoring its answers needs labels and the full loop, up to 300
+iterations. With a calibrated threshold, FirstLight checks a new build in two iterations without
+labels.
 
 ## Quickstart
 
@@ -44,7 +45,7 @@ Check the build from ONNX Runtime's quantizer.
     examples/deepthinking_maze/builds/w8a8_ort.onnx -t 0.8557
 ```
 
-The build passes. Its state is close to the full-precision reference.
+The build passes. Its hidden state is close to the full-precision reference.
 
 ```text
 pass  cosine 0.9984  threshold 0.8557  margin +0.1427  (iteration 2, 10 inputs)
@@ -69,8 +70,8 @@ fail  cosine 0.0558  threshold 0.8557  margin -0.7999  (iteration 2, 10 inputs) 
   <img src="docs/figures/check_trajectory.png" alt="Cosine of a build's hidden state with the fp32 model's, by iteration" width="520">
 </p>
 
-FirstLight runs two iterations of a build on the target and scores how closely its internal
-state matches the full-precision model's state. The second-iteration cosine score separated
+FirstLight runs two iterations of a build on the device and scores how closely its hidden
+state matches the full-precision model's. The second-iteration cosine score separated
 broken and correct builds within each of the paper's held-out sets.
 
 | Signal after iteration 2 | Broken phone builds missed, of 47 | Broken A100 builds missed, of 16 |
@@ -97,16 +98,15 @@ records.
    firstlight device SPEC BUILD -o STATES.npz --device "Samsung Galaxy S25"
    ```
 
-3. **Calibrate the check.** Use [known-good builds](docs/reference.md#calibrate) of your model made
-   with the same toolchain release.
-4. **Check the recorded states.**
+3. **Check the recorded states.**
 
    ```bash
    firstlight check SPEC --states STATES.npz
    ```
 
-FirstLight ships [default thresholds](docs/reference.md#default-thresholds) evaluated on the
-paper's models under QNN (QAIRT 2.45 and 2.51) and TensorRT 10.13.3.9.
+FirstLight ships [default thresholds](docs/reference.md#default-thresholds) for QNN (QAIRT 2.45 and
+2.51) and TensorRT 10.13.3.9, set on the paper's models. For another toolchain version, or to fit
+the threshold to your model, [calibrate](docs/reference.md#calibrate) on known-good builds first.
 
 ## More
 

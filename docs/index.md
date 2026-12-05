@@ -1,7 +1,7 @@
 # FirstLight
 
 FirstLight catches faulty builds of looped models that compile and run. It compares a build's
-internal state with a full-precision reference after two iterations.
+hidden state with a full-precision reference after two iterations.
 
 ## Try it on CPU
 
