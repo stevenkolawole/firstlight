@@ -56,6 +56,21 @@ def doc_commands() -> list[tuple[str, int, str, int, str]]:
     return found
 
 
+def _same_line(got: str, want: str) -> bool:
+    """Equal word for word, with numbers within 0.001: a quantized build's cosine varies by CPU."""
+    a, b = got.split(), want.split()
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        try:
+            if abs(float(x) - float(y)) > 1e-3:
+                return False
+        except ValueError:
+            if x != y:
+                return False
+    return True
+
+
 def _ids(cmds):
     return [f"{p}:{n}" for p, n, *_ in cmds]
 
@@ -89,4 +104,4 @@ def test_doc_command_runs(workdir, page, line, command, code, first):
     assert run.returncode == code, f"{page}:{line}: {command}\n{run.stdout}\n{run.stderr}"
     if first:
         got = run.stdout.strip().splitlines()[0] if run.stdout.strip() else ""
-        assert got == first, f"{page}:{line}: first output line differs\n{got}\n{first}"
+        assert _same_line(got, first), f"{page}:{line}: first output line differs\n{got}\n{first}"
