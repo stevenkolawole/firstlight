@@ -5,7 +5,7 @@
   <img src="docs/_static/logo-light.svg" alt="FirstLight" width="380">
 </picture>
 
-**Check, price and repair a looped model on the device, in a few iterations.**
+**Check, price and repair looped models.**
 
 [![paper](https://img.shields.io/badge/arXiv-2611.39471-b31b1b)](https://arxiv.org/abs/2611.39471)
 [![data](https://img.shields.io/badge/data-Hugging%20Face-ffcc4d)](https://huggingface.co/datasets/stevenkolawole/firstlight-raw)
@@ -23,14 +23,14 @@
 A looped model reuses the same block of weights and carries a hidden state from one iteration
 to the next. A compiled build can run without errors and still give wrong answers. In
 [our study](https://arxiv.org/abs/2611.39471), 94 of 280 builds fell below half their reference
-accuracy, and neither a parameter count nor FLOPs say what a run costs on a device. FirstLight
-measures both on the device itself, from a few iterations of the build.
+accuracy, and neither a parameter count nor FLOPs say what a run costs on a device. FirstLight checks
+the states returned by the device and uses per-iteration measurements to estimate run cost.
 
 | | The question | How FirstLight answers it |
 |---|---|---|
-| **[Check](docs/device.md)** | Does this build compute the right thing? | It runs 2 iterations and compares the hidden state with the original model's. No labelled data is needed. |
-| **[Price](docs/pricing.md)** | What will a run cost on this device? | It measures the energy and time of one iteration. Multiplied by the iterations the model needs, that gives the energy per answer and the accuracy within a time budget. |
-| **[Repair](docs/repair.md)** | Can a broken build still be used? | It continues the run from the device's state with a few full-precision iterations. On a Galaxy S25 this took a broken Maze build from 0 to 44 of 50 mazes solved. |
+| **[Check](docs/device.md)** | Does this build compute the right thing? | Compare the hidden states returned by the device after two iterations with the full-precision reference. |
+| **[Price](docs/pricing.md)** | What will a run cost? | Measure energy and time per iteration on a local NVIDIA GPU with TensorRT. Estimate energy per correct answer or accuracy within a time budget. |
+| **[Repair](docs/repair.md)** | Can a broken build still be used? | Resume from the device's last state in full precision on the host. Five host iterations took a broken Galaxy S25 build from 0 to 44 of 50 mazes solved. |
 
 ## Quickstart
 
