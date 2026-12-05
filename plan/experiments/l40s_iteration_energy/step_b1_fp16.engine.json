@@ -1,9 +1,0 @@
-{
- "schema": 1,
- "toolchain": "tensorrt",
- "toolchain_version": "10.13.3.9",
- "gpu": "NVIDIA L40S",
- "build_sha256": "8d4735a6742e551ef7af54379fe31e20fa71100c18f80c45a0e01749aa21e7d0",
- "precision": "fp16",
- "engine_sha256": "b17441dffe817cb9076c70d968a37f0b18a22c8643ac183c432e9593d9533f01"
-}

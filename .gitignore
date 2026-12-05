@@ -19,3 +19,15 @@ plan/gaps.yaml
 plan/progress.yaml
 plan/progress.py
 plan/STANDARDS.md
+# Working records and scripts that need the research tree, kept locally
+plan/experiments/*
+!plan/experiments/qairt_251_threshold.md
+!plan/experiments/qairt_251_threshold.json
+!plan/experiments/qairt_251_threshold.jobs.json
+!plan/experiments/l40s_int8_check.md
+!plan/experiments/l40s_int8_check/
+plan/experiments/l40s_int8_check/power.csv
+!plan/experiments/s25_maze_repair.md
+!plan/experiments/s25_maze_repair.json
+!plan/experiments/s25_maze_repair.jobs.json
+!plan/experiments/s25_maze_check.jobs.json
