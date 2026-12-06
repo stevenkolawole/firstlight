@@ -55,5 +55,6 @@ lists each file's shapes and checksum.
 | `aihub_faults/` | Phone states in `zH_steps` and `zL_steps`, with iterations on axis 0. |
 | `trt_faults/work/` | L40S and A100 states. `keep` lists the iterations. |
 | `trt_gate/work/` | L40S states for 12 builds whose A100 states are missing. |
+| `chains/aihub_faults/` | The full phone runs that `aihub_faults/` was cut from: every iteration, in full precision (84 files, 26 GB). |
 
 The benchmark records and hidden states are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
